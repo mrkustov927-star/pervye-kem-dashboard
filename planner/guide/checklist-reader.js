@@ -1,3 +1,4 @@
+import {firstLeagueDetails} from './first-league.js?v=league1';
 import {appendTaskRecommendations} from './december-guidance.js';
 import {scoreActions} from './checklist-scores.js';
 import {taskMaterials} from './task-materials.js';
@@ -66,6 +67,40 @@ function appendTaskMaterials(node, record) {
   node.append(section);
 }
 
+
+function formatCriterion(criterion, action, evidence) {
+  const content = element('span', '', 'cl-criterion');
+  content.append(
+    element('strong', criterion.title),
+    element('span', action),
+    element('small', 'Чем подтвердить. ' + evidence)
+  );
+  return content;
+}
+
+function appendCabinetFields(node, details) {
+  const fields = element('section', '', 'cl-cabinet');
+  list(fields, 'Что загрузить в личный кабинет', details.fields);
+  node.append(fields);
+}
+
+export function appendFirstLeagueReview(node, task, variant, record, details) {
+  appendCabinetFields(node, details);
+  const section = element('section', '', 'cl-scoring');
+  const scores = element('ul', '', 'cl-criterion-list');
+  const actions = scoreActions[task.key + '/' + variant.id] ?? scoreActions[task.key] ?? [];
+  record.criteria.forEach((criterion, i) => {
+    const item = element('li');
+    item.append(
+      element('strong', 'До ' + criterion.maxPoints + ' б.', 'cl-weight'),
+      formatCriterion(criterion, actions[i] ?? criterion.topLevel, details.evidence[i])
+    );
+    scores.append(item);
+  });
+  section.append(element('h3', 'Для максимального балла'), scores);
+  node.append(section);
+}
+
 export function showVariant(node, league, t, v, r) {
     node.replaceChildren();
     para(node, leagues[league]+' · Задание № '+t.number+' · До '+t.points+' баллов');
@@ -75,7 +110,10 @@ export function showVariant(node, league, t, v, r) {
     const dates=el('p','Первичка ____________________   Начало __________   Завершение __________   Сдача __________');dates.className='print-fields';node.append(dates);
     if(league==='pl'&&t.key==='lv-15')para(node,'Замена по п. 16.4 при отказе подшефной команды. Обоснуйте замену в комментарии к отчёту.');
     if(v.needsAnnouncement)para(node,'Опубликуйте анонс минимум за один календарный день до события.');
-    para(node,r.special);para(node,r.alternative);
+    const details = firstLeagueDetails(league, v.id);
+    para(node,r.special);
+    if (!details) para(node,r.alternative);
+    if (details) appendFirstLeagueReview(node, t, v, r, details);
     for(const section of r.sections){
       node.append(el('h3',section.title));const ol=el('ol');
       for(const item of section.items){
@@ -83,9 +121,9 @@ export function showVariant(node, league, t, v, r) {
         if(item.evidence)para(li,'Что подготовить — '+item.evidence);ol.append(li);
       }node.append(ol);
     }
-    list(node,'Что приложить к отчёту',v.reports.map(x=>x.label));
+    if (!details) list(node,'Что приложить к отчёту',v.reports.map(x=>x.label));
     if(v.tags?.length)para(node,v.tags.join(' '));
-    list(node,'Что нужно для максимального балла',r.criteria.map(c=>c.title+' · до '+c.maxPoints+' б. '+c.topLevel));
+    if (!details) list(node,'Что нужно для максимального балла',r.criteria.map(c=>c.title+' · до '+c.maxPoints+' б. '+c.topLevel));
     list(node,'За что можно потерять баллы',r.pitfalls);
     if(r.worksheet?.length){
       node.append(el('h3','Рабочий лист команды'));
@@ -138,7 +176,7 @@ function showChecklist(node, league, task, variant, record, root, marked) {
     const label = element('label');
     label.append(input);
     if (points !== undefined) label.append(element('strong', points + ' б.', 'cl-weight'));
-    label.append(element('span', text));
+    label.append(typeof text === 'string' ? element('span', text) : text);
     const item = element('li');
     item.append(label);
     list.append(item);
@@ -148,20 +186,25 @@ function showChecklist(node, league, task, variant, record, root, marked) {
   labels.forEach((text, index) => addCheck(checks, index, text));
   node.append(checks);
 
+  const details = firstLeagueDetails(league, variant.id);
+  if (details) appendCabinetFields(node, details);
+
   const actions = scoreActions[task.key + '/' + variant.id] ?? scoreActions[task.key] ?? [];
   const scoring = element('section', '', 'cl-scoring');
   scoring.append(element('h3', 'Для максимального балла'));
   const scoreChecks = element('ul', '', 'cl-checks cl-score-checks');
   record.criteria.forEach((criterion, i) => {
-    addCheck(scoreChecks, 'score-' + i, actions[i] ?? criterion.topLevel, criterion.maxPoints);
+    const action = actions[i] ?? criterion.topLevel;
+    const content = details ? formatCriterion(criterion, action, details.evidence[i]) : action;
+    addCheck(scoreChecks, 'score-' + i, content, criterion.maxPoints);
   });
   scoring.append(scoreChecks);
   node.append(scoring);
 
   const reference = element('details', '', 'cl-fold cl-reference');
-  reference.append(element('summary', 'Материалы для отчёта и баллы'));
+  reference.append(element('summary', details ? 'Критерии Порядка и хештеги' : 'Материалы для отчёта и баллы'));
   const reports = variant.reports.map(report => report.label.replace(/\s*\(по п\. 2\.3[^)]*\)/g, ''));
-  list(reference, 'Что приложить', reports);
+  if (!details) list(reference, 'Что приложить', reports);
   if (variant.tags?.length) para(reference, variant.tags.join(' '));
   list(reference, 'Критерии оценки', record.criteria.map(c => c.title + ' · до ' + c.maxPoints + ' б. ' + c.topLevel));
   node.append(reference, element('p', 'Порядок выполнения заданий общего зачёта, с. ' + record.sourcePages.join(', ') + '.', 'cl-source'));

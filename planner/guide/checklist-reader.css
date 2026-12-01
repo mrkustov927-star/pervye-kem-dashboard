@@ -83,3 +83,14 @@
 .cl-article .cl-scoring h3 {margin:.2em 0}
 .cl-score-checks label {display:grid;grid-template-columns:1em max-content minmax(0,1fr);align-items:baseline}
 .cl-weight {font-size:.84em;font-variant-numeric:tabular-nums;color:#24516b;white-space:nowrap}
+
+.cl-cabinet {margin:16px 0;padding:12px 16px;border:1px solid #c9dbe9;border-radius:8px;background:#f4f8fc}
+.cl-article .cl-cabinet h3,.cl-cabinet h3 {margin:0 0 8px}
+.cl-cabinet ul {margin:0;padding-left:1.3em}
+.cl-article .cl-cabinet li,.cl-cabinet li {margin:0 0 .45em;overflow-wrap:anywhere}
+.cl-criterion {display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.cl-criterion small {font-size:.85em;color:#395972}
+.cl-criterion-list {list-style:none;padding:0}
+.cl-article .cl-criterion-list {list-style:none;padding:0}
+.cl-criterion-list li {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;margin-bottom:12px}
+.cl-score-checks li:has(.cl-criterion) {margin-bottom:10px}

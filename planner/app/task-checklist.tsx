@@ -1,3 +1,5 @@
+import {firstLeagueDetails} from '../guide/first-league.js';
+import {appendFirstLeagueReview} from '../guide/checklist-reader.js';
 'use client';
 import {useEffect,useId,useRef,useState} from 'react';
 import {Check,Download,FileText,Printer} from 'lucide-react';
@@ -42,12 +44,19 @@ function exportChecklist(content:HTMLElement,title:string,print:boolean){
 export function TaskChecklist({task,template,variant,leagueName,patch,openReports,readOnly=false,initialSection='prepare'}:{task:Task;template:Template;variant:Variant;leagueName:string;patch:(value:Partial<Task>)=>void;initialSection?:string;openReports?:()=>void;readOnly?:boolean}){
   const data=checklistFor(template,variant),[remaining,setRemaining]=useState(false),content=useRef<HTMLDivElement>(null);
   const guidance = useRef<HTMLDivElement>(null);
+  const review = useRef<HTMLDivElement>(null);
+  const league = leagueName === 'Первая лига' ? 'pl' : template.league;
+  const details = firstLeagueDetails(league, variant.id);
   useEffect(() => {
     if (!guidance.current) return;
     guidance.current.replaceChildren();
-    const league = leagueName === 'Первая лига' ? 'pl' : template.league;
     appendTaskRecommendations(guidance.current, league, template.key, variant.id);
-  }, [leagueName, template.key, template.league, variant.id]);
+  }, [league, template.key, variant.id]);
+  useEffect(() => {
+    if (!review.current || !details) return;
+    review.current.replaceChildren();
+    appendFirstLeagueReview(review.current, template, variant, checklistFor(template, variant), details);
+  }, [details, template, variant]);
   const prefix=useId();
   function exportBlank(print:boolean){
     if(content.current)exportChecklist(content.current,leagueName+' · № '+template.number+' · '+variant.title,print);
@@ -62,9 +71,10 @@ export function TaskChecklist({task,template,variant,leagueName,patch,openReport
     <section className="team-brief"><div className="checklist-overview"><h3>Что сделать</h3><div className="checklist-actions" data-screen-only><button type="button" className="button secondary" onClick={()=>exportBlank(true)}><Printer size={15}/>Распечатать бланк</button><button type="button" className="button secondary" onClick={()=>exportBlank(false)}><Download size={15}/>Скачать чек-лист</button></div></div>
       <p>{variant.specific}</p>
       <div ref={guidance}/>
-      {variant.needsAnnouncement&&<p className="note"><strong>До мероприятия</strong> · Опубликуйте анонс минимум за один календарный день и сохраните ссылку.</p>}<h3>Что сдать</h3><ul>{variant.reports.map(r=><li key={r.key}>{r.label}</li>)}</ul>
+      {variant.needsAnnouncement&&<p className="note"><strong>До мероприятия</strong> · Опубликуйте анонс минимум за один календарный день и сохраните ссылку.</p>}
+      {details ? <div ref={review}/> : <><h3>Что сдать</h3><ul>{variant.reports.map(r=><li key={r.key}>{r.label}</li>)}</ul></>}
       {!!data.materials?.length&&<div><strong>Материалы из Порядка</strong><ul>{data.materials?.map(([label,href])=><li key={href}><a href={href} target="_blank" rel="noreferrer">{label}</a></li>)}</ul></div>}
-      {data.alternative&&<details><summary>Вариант отчёта для организаций с АОП</summary><p>{data.alternative}</p></details>}
+      {!details&&data.alternative&&<details><summary>Вариант отчёта для организаций с АОП</summary><p>{data.alternative}</p></details>}
       {data.special&&<p className="note">{data.special}</p>}
     </section>
     <div className="checklist-overview"><div><h3>Пошаговый чек-лист команды</h3><p data-screen-only>Отмечено {all.filter(done).length} из {all.length}. Отметки помогают следить за подготовкой.</p></div><button data-screen-only type="button" className="button secondary" aria-pressed={remaining} onClick={()=>setRemaining(!remaining)}>{remaining?'Показать всё':'Только оставшиеся'}</button></div>
