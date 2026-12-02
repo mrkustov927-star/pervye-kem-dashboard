@@ -64,7 +64,21 @@ jobs:
               assert.ok(oldLink.includes('guide/?v=open2'));
               const catalog = JSON.parse(await read('planner/guide/catalog.json'));
               assert.ok(catalog.tasks.length && catalog.checklists.length);
-              console.log('Live Pages returned the public selector, both anonymous entry points and the contest catalog.');
+              const monitor = await read('planner/monitor/?check=' + revision);
+              assert.ok(home.includes('href="./planner/monitor/"'));
+              assert.ok(monitor.includes('Мониторинг первичек'));
+              assert.doesNotMatch(monitor, /type=["']password/i);
+              assert.ok((await read('planner/monitor/monitor.js?v=1')).includes('kpo-public-monitor'));
+              const summaryResponse = await fetch('https://geiuieajngqmyrrlicwj.supabase.co/functions/v1/kpo-public-monitor', {signal: AbortSignal.timeout(20000)});
+              assert.equal(summaryResponse.status, 200, 'public monitoring endpoint');
+              const summary = await summaryResponse.json();
+              assert.equal(summary.schema, 1);
+              assert.ok(Array.isArray(summary.teams) && summary.teams.length > 0);
+              for (const team of summary.teams) {
+                assert.deepEqual(Object.keys(team).sort(), ['journal','league','name','tasks']);
+                assert.ok(team.tasks.every(task => Object.keys(task).sort().join(',') === 'counts,number'));
+              }
+              console.log('Live Pages returned the public selector, contest catalog and password-free monitoring with public aggregates.');
               break;
             } catch (error) {
               if (attempt === 8) throw error;
