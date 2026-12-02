@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
 });
 const zero={draft:0,done:0,review:0,revise:0,verified:0,submitted:0};
-const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((league,i)=>({name:i?'Детский сад — пример':'Кемская школа — пример',league,tasks:Array.from({length:league==='lo'?10:15},(_,n)=>({number:n+1,counts:{...zero,review:n===1?1:0,verified:n===0?1:0}})),journal:Object.fromEntries(['calendar','ded','own'].map(c=>[c,{limit:c==='calendar'?6:c==='ded'?4:league==='lo'?5:15,active:c==='own'?1:0,verified:0,counts:{...zero,review:c==='own'?1:0}}]))}))};
+const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((league,i)=>({name:i?'Детский сад — пример':'Кемская школа — пример',league,tasks:Array.from({length:league==='lo'?10:15},(_,n)=>({number:n+1,counts:{...zero,review:n===1?1:0,verified:n===0?1:0,submitted:n===2?1:0}})),journal:Object.fromEntries(['calendar','ded','own'].map(c=>[c,{limit:c==='calendar'?6:c==='ded'?4:league==='lo'?5:15,active:i?(c==='calendar'?6:c==='ded'?4:5):c==='own'?1:0,verified:i?(c==='calendar'?6:c==='ded'?4:5):c==='own'?1:0,counts:{...zero,verified:i?(c==='calendar'?6:c==='ded'?4:5):0,submitted:!i&&c==='own'?1:0}}]))}))};
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port;
@@ -65,10 +65,26 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await frame.locator('#workFilter').selectOption('unfinished');
    assert.equal(await firstCard.locator('[data-number="1"]').count(),0);
    assert.ok(await firstCard.locator('[data-number="2"]').isVisible());
+   assert.match(await firstCard.locator('[data-number="2"]').innerText(), /Проверено мероприятий: 0 из 25/);
+   assert.match(await firstCard.locator('[data-number="2"] .mobile-journal').innerText(), /Сдано без подтверждения: 1/);
+   assert.match(await firstCard.locator('[data-number="3"]').innerText(), /Сдано, зачёт не подтверждён/);
+   await frame.locator('#workFilter').selectOption('submitted');
+   assert.ok(await firstCard.locator('[data-number="3"]').isVisible());
+   assert.equal(await firstCard.locator('[data-number="2"]').count(),0);
    await frame.locator('#workFilter').selectOption('credited');
    assert.ok(await firstCard.locator('[data-number="1"]').isVisible());
+   assert.equal(await firstCard.locator('[data-number="3"]').count(),0);
    const link=await firstCard.locator('[data-number="1"] .work-link').getAttribute('href');
    assert.ok(link.includes('task=1'));
+   await frame.locator('#team').selectOption('Детский сад — пример');
+   await frame.locator('#workFilter').selectOption('ready');
+   const journalReady=frame.locator('.team-card[open] [data-number="2"]');
+   assert.match(await journalReady.innerText(), /Объём набран, отчёт ещё нужно проверить/);
+   assert.match(await journalReady.innerText(), /Набранный объём не означает зачёт всего задания/);
+   await frame.locator('#workFilter').selectOption('credited');
+   assert.equal(await frame.locator('[data-number="2"]').count(),0);
+   await frame.locator('#workFilter').selectOption('work');
+   assert.match(await frame.locator('#workResult').innerText(), /По этому фильтру заданий нет/);
    await noOverflow();
    await page.goto(base+'/planner/guide/?league=lo&task=2#assignments');
    await page.locator('#detail h2').waitFor();
