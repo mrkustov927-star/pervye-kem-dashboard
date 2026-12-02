@@ -81,7 +81,7 @@ jobs:
               assert.ok(monitor.includes('id="teamCards"'));
               assert.ok(monitor.includes('id="workFilter"'));
               assert.doesNotMatch(monitor, /type=["']password/i);
-              assert.ok((await read('planner/monitor/monitor.js?v=4')).includes('kpo-public-monitor'));
+              assert.ok((await read('planner/monitor/monitor.js?v=5')).includes('kpo-public-monitor'));
               const summaryResponse = await fetch('https://geiuieajngqmyrrlicwj.supabase.co/functions/v1/kpo-public-monitor', {signal: AbortSignal.timeout(20000)});
               assert.equal(summaryResponse.status, 200, 'public monitoring endpoint');
               const summary = await summaryResponse.json();

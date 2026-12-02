@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
 });
 const zero={draft:0,done:0,review:0,revise:0,verified:0,submitted:0};
-const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((league,i)=>({name:i?'Детский сад — пример':'Кемская школа — пример',league,tasks:Array.from({length:league==='lo'?10:15},(_,n)=>({number:n+1,counts:{...zero,review:n===1?1:0}})),journal:Object.fromEntries(['calendar','ded','own'].map(c=>[c,{limit:c==='calendar'?6:c==='ded'?4:league==='lo'?5:15,active:c==='own'?1:0,verified:0,counts:{...zero,review:c==='own'?1:0}}]))}))};
+const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((league,i)=>({name:i?'Детский сад — пример':'Кемская школа — пример',league,tasks:Array.from({length:league==='lo'?10:15},(_,n)=>({number:n+1,counts:{...zero,review:n===1?1:0,verified:n===0?1:0}})),journal:Object.fromEntries(['calendar','ded','own'].map(c=>[c,{limit:c==='calendar'?6:c==='ded'?4:league==='lo'?5:15,active:c==='own'?1:0,verified:0,counts:{...zero,review:c==='own'?1:0}}]))}))};
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port;
@@ -57,8 +57,23 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    }else{
     assert.ok(await frame.locator('#matrix').isVisible());
     assert.equal(await frame.locator('#matrix tbody tr').count(),2);
+    await frame.locator('#matrix tbody tr').first().locator('button.tile').first().click();
+    await frame.locator('.team-card[open] [data-number="1"]').first().waitFor({state:'visible'});
    }
+   const firstCard=frame.locator('.team-card[open]').first();
+   assert.ok(await firstCard.locator('[data-number="1"]').first().innerText().then(t=>t.includes('Засчитано специалистом')));
+   await frame.locator('#workFilter').selectOption('unfinished');
+   assert.equal(await firstCard.locator('[data-number="1"]').count(),0);
+   assert.ok(await firstCard.locator('[data-number="2"]').isVisible());
+   await frame.locator('#workFilter').selectOption('credited');
+   assert.ok(await firstCard.locator('[data-number="1"]').isVisible());
+   const link=await firstCard.locator('[data-number="1"] .work-link').getAttribute('href');
+   assert.ok(link.includes('task=1'));
    await noOverflow();
+   await page.goto(base+'/planner/guide/?league=lo&task=2#assignments');
+   await page.locator('#detail h2').waitFor();
+   assert.equal(await page.locator('#league').inputValue(),'lo');
+   assert.equal(await page.locator('#task').inputValue(),'lo-2');
    await page.goto(base+'/planner/guide/#dashboard');
    await page.locator('#monitor').waitFor({state:'visible'});
    assert.ok(page.url().endsWith('#monitor'));

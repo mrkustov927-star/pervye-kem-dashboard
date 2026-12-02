@@ -27,7 +27,7 @@ function journalProgress(t){const j=Object.values(t.journal);return {verified:j.
 function taskState(t,k){
  const c=k.counts||{},count=total(c);
  if(k.number===2){const p=journalProgress(t);if(p.complete)return {group:'credited',tone:'verified',label:'Объём мероприятий набран',action:'Проверьте итоговый комплект ссылок, число участников, критерии вовлечённости и результативности. Полное выполнение задания отдельно подтверждается конкурсной комиссией.'};
-  return {group:count?'work':'empty',tone:count?tone(c):'empty',label:'Подтверждено '+p.verified+' из '+p.limit,action:'Продолжайте работу по категориям ниже. Необходимы самостоятельные мероприятия, итоговые публикации и подтверждения по Порядку.'};}
+  return {group:count?'work':'empty',tone:count?(tone(c)==='verified'||tone(c)==='submitted'?'done':tone(c)):'empty',label:'Подтверждено '+p.verified+' из '+p.limit,action:'Продолжайте работу по категориям ниже. Необходимы самостоятельные мероприятия, итоговые публикации и подтверждения по Порядку.'};}
  if(verified(c)>0)return {group:'credited',tone:'verified',label:num(c.verified)>0?'Засчитано специалистом':'Отмечено сданным',action:'Сохраните отчётные материалы. Убедитесь, что отчёт отправлен в официальном кабинете конкурса.'};
  if(num(c.revise))return {group:'work',tone:'revise',label:'На доработку',action:'Уточните замечания у муниципального специалиста, исправьте отчёт и повторно передайте его на проверку.'};
  if(num(c.review))return {group:'work',tone:'review',label:'На проверке',action:'Сверьте отчёт с критериями и подготовьте недостающие подтверждения. Дождитесь решения муниципального специалиста.'};
@@ -52,7 +52,7 @@ function renderMobile(teams){
   summary.append(title,meta);card.append(summary);
   const content=el('div',undefined,'team-content');
   for(const [group,title] of [['credited','Засчитано / объём набран'],['work','Над чем работать'],['empty','Нет сведений']]){
-   if(filter&&filter!==group)continue;const subset=items.filter(x=>x.state.group===group);
+   if(filter==='unfinished'?group==='credited':filter&&filter!==group)continue;const subset=items.filter(x=>x.state.group===group);
    const section=el('section',undefined,'work-group');section.append(el('h3',title+' · '+subset.length));if(!subset.length)section.append(el('p','Нет заданий в этой группе.','muted'));
    const list=el('div',undefined,'mobile-tasks');
    const priority={revise:0,review:1,done:2,draft:3,empty:4,verified:5};
