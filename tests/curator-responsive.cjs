@@ -1,0 +1,70 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const http=require('node:http');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'../public');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'};
+const server=http.createServer((req,res)=>{
+ const u=new URL(req.url,'http://localhost');let file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
+ if(!file.startsWith(root+path.sep)&&file!==root){res.writeHead(403).end();return}
+ if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+ if(!fs.existsSync(file)){res.writeHead(404).end();return}
+ res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
+});
+const zero={draft:0,done:0,review:0,revise:0,verified:0,submitted:0};
+const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((league,i)=>({name:i?'Детский сад — пример':'Кемская школа — пример',league,tasks:Array.from({length:league==='lo'?10:15},(_,n)=>({number:n+1,counts:{...zero,review:n===1?1:0}})),journal:Object.fromEntries(['calendar','ded','own'].map(c=>[c,{limit:c==='calendar'?6:c==='ded'?4:league==='lo'?5:15,active:c==='own'?1:0,verified:0,counts:{...zero,review:c==='own'?1:0}}]))}))};
+(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  for(const viewport of [{width:1600,height:1000},{width:390,height:844}]){
+   const mobile=viewport.width<760, page=await browser.newPage({viewport});
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.route('**/kpo-public-monitor',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(fixture)}));
+   await page.goto(base+'/planner/guide/#assignments');
+   await page.locator('#detail h2').waitFor();
+   assert.equal(await page.locator('#sections a').count(),4);
+   assert.equal(await page.locator('#sections a[href="#dashboard"]').count(),0);
+   const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'Page overflow at '+viewport.width+' / '+page.url());
+   await noOverflow();
+   if(!mobile){
+    const width=await page.locator('body>main').evaluate(el=>el.getBoundingClientRect().width);
+    assert.ok(width>=1450,'Desktop main too narrow: '+width);
+    assert.ok(await page.locator('.task-quick').isVisible());
+   }else assert.ok(!(await page.locator('.task-quick').isVisible()));
+   await page.locator('#league').selectOption('lo');
+   assert.equal(await page.locator('#task option').count(),10);
+   await page.locator('#sections a[href="#checklists"]').click();
+   await page.locator('.cl-league').first().click();
+   await page.locator('.cl-task summary').first().click();
+   await page.locator('.cl-task[open] .cl-article').waitFor();
+   await noOverflow();
+   await page.locator('#sections a[href="#ded"]').click();
+   await page.locator('.ded-months button').nth(1).click();
+   await page.locator('.ded-card').first().waitFor();
+   await noOverflow();
+   await page.locator('#sections a[href="#monitor"]').click();
+   const frame=page.frameLocator('#monitorFrame');
+   await frame.locator('#workspace').waitFor({state:'visible'});
+   if(mobile){
+    assert.ok(await frame.locator('.team-card').first().isVisible());
+    assert.ok(!(await frame.locator('.desktop-matrix').isVisible()));
+    await frame.locator('.team-summary').first().click();
+    await frame.locator('.team-card[open] .mobile-task').first().waitFor({state:'visible'});
+   }else{
+    assert.ok(await frame.locator('#matrix').isVisible());
+    assert.equal(await frame.locator('#matrix tbody tr').count(),2);
+   }
+   await noOverflow();
+   await page.goto(base+'/planner/guide/#dashboard');
+   await page.locator('#monitor').waitFor({state:'visible'});
+   assert.ok(page.url().endsWith('#monitor'));
+   assert.deepEqual(errors,[],'Browser errors at '+viewport.width);
+   await page.close();
+   console.log('Curator responsive browser test passed:',viewport.width+'×'+viewport.height);
+  }
+ }finally{if(browser)await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
