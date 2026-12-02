@@ -19,3 +19,5 @@ fs.writeFileSync(path.join(outdir, 'login.js'), login.replace("'./planner.js'", 
 
 fs.writeFileSync(path.join(outdir,'connection.html'),fs.readFileSync(path.join(__dirname,'connection.html'),'utf8').replace('../connection.js"','../connection.js?v='+version+'"'));
 fs.cpSync(path.join(__dirname,'guide'),path.join(outdir,'guide'),{recursive:true});
+
+fs.cpSync(path.join(__dirname,"specialist"),path.join(outdir,"specialist"),{recursive:true});
