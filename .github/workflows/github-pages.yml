@@ -27,6 +27,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/curator-browser" --no-audit --no-fund --no-package-lock playwright@1.56.1
           "$RUNNER_TEMP/curator-browser/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/curator-browser/node_modules" node tests/curator-responsive.cjs
+          NODE_PATH="$RUNNER_TEMP/curator-browser/node_modules" node tests/specialist-responsive.cjs
       - uses: actions/configure-pages@v5
         with:
           enablement: true
