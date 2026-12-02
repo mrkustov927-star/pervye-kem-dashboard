@@ -21,7 +21,27 @@ function header(table,columns){table.replaceChildren();const h=table.createTHead
 function teamLabel(row,t){const th=cell(row,undefined,'th');th.scope='row';th.append(el('strong',t.name),el('span',names[t.league],'league '+t.league))}
 function populateTeams(){const s=$('team'),old=s.value;s.replaceChildren(new Option('Все первички',''));for(const t of snapshot.teams.filter(t=>!$('league').value||t.league===$('league').value)){s.append(new Option(t.name,t.name))}if([...s.options].some(o=>o.value===old))s.value=old}
 function current(){return snapshot.teams.filter(t=>(!$('league').value||t.league===$('league').value)&&(!$('team').value||t.name===$('team').value))}
+const categoryNames={calendar:'Календарь Первых',ded:'ДЕД',own:'Собственные'};
+function renderMobile(teams){
+ const host=$('teamCards'),previous=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.team));host.replaceChildren();
+ for(const t of teams){
+  const card=el('details',undefined,'team-card');card.dataset.team=t.name;card.open=previous.has(t.name)||teams.length===1;
+  const counts=Object.fromEntries(order.map(s=>[s,t.tasks.reduce((a,k)=>a+num(k.counts?.[s]),0)]));
+  const summary=el('summary',undefined,'team-summary '+tone(counts));
+  const title=el('div',undefined,'team-title');title.append(el('strong',t.name),el('span',names[t.league],'league '+t.league));
+  const meta=el('div',undefined,'team-meta');meta.append(el('strong',total(counts)+' записей'),statusLine(counts));
+  summary.append(title,meta);card.append(summary);
+  const content=el('div',undefined,'team-content');
+  const journals=el('div',undefined,'mobile-journal');
+  for(const c of ['calendar','ded','own']){const v=t.journal[c],block=el('div',undefined,'journal-card category-'+c);block.append(el('span',categoryNames[c]),el('strong',num(v.verified)+' / '+num(v.limit)),el('small',num(v.active)+' записей'),statusLine(v.counts));journals.append(block)}
+  content.append(el('h3','Бортовой журнал'),journals,el('h3','Все задания'));
+  const list=el('div',undefined,'mobile-tasks');
+  for(const k of t.tasks){const c=k.counts,task=el('div',undefined,'mobile-task '+tone(c));task.append(el('strong','№ '+k.number+' · '+taskTitle(t.league,k.number)),el('span',total(c)?statusText(c):'Нет сведений','mobile-task-state'));list.append(task)}
+  content.append(list);card.append(content);host.append(card);
+ }
+}
 function render(){const teams=current(),counts={draft:0,done:0,review:0,revise:0,verified:0,submitted:0};for(const t of teams)for(const k of t.tasks)for(const s of order)counts[s]+=num(k.counts?.[s]);const stats=$('stats');stats.replaceChildren();for(const [title,val,s] of [['Первичек',teams.length,'empty'],['Записей в работе',total(counts),'done'],['Проверено / сдано',verified(counts),'verified'],['На проверке',counts.review,'review'],['На доработку',counts.revise,'revise']]){const d=el('div',undefined,'stat '+s);d.append(el('strong',val),el('span',title));stats.append(d)}
+renderMobile(teams);
 const legend=$('legend');legend.replaceChildren(el('strong','Статусы:'));for(const s of order)legend.append(el('span',symbols[s]+' '+labels[s],'pill '+s));legend.append(el('span','— Нет сведений','pill empty'));
 const max=teams.length&&teams.every(t=>t.league==='lo')?10:15;
 const b=header($('matrix'),['Первичка / лига',...Array.from({length:max},(_,i)=>'№ '+(i+1))]);for(const t of teams){const tr=b.insertRow();teamLabel(tr,t);for(let n=1;n<=max;n++){const td=cell(tr,undefined);td.className='task';const task=t.tasks.find(k=>k.number===n);if(!task){td.classList.add('not-applicable');td.textContent='—';td.title='Не предусмотрено лигой';continue}const c=task.counts,box=el('div',undefined,'tile '+tone(c));if(n===2){const j=Object.values(t.journal);box.append(el('strong',j.reduce((a,v)=>a+num(v.verified),0)+'/'+j.reduce((a,v)=>a+num(v.limit),0)));if(total(c))box.append(el('small',total(c)+' записей'))}else box.append(el('strong',total(c)?symbols[tone(c)]+' '+total(c):'—'));if(total(c))box.append(statusLine(c));box.title=taskTitle(t.league,n)+' · '+statusText(c);box.setAttribute('aria-label',box.title);td.append(box)}}

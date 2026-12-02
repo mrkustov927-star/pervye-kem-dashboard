@@ -61,7 +61,9 @@ jobs:
               assert.ok(guide.includes('href="#monitor"'));
               assert.ok(!guide.includes('href="#dashboard"'));
               assert.ok(guide.includes('id="monitorFrame"'));
-              const guideScript = await read('planner/guide/guide.js?v=monitor1');
+              assert.ok(guide.includes('assignment-layout'));
+              assert.ok(guide.includes('guide.css?v=responsive1'));
+              const guideScript = await read('planner/guide/guide.js?v=responsive1');
               assert.ok(guideScript.includes('openMonitor'));
               assert.ok(!guideScript.includes('mountDashboard'));
               assert.ok(oldLink.includes('guide/?v=open2'));
@@ -70,8 +72,9 @@ jobs:
               const monitor = await read('planner/monitor/?check=' + revision);
               assert.ok(home.includes('href="./planner/monitor/"'));
               assert.ok(monitor.includes('Мониторинг первичек'));
+              assert.ok(monitor.includes('id="teamCards"'));
               assert.doesNotMatch(monitor, /type=["']password/i);
-              assert.ok((await read('planner/monitor/monitor.js?v=2')).includes('kpo-public-monitor'));
+              assert.ok((await read('planner/monitor/monitor.js?v=3')).includes('kpo-public-monitor'));
               const summaryResponse = await fetch('https://geiuieajngqmyrrlicwj.supabase.co/functions/v1/kpo-public-monitor', {signal: AbortSignal.timeout(20000)});
               assert.equal(summaryResponse.status, 200, 'public monitoring endpoint');
               const summary = await summaryResponse.json();

@@ -1,5 +1,5 @@
 import {createDecemberNotice} from './december-guidance.js';
-import {mountRecommendedDays} from './recommended-days.js?v=december2';
+import {mountRecommendedDays} from './recommended-days.js?v=responsive1';
 import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v=league1';
 (()=>{
   const $=id=>document.getElementById(id);
@@ -13,7 +13,16 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
     chooseTask();
   }
   function currentTask(){return tasks.find(t=>t.key===$('task').value);}
-  function chooseTask(){options('variant',currentTask().variants.map((v,i)=>[v.id,(i+1)+'. '+v.title]));render();}
+  function chooseTask(){
+    options('variant',currentTask().variants.map((v,i)=>[v.id,(i+1)+'. '+v.title]));
+    const quick=$('taskQuick');quick.replaceChildren();
+    for(const task of tasks){const b=document.createElement('button');b.type='button';b.className='quick-task';b.setAttribute('aria-pressed',String(task.key===$('task').value));
+      const n=document.createElement('span');n.className='quick-number';n.textContent='№ '+task.number;
+      const name=document.createElement('span');name.textContent=task.title+(task.key==='lv-15'&&$('league').value==='pl'?' (замена)':'');
+      const points=document.createElement('small');points.textContent=task.points+' б.';
+      b.append(n,name,points);b.addEventListener('click',()=>{$('task').value=task.key;chooseTask()});quick.append(b);}
+    render();
+  }
   function render(){
     const t=currentTask(),v=t.variants.find(v=>v.id===$('variant').value),r=data.checklists.find(r=>r.key===t.key&&r.variantId===v.id);
     showVariant($('detail'), $('league').value, t, v, r);
@@ -38,7 +47,7 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
   function resizeMonitor(){
     const frame=$('monitorFrame');
     try {const main=frame.contentDocument?.querySelector('main');
-      if(main && !$('monitor').hidden)frame.style.height=Math.max(250,Math.ceil(main.getBoundingClientRect().height)+12)+'px';
+      if(main && !$('monitor').hidden){const height=Math.max(250,Math.ceil(main.getBoundingClientRect().height)+12)+'px';if(frame.style.height!==height)frame.style.height=height;}
     } catch {}
   }
   function openMonitor(){

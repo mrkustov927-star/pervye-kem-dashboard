@@ -94,7 +94,8 @@ export function mountRecommendedDays(root, dates = recommendations) {
       action.date.slice(0, 7) <= key && (action.endDate ?? action.date).slice(0, 7) >= key
     ).sort((a, b) => a.date.localeCompare(b.date));
 
-    if (!actions.length) results.append(element('p', 'Для этого месяца рекомендации пока не добавлены.'));
+    const grid=element('div','','ded-grid');results.append(grid);
+    if (!actions.length) grid.append(element('p', 'Для этого месяца рекомендации пока не добавлены.'));
     for (const action of actions) {
       const card = element('article', '', 'ded-card');
       const date = element('time', action.period);
@@ -112,7 +113,7 @@ export function mountRecommendedDays(root, dates = recommendations) {
         card.append(details);
       }
       if (action.url && /^https:\/\//i.test(action.url)) card.append(link(action.source, action.url));
-      results.append(card);
+      grid.append(card);
     }
   }
   const today = new Date();
