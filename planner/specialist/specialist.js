@@ -9,7 +9,7 @@ function clear(n){n.replaceChildren()}
 function cell(row,text,tag='td'){const n=el(tag,text);row.append(n);return n}
 function message(text){$('message').textContent=text}
 function caps(t){return {calendar:6,ded:4,own:t.league==='lo'?5:15}}
-function taskList(t){return catalog.filter(x=>x.league===t.league).sort((a,b)=>a.number-b.number)}
+function taskList(t){return catalog.filter(x=>t.league==='pl'?(x.league==='lv'&&x.number<15)||x.league==='pl':x.league===t.league).sort((a,b)=>a.number-b.number)}
 function taskInfo(team,num){return taskList(team).find(t=>t.number===Number(num))}
 function teamBy(id){return teams.find(t=>t.id===id)}
 function validURL(s){try{return ['https:','http:'].includes(new URL(s).protocol)}catch{return false}}
