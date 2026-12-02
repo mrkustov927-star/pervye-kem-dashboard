@@ -24,7 +24,6 @@
         <a href="#now">Актуальное</a>
         <a href="#calendar">Календарь</a>
         <a href="#docs">Документы</a>
-        <a href="#archive">Архив</a>
       </nav>
     </div>
   </header>
@@ -48,7 +47,6 @@
     <a href="#calendar">Календарь <span data-nav-count="calendar"></span></a>
     <a href="#docs">Документы <span data-nav-count="docs"></span></a>
     <a href="#favorites">Избранное <span data-nav-count="favorites"></span></a>
-    <a href="#archive">Архив <span data-nav-count="archive"></span></a>
     
     <a class="sidebar-top" href="#top">Наверх ↑</a>
   </nav>
@@ -75,7 +73,7 @@
 
         <aside class="hero-overview" aria-label="Обзор кабинета">
           <h2>Рабочий кабинет</h2>
-          <p>Выберите материал в «Актуальном». Все сроки и этапы собраны в календаре, завершённые мероприятия — в архиве.</p>
+          <p>Выберите материал в «Актуальном». Все действующие сроки и этапы собраны в календаре.</p>
           <div id="heroOverview" class="overview-links"></div>
         </aside>
       </div>
@@ -105,7 +103,7 @@
             <span class="section-chevron" aria-hidden="true"></span>
           </summary>
           <div class="section-body">
-        <p class="section-help">Одна карточка на проект или акцию. Задания и регистрация находятся внутри неё. Завершённые материалы — в <a href="#archive">архиве</a>.</p>
+        <p class="section-help">Одна карточка на проект или акцию. Задания и регистрация находятся внутри неё. Карточки скрываются после завершения всех этапов.</p>
         <div class="filters" id="currentFilters" aria-label="Фильтр актуальных материалов"></div>
         <p id="currentResult" class="section-help" role="status" aria-live="polite"></p>
         <div class="current-grid" id="currentList"></div>
@@ -134,7 +132,6 @@
             <span><i class="legend-dot report"></i> Публикации и отчёты</span>
           </div>
         </div>
-        <label class="calendar-history"><input type="checkbox" id="calendarHistory" /> Показать прошедшие даты</label>
         <div class="month-switch" id="calendarMonths"></div>
         <div class="calendar-shell">
           <div class="calendar-grid" id="calendarGrid"></div>
@@ -178,22 +175,12 @@
       </div>
     </section>
 
-    <section class="archive-section" id="archive" aria-labelledby="archiveTitle">
-      <div class="wrap">
-        <details class="archive-box section-disclosure" data-section-disclosure>
-          <summary class="section-summary"><span class="section-number blue" aria-hidden="true">05</span><h2 class="section-label"><span id="archiveTitle">Архив</span><small id="archiveSubtitle">Карточки и материалы завершённых событий</small></h2><span class="section-count" data-section-count="archive"></span><span class="section-chevron" aria-hidden="true"></span></summary>
-          <div class="archive-tools"><p>Завершённые мероприятия, акции и задания. Выберите месяц, чтобы найти нужные материалы.</p><div class="filters" id="archiveFilters" aria-label="Месяц завершения"></div></div>
-          <div class="archive-grid" id="archiveList"></div>
-        </details>
-      </div>
-    </section>
   </main>
 
   <nav class="mobile-nav" aria-label="Быстрая навигация">
     <a href="#now">Актуальное</a>
     <a href="#calendar">Календарь</a>
     <a href="#docs">Документы</a>
-    <a href="#archive">Архив</a>
   </nav>
 
   <footer class="footer">
@@ -230,6 +217,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="connection.js"></script>
-  <script src="access.js?v=20261122-public"></script>
+  <script src="access.js?v=20261203-expiry"></script>
 </body>
 </html>
