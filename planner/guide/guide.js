@@ -29,7 +29,8 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
   }
   function switchSection() {
     const titles = {assignments:'Задания общего зачёта', checklists:'Чек-листы', ded:'Рекомендованные ДЕД', monitor:'Мониторинг первичек'};
-    const requested = location.hash.slice(1)==='dashboard' ? 'monitor' : location.hash.slice(1);
+    if(location.hash==='#dashboard')history.replaceState(null,'','#monitor');
+    const requested = location.hash.slice(1);
     const active = Object.hasOwn(titles, requested) ? requested : 'assignments';
     for (const id of Object.keys(titles)) $(id).hidden = id !== active || (!['ded','monitor'].includes(id) && !data);
     $('loading').hidden = Boolean(data) || ['ded','monitor'].includes(active);
