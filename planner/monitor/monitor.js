@@ -1,4 +1,5 @@
 'use strict';
+if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embedded');
 const endpoints=['https://geiuieajngqmyrrlicwj.supabase.co/functions/v1/kpo-public-monitor','https://geiuieajngqmyrrlicwj.functions.supabase.co/kpo-public-monitor'];
 const names={pl:'Первая лига',lv:'Лига возможностей',lo:'Лига открытий'};
 const labels={draft:'Черновик',done:'Проведено',review:'На проверке',revise:'На доработку',verified:'Проверено',submitted:'Сдано'};

@@ -1,5 +1,4 @@
 import {createDecemberNotice} from './december-guidance.js';
-import {mountDashboard} from './dashboard.js?v=december2';
 import {mountRecommendedDays} from './recommended-days.js?v=december2';
 import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v=league1';
 (()=>{
@@ -20,18 +19,41 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
     showVariant($('detail'), $('league').value, t, v, r);
   }
   function switchSection() {
-    const titles = {assignments:'Задания общего зачёта', checklists:'Чек-листы', ded:'Рекомендованные ДЕД', dashboard:'Календарь конкурса'};
-    const requested = location.hash.slice(1);
+    const titles = {assignments:'Задания общего зачёта', checklists:'Чек-листы', ded:'Рекомендованные ДЕД', monitor:'Мониторинг первичек'};
+    const requested = location.hash.slice(1)==='dashboard' ? 'monitor' : location.hash.slice(1);
     const active = Object.hasOwn(titles, requested) ? requested : 'assignments';
-    for (const id of Object.keys(titles)) $(id).hidden = id !== active || (!['ded','dashboard'].includes(id) && !data);
-    $('loading').hidden = Boolean(data) || ['ded','dashboard'].includes(active);
+    for (const id of Object.keys(titles)) $(id).hidden = id !== active || (!['ded','monitor'].includes(id) && !data);
+    $('loading').hidden = Boolean(data) || ['ded','monitor'].includes(active);
     for (const link of $('sections').querySelectorAll('a')) {
       if (link.hash === '#' + active) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
+    document.body.classList.toggle('monitor-view',active==='monitor');
+    $('december-explanation').hidden=active==='monitor';
+    if(active==='monitor')openMonitor();
     $('pageTitle').textContent = titles[active];
     document.title = $('pageTitle').textContent + ' · Конкурс первичек';
   }
+  let monitorObserver;
+  function resizeMonitor(){
+    const frame=$('monitorFrame');
+    try {const main=frame.contentDocument?.querySelector('main');
+      if(main && !$('monitor').hidden)frame.style.height=Math.max(250,Math.ceil(main.getBoundingClientRect().height)+12)+'px';
+    } catch {}
+  }
+  function openMonitor(){
+    const frame=$('monitorFrame');
+    if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;
+    else requestAnimationFrame(resizeMonitor);
+  }
+  $('monitorFrame').addEventListener('load',()=>{
+    monitorObserver?.disconnect();
+    try {const main=$('monitorFrame').contentDocument?.querySelector('main');
+      if(main){monitorObserver=new ResizeObserver(resizeMonitor);monitorObserver.observe(main);resizeMonitor();}
+    } catch {}
+  });
+  window.addEventListener('resize',resizeMonitor);
+  if(location.hash==='#dashboard')history.replaceState(null,'','#monitor');
   window.addEventListener('hashchange', switchSection);
   switchSection();
   async function loadCatalog() {
@@ -51,7 +73,6 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
       $('retry').hidden=false;
     }
   }
-  mountDashboard($('dashboard'));
   mountRecommendedDays($('ded'));
   $('retry').addEventListener('click',loadCatalog);
   loadCatalog();

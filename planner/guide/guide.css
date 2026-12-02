@@ -6,3 +6,5 @@
 #sections a[aria-current=page]{border-color:#193e60;color:#193e60;font-weight:700}
 @media print{#sections{display:none}}
 @media print{#detail .print-fields{display:block}}
+
+body.monitor-view main{max-width:1560px;margin:2vh auto;padding:clamp(12px,2.5vw,32px)}#monitorFrame{display:block;width:100%;height:440px;border:0;background:transparent}#monitor .monitor-direct{font-size:13px;margin:6px 0 0;text-align:right}body.monitor-view footer{margin-top:18px}

@@ -58,9 +58,12 @@ jobs:
               const oldLink = await read('planner/?shared=1&check=' + revision);
               for (const html of [guide, oldLink]) assert.doesNotMatch(html, /type=["']password|id=["']plannerLogin/i);
               assert.ok(guide.includes('../teams.html'));
-              assert.ok(guide.includes('href="#dashboard"'));
-              assert.ok((await read('planner/guide/dashboard-plan.js')).includes('Мосты дружбы'));
-              assert.ok((await read('planner/guide/dashboard.js')).includes('mountDashboard'));
+              assert.ok(guide.includes('href="#monitor"'));
+              assert.ok(!guide.includes('href="#dashboard"'));
+              assert.ok(guide.includes('id="monitorFrame"'));
+              const guideScript = await read('planner/guide/guide.js?v=monitor1');
+              assert.ok(guideScript.includes('openMonitor'));
+              assert.ok(!guideScript.includes('mountDashboard'));
               assert.ok(oldLink.includes('guide/?v=open2'));
               const catalog = JSON.parse(await read('planner/guide/catalog.json'));
               assert.ok(catalog.tasks.length && catalog.checklists.length);
@@ -68,7 +71,7 @@ jobs:
               assert.ok(home.includes('href="./planner/monitor/"'));
               assert.ok(monitor.includes('Мониторинг первичек'));
               assert.doesNotMatch(monitor, /type=["']password/i);
-              assert.ok((await read('planner/monitor/monitor.js?v=1')).includes('kpo-public-monitor'));
+              assert.ok((await read('planner/monitor/monitor.js?v=2')).includes('kpo-public-monitor'));
               const summaryResponse = await fetch('https://geiuieajngqmyrrlicwj.supabase.co/functions/v1/kpo-public-monitor', {signal: AbortSignal.timeout(20000)});
               assert.equal(summaryResponse.status, 200, 'public monitoring endpoint');
               const summary = await summaryResponse.json();
