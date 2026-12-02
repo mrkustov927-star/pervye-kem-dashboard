@@ -21,3 +21,5 @@ fs.writeFileSync(path.join(outdir,'connection.html'),fs.readFileSync(path.join(_
 fs.cpSync(path.join(__dirname,'guide'),path.join(outdir,'guide'),{recursive:true});
 
 fs.cpSync(path.join(__dirname,"specialist"),path.join(outdir,"specialist"),{recursive:true});
+
+fs.cpSync(path.join(__dirname,"monitor"),path.join(outdir,"monitor"),{recursive:true});

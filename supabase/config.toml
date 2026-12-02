@@ -3,3 +3,7 @@ project_id = "geiuieajngqmyrrlicwj"
 [functions.kpo-gateway]
 # The planner API verifies its own signed sessions and editor credentials.
 verify_jwt = false
+
+[functions.kpo-public-monitor]
+# Intentionally public read-only aggregate, never returns private records.
+verify_jwt = false
