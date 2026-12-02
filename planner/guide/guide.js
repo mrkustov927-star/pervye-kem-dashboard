@@ -73,7 +73,9 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
       const response=await fetch('./catalog.json');
       if (!response.ok) throw new Error();
       data=await response.json();
+      const params=new URLSearchParams(location.search);if(['lv','pl','lo'].includes(params.get('league')))$('league').value=params.get('league');
       chooseLeague();
+      const requestedTask=tasks.find(t=>t.number===Number(params.get('task')));if(requestedTask){$('task').value=requestedTask.key;chooseTask();}
       mountChecklists($('checklists'),data,$('league').value);
       switchSection();
     } catch {
