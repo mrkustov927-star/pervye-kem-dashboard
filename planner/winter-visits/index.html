@@ -1,15 +1,25 @@
 <!doctype html>
 <html lang="ru">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Кого поздравляем · Кемский округ</title><link rel="stylesheet" href="../specialist/specialist.css?v=5">
+<title>Выбор площадок для поздравлений · Кемский округ</title><link rel="stylesheet" href="../../winter-link.css?v=1"><link rel="stylesheet" href="../specialist/specialist.css?v=5">
 <style>
 main{max-width:980px;margin:auto}.visit-list{display:grid;gap:12px}.visit-card{border-left:4px solid #385aa7}.visit-card h2{font-size:1.15rem;overflow-wrap:anywhere}.visit-card p{margin:.5rem 0}.visit-bar,.visit-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.visit-bar{justify-content:space-between}.visit-trial{font-size:.85rem;color:#4b5570}.visit-card label{margin:.5rem 0}.visit-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;align-items:end}.visit-form input,.visit-form select{width:100%;min-width:0}.visit-form>*{min-width:0}[hidden]{display:none!important}
+.visit-overview h1{margin:.2rem 0 .7rem}.visit-overview ol{padding-inline-start:1.4rem}.visit-overview li+li{margin-top:.35rem}.visit-materials{display:flex;flex-wrap:wrap;gap:8px 16px}.visit-materials a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 </style></head>
 <body><header><div class="brand"><img src="../../pervye-logo.svg" alt="Движение Первых"><span>Кемский муниципальный округ</span></div><nav><a href="../../?card=russian-kids-santa-2026-2027">К карточке акции</a><button type="button" id="logout" hidden>Выйти</button></nav></header>
 <main>
-<section id="login" class="panel login"><p class="eyebrow">ФОРМАТ № 1 · ПРОБНАЯ ВЕРСИЯ</p><h1>Кого поздравляем</h1><p>Войдите под своей учётной записью куратора или муниципального специалиста. Общий пароль команд здесь не подходит.</p><form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></section>
+<section class="panel visit-overview" aria-labelledby="visitTitle">
+<p class="eyebrow">ФОРМАТ № 1 · РОССИЙСКИЙ ДЕТСКИЙ ДЕД МОРОЗ</p>
+<h1 id="visitTitle">Выбор площадок для поздравлений</h1>
+<p>Первички поздравляют специалистов, которые работают в новогодние праздники. Заявки на акцию принимают до <strong>11 января 2027 года</strong>, поздравления проводят до <strong>14 января 2027 года</strong>.</p>
+<h2>Что сделать куратору</h2>
+<ol><li>Войти и выбрать свободную площадку, указать предполагаемую дату.</li><li>Договориться с организацией о визите, затем отметить «Визит согласован».</li><li>После поздравления отметить «Поздравили» и добавить ссылку на итоговый пост ВКонтакте.</li></ol>
+<p>Если планы изменились, снимите закрепление, чтобы площадку могла выбрать другая первичка.</p>
+<div class="visit-materials" aria-label="Материалы акции"><a href="../../?card=russian-kids-santa-2026-2027">Условия акции и хештеги</a><a download href="../../materials/winter-cards-2026.pdf">10 карточек для печати (PDF)</a><a download href="../../materials/winter-cards-2026.zip">Карточки по одной (ZIP)</a></div>
+</section>
+<section id="login" class="panel login"><h2>Вход к списку площадок</h2><p>Войдите под своей учётной записью куратора или муниципального специалиста. Общий пароль команд здесь не подходит.</p><form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></section>
 <section id="workspace" hidden>
-<div class="panel"><div class="visit-bar"><h1>Кого поздравляем</h1><button type="button" id="refresh">Обновить список</button></div><p>Закрепите коллектив за первичкой, затем договоритесь с организацией о визите. «Закреплено» не значит «согласовано».</p><p class="visit-trial">Учебные площадки нужны только для проверки. По ним не планируют реальные выезды.</p><p id="notice" role="status" aria-live="polite"></p></div>
+<div class="panel"><div class="visit-bar"><h2>Список площадок</h2><button type="button" id="refresh">Обновить список</button></div><p>Закрепите коллектив за первичкой, затем договоритесь с организацией о визите. «Закреплено» не значит «согласовано».</p><p class="visit-trial">Учебные площадки нужны только для проверки. По ним не планируют реальные выезды.</p><p id="notice" role="status" aria-live="polite"></p></div>
 <section class="panel" id="admin" hidden><h2>Добавить площадку</h2><p>Укажите название организации и конкретный коллектив или место. Не добавляйте телефоны и имена сотрудников.</p><form id="addPlace" class="visit-form"><label>Организация и площадка<input name="name" required minlength="3" maxlength="140"></label><button class="primary" type="submit">Добавить площадку</button></form></section>
 <div id="places" class="visit-list"></div></section>
 </main><script defer src="./visits.js?v=1"></script></body></html>

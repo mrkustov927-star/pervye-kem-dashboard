@@ -1,0 +1,9 @@
+.winter-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid #c3d3f5;background:#eef4ff;color:#173c78;font:700 .95rem/1.25 system-ui,sans-serif;text-decoration:none;box-sizing:border-box;text-align:left}
+.winter-link:hover{background:#e1ebff;color:#12346c;text-decoration:none}
+.winter-link:focus-visible{outline:3px solid #3062b4;outline-offset:2px}
+.winter-link span{min-width:0}.winter-link small{display:block;margin-top:3px;color:#375681;font-weight:500}
+.winter-link b{flex:0 0 auto;font-size:1.05rem}.winter-home{margin:0 0 14px}
+.winter-guide{margin:0 0 12px}.winter-header{padding-bottom:8px}
+.winter-header .winter-link{min-height:42px}
+#dashboard :is(#now,#calendar,#projects,#docs,#updates,#archive,#week,#favorites){scroll-margin-top:151px}
+@media(max-width:680px){#dashboard :is(#now,#calendar,#projects,#docs,#updates,#archive,#week,#favorites){scroll-margin-top:142px}}
