@@ -2,7 +2,29 @@
   const D=(window.DASHBOARD_DATA&&typeof window.DASHBOARD_DATA==="object")
     ? window.DASHBOARD_DATA
     : {meta:{},items:[],documents:[],updates:[]};
-  const items=Array.isArray(D.items)?D.items:[];
+  const santaId="russian-kids-santa-2026-2027", homeId="dec-2026-new-year-each-home";
+  const isWinter=i=>[santaId,homeId].includes(i.id);
+  const winterDates=i=>i.id===santaId
+    ? [["Приём заявок","30 ноября 2026 – 11 января 2027"],["Проведение","1 декабря 2026 – 14 января 2027"],["Публикация","Отдельный срок в программе не указан"]]
+    : [["Проведение","10 декабря 2026 – 11 января 2027"],["Публикация","Отдельный срок в рекомендациях не указан"]];
+  const items=(Array.isArray(D.items)?D.items:[]).map(i=>{
+    if(i.id!==santaId)return i;
+    const [workshop,congratulations,trees]=i.formatDetails||[];
+    const formats=workshop&&congratulations&&trees?[
+      {...congratulations,name:"Российский детский Дед Мороз",actions:[
+        ...congratulations.actions,
+        "В заявке на платформе мастер-класс и поздравление можно выбрать как отдельные активности. Мастер-класс — это изготовление подарков своими руками. В муниципальной форме они не образуют два отдельных номера."
+      ]}, trees, ...i.formatDetails.slice(3)
+    ]:i.formatDetails;
+    const registration="russian-kids-santa-registration-2026";
+    return {...i,reportDeadline:"",calendarMap:{},formatDetails:formats,
+      stages:[
+        {id:"santa-application",itemId:registration,title:"Дед Мороз: подача заявок",start:"2026-11-30",end:"2027-01-11",kind:"registration"},
+        {id:"santa-activities",title:"Дед Мороз: проведение мероприятий",start:"2026-12-01",end:"2027-01-14",kind:"concept"}
+      ],
+      publication:{...i.publication,deadline:"Отдельный срок для публикации не указан в федеральной программе и программе Карелии."}
+    };
+  });
   const $=(s,r=document)=>r&&typeof r.querySelector==="function"?r.querySelector(s):null;
   const $$=(s,r=document)=>r&&typeof r.querySelectorAll==="function"?[...r.querySelectorAll(s)]:[];
   const run=(name,fn)=>{try{return fn()}catch(error){console.error("[dashboard] "+name,error);return null}};
@@ -541,8 +563,12 @@
       detail+='<section class="completion-box"><h3>Когда задача считается выполненной</h3>'+done.map(x=>'<p>✓ '+esc(x)+'</p>').join("")+'</section>';
     }
     if(i.steps&&i.steps.length) detail+='<section class="detail-section"><h3>Что нужно сделать</h3><div class="steps">'+i.steps.map((s,n)=>'<div class="step"><b>'+(n+1)+'</b><p>'+esc(s)+'</p></div>').join("")+'</div></section>';
+    if(isWinter(i)){
+      const peer=items.find(x=>x.id===(i.id===santaId?homeId:santaId)&&isPublic(x));
+      detail+='<section class="detail-section"><h3>Новогодние форматы Кемского округа</h3><p class="section-help">Номера совпадают с формой для наставников: № 1–2 относятся к «Российскому детскому Деду Морозу», № 3–10 — к акции «Новый год в каждый дом». Для плана укажите номер, дату, время, место и количество участников.</p><div class="detail-actions"><a class="primary" href="./materials/winter-cards-2026.pdf" download>Скачать 10 карточек (PDF)</a><a href="./materials/winter-cards-2026.zip" download>Карточки по одной (ZIP)</a>'+(peer?'<button type="button" data-open="'+esc(peer.id)+'">'+(i.id===santaId?'К форматам № 3–10':'К форматам № 1–2')+'</button>':'')+'</div></section>';
+    }
     if(i.formatDetails&&i.formatDetails.length){
-      detail+='<section class="detail-section"><h3>Форматы участия</h3><p class="section-help">Выберите подходящий формат — внутри указано, для кого он подходит и что конкретно нужно провести.</p><div class="format-details">'+i.formatDetails.map((f,n)=>'<details class="format-detail" '+(n===0?'open':'')+'><summary><span><b>'+(n+1)+'</b><strong>'+esc(f.name)+'</strong></span><em>'+esc(f.audience||'')+'</em></summary><div class="format-body">'+(f.description?'<p>'+esc(f.description)+'</p>':'')+((f.actions||[]).length?'<ol>'+f.actions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+(f.result?'<div class="format-result"><strong>Результат:</strong> '+esc(f.result)+'</div>':'')+'</div></details>').join('')+'</div></section>';
+      detail+='<section class="detail-section"><h3>Форматы участия</h3><p class="section-help">Выберите подходящий формат — внутри указано, для кого он подходит и что конкретно нужно провести.</p><div class="format-details">'+i.formatDetails.map((f,n)=>'<details class="format-detail" '+(n===0?'open':'')+'><summary><span><b>'+(n+(i.id===homeId?3:1))+'</b><strong>'+esc(f.name)+'</strong></span><em>'+esc(f.audience||'')+'</em></summary><div class="format-body">'+(f.description?'<p>'+esc(f.description)+'</p>':'')+((f.actions||[]).length?'<ol>'+f.actions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+(f.result?'<div class="format-result"><strong>Результат:</strong> '+esc(f.result)+'</div>':'')+'</div></details>').join('')+'</div></section>';
     } else if(i.formats&&i.formats.length){
       detail+='<section class="detail-section"><h3>Форматы участия</h3><div class="steps">'+i.formats.map((s,n)=>'<div class="step"><b>'+(n+1)+'</b><p>'+esc(s)+'</p></div>').join("")+'</div></section>';
     }
@@ -568,7 +594,7 @@
     const links=[...(i.links||[]),...(i.materials||[])];
     if(links.length||i.copyText) detail+='<section class="detail-section"><h3>Действия</h3><div class="detail-actions">'+links.map((l,n)=>'<a class="'+(n===0?"primary":"")+'" href="'+safeUrl(l.url)+'" target="_blank" rel="noopener">'+esc(l.label)+' ↗</a>').join("")+(i.copyText?'<button data-copy="'+i.id+'">Скопировать инструкцию</button>':"")+'</div></section>';
     const audience=audienceText(i);
-    const overview='<section class="detail-overview"><div><span>Срок</span><strong>'+esc(deadlineLabel(i))+'</strong></div>'+(i.eventDate?'<div><span>Дата события</span><strong>'+esc(fmt(i.eventDate))+'</strong></div>':"")+(i.reportDeadline?'<div><span>Публикация / отчёт</span><strong>до '+esc(fmt(i.reportDeadline))+'</strong></div>':"")+(audience?'<div><span>Для кого</span><strong>'+esc(audience.replace("Кому: ",""))+'</strong></div>':"")+'</section>';
+    const overview=isWinter(i)?'<section class="detail-overview">'+winterDates(i).map(([label,date])=>'<div><span>'+esc(label)+'</span><strong>'+esc(date)+'</strong></div>').join("")+'</section>':'<section class="detail-overview"><div><span>Срок</span><strong>'+esc(deadlineLabel(i))+'</strong></div>'+(i.eventDate?'<div><span>Дата события</span><strong>'+esc(fmt(i.eventDate))+'</strong></div>':"")+(i.reportDeadline?'<div><span>Публикация / отчёт</span><strong>до '+esc(fmt(i.reportDeadline))+'</strong></div>':"")+(audience?'<div><span>Для кого</span><strong>'+esc(audience.replace("Кому: ",""))+'</strong></div>':"")+'</section>';
     const cal=calendarEventFor(i);
     const calendarActions=cal?'<section class="calendar-add"><div><span>Не пропустить дату</span><strong>Добавить в свой календарь</strong></div><div class="calendar-add-actions"><a href="'+safeUrl(googleCalendarUrl(i))+'" target="_blank" rel="noopener" class="google-calendar-btn">Google Calendar ↗</a><button type="button" data-apple-calendar="'+i.id+'" class="apple-calendar-btn">Apple Calendar / .ics ↓</button></div></section>':"";
     $("#modalContent").innerHTML='<div class="modal-kicker"><span class="badge">'+esc(expired(i)&&reportPending(i)?"Публикация / отчёт":typeLabel[i.type]||i.type)+'</span><span class="tag">'+esc(i.category)+'</span>'+badgeMarkup(i)+'</div><h2 id="modalTitle">'+esc(i.title)+'</h2><div class="modal-save">'+favoriteButton("item:"+i.id,i.title)+'<span>Сохранить в избранном</span></div><p class="modal-summary">'+esc(i.short)+'</p>'+overview+calendarActions+detail;

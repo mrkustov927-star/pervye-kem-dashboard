@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'public');
-const files=['index.html','calendar.html','styles.css','app.js','access.js','connection.js','favicon.svg','pervye-logo.svg','admin/index.html','admin/admin.css','admin/admin.js'];
+const files=['index.html','calendar.html','styles.css','app.js','access.js','connection.js','favicon.svg','pervye-logo.svg','materials/winter-cards-2026.pdf','materials/winter-cards-2026.zip','admin/index.html','admin/admin.css','admin/admin.js'];
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 for(const file of files){const dest=path.join(out,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,file),dest);}
 const version=process.env.GITHUB_SHA||process.env.VERCEL_GIT_COMMIT_SHA||'development';
