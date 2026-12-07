@@ -25,3 +25,5 @@ fs.cpSync(path.join(__dirname,"specialist"),path.join(outdir,"specialist"),{recu
 fs.cpSync(path.join(__dirname,"monitor"),path.join(outdir,"monitor"),{recursive:true});
 
 fs.cpSync(path.join(__dirname,"curator-actions"),path.join(outdir,"curator-actions"),{recursive:true});
+
+fs.cpSync(path.join(__dirname,"winter-visits"),path.join(outdir,"winter-visits"),{recursive:true});
