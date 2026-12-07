@@ -768,7 +768,7 @@
     if(search&&!search.hidden&&searchInput)doSearch(searchInput.value);
   }
   // Backwards-compatible while the cached HTML may still contain the old archive controls.
-  $('#archive, a[href="#archive"], .calendar-history').forEach(el=>el.remove());
+  $$('#archive, a[href="#archive"], .calendar-history').forEach(el=>el.remove());
   window.setInterval(refreshPublicDay,30000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshPublicDay()});
   window.addEventListener("hashchange",()=>routeWorkspace(true));
