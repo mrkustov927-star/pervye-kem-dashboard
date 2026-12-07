@@ -32,7 +32,7 @@ function fillSelect(select,placeholder,values){
  select.replaceChildren(new Option(placeholder,''),...values.map(v=>{const o=new Option(v.label,v.value);o.disabled=Boolean(v.disabled);return o}));
  if(values.some(v=>v.value===previous&&!v.disabled))select.value=previous;
 }
-function syncQuick(){
+function syncQuick(keepNotice=false){
  const teamList=admin()&&data?teams.map(t=>t.name):choices?.teams||[];
  fillSelect($('quickTeam'),'Выберите первичку',teamList.map(name=>({label:name,value:name})));
  if(session&&!admin()&&myTeam)$('quickTeam').value=myTeam;
@@ -44,19 +44,19 @@ function syncQuick(){
   return {value:p.name,disabled:occupied&&!ownRecord,label:p.name+(occupied?(ownRecord?' · ваше закрепление':' · занято'):'')};
  }));
  $('quickNext').disabled=quickSaving||!(session||choices)||!teamList.length||!pool.length||Boolean(session&&!admin()&&!myTeam);
- $('quickNotice').textContent=choices?'Площадки с пометкой «занято» нельзя выбрать.':(session?'':'Проверяем занятость площадок…');
+ if(!keepNotice)$('quickNotice').textContent=choices?'Площадки с пометкой «занято» нельзя выбрать.':(session?'':'Проверяем занятость площадок…');
 }
-async function loadChoices(){
+async function loadChoices(quiet=false){
  const id=++choiceStamp, token=session;
  try{
   const result=await query('/rest/v1/rpc/kpo_winter_choices');
   if(id!==choiceStamp||token!==session)return false;
   if(!Array.isArray(result.places)||!Array.isArray(result.teams))throw Error('Bad availability result');
   choices=result;myTeam=typeof result.my_team==='string'?result.my_team:'';
-  syncControls();render();syncQuick();return true;
+  syncControls();render();syncQuick(quiet);return true;
  }catch{
   if(id!==choiceStamp||token!==session)return false;
-  syncQuick();$('quickNotice').textContent='Не удалось обновить занятость. Обновите страницу или выберите площадку из списка ниже.';return false;
+  if(!quiet){syncQuick();$('quickNotice').textContent='Не удалось обновить занятость. Нажмите «Обновить».';}return false;
  }
 }
 function syncControls(){
@@ -65,7 +65,7 @@ function syncControls(){
  if((data||publicSource()).some(p=>p.area==='Другие площадки'))areas.push('Другие площадки');
  $('area').replaceChildren(new Option('Все населённые пункты',''),...areas.map(a=>new Option(a,a)));
  if(areas.includes(oldArea))$('area').value=oldArea;
- $('stateFilter').hidden=!session;$('refresh').hidden=!session;
+ $('stateFilter').hidden=!session;$('refresh').hidden=false;
  $('state').querySelector('[value="mine"]').hidden=admin();
  $('state').querySelector('[value="booked"]').hidden=!admin();
  $('admin').hidden=!admin();$('reviewPanel').hidden=!admin();$('logout').hidden=!session;$('showLogin').hidden=Boolean(session);
@@ -122,18 +122,18 @@ function reset(message=''){
  $('editor').replaceChildren();$('password').value='';$('state').value='';$('proposalRows').replaceChildren();$('proposalCount').textContent='';$('reviewNotice').textContent='';$('reviewPanel').open=false;
  syncControls();render();syncQuick();notify(message);loadChoices();
 }
-async function load(message=''){
+async function load(message='',quiet=false){
  if(!session)return false;
- const version=++stamp;notify('Загружаем площадки…');
+ const version=++stamp;if(!quiet)notify('Загружаем площадки…');
  try{
   const rows=await query(tables.places+'?select=id,name,is_demo,kpo_winter_bookings(place_id,team_id,team_name,visit_on,status)&order=is_demo.asc,name.asc');
-  const list=admin()?await query(tables.teams+'?select=id,name&order=name'):null;
+  const list=admin()&&(!quiet||!teams.length)?await query(tables.teams+'?select=id,name&order=name'):null;
   if(version!==stamp)return false;
   data=rows.map(identify);if(list)teams=list;
-  syncControls();render();syncQuick();notify(message);return true;
+  syncControls();render();syncQuick(quiet);if(!quiet)notify(message);return true;
  }catch(e){
   if(version!==stamp)return false;
-  if(e.status===401)reset('Сеанс истёк. Войдите снова.');else notify('Не удалось обновить список. Нажмите «Обновить».');return false;
+  if(e.status===401)reset('Сеанс истёк. Войдите снова.');else if(!quiet)notify('Не удалось обновить список. Нажмите «Обновить».');return false;
  }
 }
 function edit(place,preferredTeam=''){
@@ -261,7 +261,7 @@ $('proposePlace').onsubmit=async e=>{
 };
 for(const id of ['login','edit','proposal'])$(id).querySelector('[data-close]').onclick=()=>$(id).close();
 $('login').addEventListener('close',()=>{$('password').value='';pending='';pendingTeam='';if(!session)stamp++});
-$('refresh').onclick=()=>{if(!busy){load();if(admin())loadProposals();}};
+$('refresh').onclick=()=>{if(!busy&&!quickSaving){if(session){load();if(admin())loadProposals();}else loadChoices();}};
 let quickSaving=false;
 $('quickForm').onsubmit=async event=>{
  event.preventDefault();
@@ -294,7 +294,17 @@ $('quickForm').onsubmit=async event=>{
   $('quickNext').disabled=!(session||choices)||!$('quickTeam').options.length||$('quickTeam').options.length<2||$('quickPlace').options.length<2||Boolean(session&&!admin()&&!myTeam);
  }
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!session)loadChoices()});
+let refreshing=false;
+async function refreshVisible(){
+ if(document.hidden||refreshing||busy||quickSaving||['login','edit','proposal'].some(id=>$(id).open))return;
+ if(['quickTeam','quickPlace','area','state'].includes(document.activeElement?.id))return;
+ refreshing=true;
+ try{if(session)await load('',true);else await loadChoices(true);}
+ finally{refreshing=false;}
+}
+document.addEventListener('visibilitychange',refreshVisible);
+window.addEventListener('focus',refreshVisible);
+window.setInterval(refreshVisible,30000);
 $('showLogin').onclick=()=>showLogin();$('logout').onclick=()=>reset('Вы вышли.');
 $('search').addEventListener('input',render);$('area').onchange=render;$('state').onchange=render;
 syncControls();render();syncQuick();$('sourceList').hidden=true;$('filters').hidden=false;$('places').hidden=false;$('quickBox').hidden=false;loadChoices();
