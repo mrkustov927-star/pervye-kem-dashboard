@@ -24,6 +24,7 @@
   <label>Дата визита<input id="quickDate" type="date" min="2026-12-01" max="2027-01-14" required></label>
   <button id="quickNext" type="submit" class="primary" disabled>Закрепить</button>
  </form>
+ <p class="hint">Выберите первичку, организацию и дату. Выбор сохранится после нажатия «Закрепить».</p>
  <p id="quickNotice" class="hint" role="status"></p>
 </section>
 <section id="venueCatalogue" aria-labelledby="venueCatalogueTitle">
@@ -59,4 +60,4 @@
 <dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для управления записями</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
 <form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></dialog>
 <dialog id="edit" aria-labelledby="editTitle"><div class="dialog-head"><h2 id="editTitle"></h2><button data-close type="button" aria-label="Закрыть">×</button></div><div id="editor"></div><p id="editNotice" role="status"></p></dialog>
-<script defer src="./visits.js?v=5"></script></body></html>
+<script defer src="./visits.js?v=6"></script></body></html>
