@@ -68,7 +68,7 @@ function syncControls(){
  $('stateFilter').hidden=!session;$('refresh').hidden=!session;
  $('state').querySelector('[value="mine"]').hidden=admin();
  $('state').querySelector('[value="booked"]').hidden=!admin();
- $('admin').hidden=!admin();$('logout').hidden=!session;$('showLogin').hidden=Boolean(session);
+ $('admin').hidden=!admin();$('reviewPanel').hidden=!admin();$('logout').hidden=!session;$('showLogin').hidden=Boolean(session);
  $('visibility').textContent=session?'«Закреплено» означает, что площадку выбрали. Визит нужно согласовать отдельно.':'Свободную организацию можно закрепить без входа.';
 }
 function render(){
@@ -119,7 +119,7 @@ function showLogin(name='',team=''){
 function reset(message=''){
  session='';role='';own='';teams=[];data=null;myTeam='';stamp++;busy=false;pending='';pendingTeam='';
  for(const id of ['edit','login'])if($(id).open)$(id).close();
- $('editor').replaceChildren();$('password').value='';$('state').value='';
+ $('editor').replaceChildren();$('password').value='';$('state').value='';$('proposalRows').replaceChildren();$('proposalCount').textContent='';$('reviewNotice').textContent='';$('reviewPanel').open=false;
  syncControls();render();syncQuick();notify(message);loadChoices();
 }
 async function load(message=''){
@@ -194,7 +194,7 @@ $('signin').onsubmit=async event=>{
   }
   session=value.access_token;role=m.kpo_role;own=m.kpo_team_id||'';$('password').value='';$('login').close();
   $('state').value='';syncControls();render();syncQuick();
-  const [ready,checks]=await Promise.all([load(),loadChoices()]);
+  const [ready,checks]=await Promise.all([load(),loadChoices()]);if(admin())loadProposals();
   if(ready&&name){
    if(!admin()&&chosenTeam&&(!checks||normalize(myTeam)!==normalize(chosenTeam))){
     notify(checks?'Вы вошли от другой первички. Выберите организацию заново для своей первички.':'Не удалось подтвердить выбранную первичку. Выберите площадку из списка ниже.');return;
@@ -209,9 +209,59 @@ $('addPlace').onsubmit=event=>{
  if(name.length<3){notify('Введите название площадки.');return}
  change(tables.places,'POST',{name},'Площадка добавлена.');
 };
-for(const id of ['login','edit'])$(id).querySelector('[data-close]').onclick=()=>$(id).close();
+function reviewMessage(value){$('reviewNotice').textContent=value}
+async function loadProposals(message=''){
+ if(!admin()||!session)return;
+ const token=session;
+ try{
+  const rows=await query('/rest/v1/kpo_winter_proposals?select=id,venue_name,place_area&status=eq.pending&order=submitted_at.asc&limit=100');
+  if(session!==token||!admin())return;
+  $('proposalCount').textContent=rows.length?'('+rows.length+')':'';
+  $('proposalRows').replaceChildren(...rows.map(row=>{
+   const item=el('li','','proposal-row'),actions=el('div','','venue-edit-actions');
+   item.append(el('span',row.venue_name+' · '+row.place_area));
+   for(const [decision,label] of [['approved','Одобрить'],['rejected','Отклонить']]){
+    const action=btn(label,async()=>{
+     for(const b of actions.querySelectorAll('button'))b.disabled=true;
+     try{
+      const result=await query('/rest/v1/rpc/kpo_winter_review_proposal','POST',{proposal_id:row.id,decision});
+      if(session!==token||!admin())return;
+      if(result==='approved')await Promise.all([load(),loadChoices()]);
+      await loadProposals(result==='approved'?'Площадка добавлена в список.':result==='rejected'?'Предложение отклонено.':'Предложение уже обработано или нет доступа.');
+     }catch{if(session===token)reviewMessage('Не удалось сохранить решение. Попробуйте ещё раз.');}
+     finally{for(const b of actions.querySelectorAll('button'))b.disabled=false;}
+    },decision==='approved'?'primary':'');actions.append(action);
+   }
+   item.append(actions);return item;
+  }));
+  reviewMessage(message||(!rows.length?'Предложений на проверке пока нет.':''));
+ }catch{if(session===token&&admin())reviewMessage('Не удалось загрузить предложения. Сверните и снова откройте этот блок.');}
+}
+$('reviewPanel').addEventListener('toggle',()=>{if($('reviewPanel').open)loadProposals()});
+function syncProposalArea(){
+ const other=$('proposedArea').value==='other';$('proposalOtherLabel').hidden=!other;$('proposalOther').required=other;
+}
+$('proposedArea').onchange=syncProposalArea;
+$('showProposal').onclick=()=>{
+ $('proposalNotice').textContent='';if(!$('proposal').open)$('proposal').showModal();$('proposedName').focus();
+};
+$('proposePlace').onsubmit=async e=>{
+ e.preventDefault();const button=e.submitter, n=$('proposedName').value.trim();
+ const locality=$('proposedArea').value==='other'?$('proposalOther').value.trim():$('proposedArea').value;
+ button.disabled=true;$('proposalNotice').textContent='Отправляем предложение…';
+ try{
+  const result=await query('/rest/v1/rpc/kpo_winter_propose','POST',{org_name:n,locality});
+  if(result==='submitted'||result==='pending'){
+   $('proposePlace').reset();syncProposalArea();$('proposal').close();
+   $('quickNotice').textContent=result==='submitted'?'Предложение отправлено. После проверки организация появится в списке.':'Такое предложение уже на проверке.';
+   if(admin())loadProposals();
+  }else if(result==='listed')$('proposalNotice').textContent='Организация уже есть в списке. Найдите её через поиск.';
+  else $('proposalNotice').textContent='Проверьте название и населённый пункт. Не указывайте телефоны, почту и ссылки.';
+ }catch{$('proposalNotice').textContent='Не удалось отправить. Попробуйте ещё раз.';}finally{button.disabled=false}
+};
+for(const id of ['login','edit','proposal'])$(id).querySelector('[data-close]').onclick=()=>$(id).close();
 $('login').addEventListener('close',()=>{$('password').value='';pending='';pendingTeam='';if(!session)stamp++});
-$('refresh').onclick=()=>{if(!busy)load()};
+$('refresh').onclick=()=>{if(!busy){load();if(admin())loadProposals();}};
 let quickSaving=false;
 $('quickForm').onsubmit=async event=>{
  event.preventDefault();

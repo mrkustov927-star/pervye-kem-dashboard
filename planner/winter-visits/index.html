@@ -2,7 +2,7 @@
 <html lang="ru">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Выбор площадок для поздравлений · Кемский округ</title>
-<link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="./visits.css?v=4">
+<link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="./visits.css?v=5">
 </head>
 <body class="venue-page">
 <header class="venue-nav"><div class="brand"><a href="../../" aria-label="На главную"><img src="../../pervye-logo.svg" alt="Движение Первых"></a><span>Кемский муниципальный округ</span></div><nav aria-label="Доступ к площадкам"><button type="button" id="showLogin" hidden>Управление</button><button type="button" id="logout" hidden>Выйти</button></nav></header>
@@ -17,7 +17,7 @@
  <p class="hint">«Памятники» оставлены в окружном плане, но не в списке коллективов. Перед выбором «ПЧ» или «Пожарной части» в Кеми уточните, разные ли это подразделения.</p></details>
 </section>
 <section id="quickBox" class="venue-toolbar quick-box" aria-labelledby="quickTitle" hidden>
- <h2 id="quickTitle">Быстрый выбор</h2>
+ <div class="venue-heading"><h2 id="quickTitle">Быстрый выбор</h2><button id="showProposal" type="button">Предложить организацию</button></div>
  <form id="quickForm" class="quick-form">
   <label>Первичка<select id="quickTeam" required><option value="">Выберите первичку</option></select></label>
   <label>Организация<select id="quickPlace" required><option value="">Выберите организацию</option></select></label>
@@ -38,6 +38,8 @@
  <p id="notice" role="status"></p>
 </div>
 <details class="venue-admin" id="admin" hidden><summary>Добавить площадку</summary><form id="addPlace"><label>Организация и площадка<input name="name" required minlength="3" maxlength="140" placeholder="Название (населённый пункт)"></label><button class="primary" type="submit">Добавить</button></form></details>
+<details class="venue-admin" id="reviewPanel" hidden><summary>Предложения на проверку <span id="proposalCount"></span></summary>
+<p id="reviewNotice" class="hint" role="status"></p><ul id="proposalRows" class="proposal-rows"></ul></details>
 <div id="places" class="venue-list" hidden></div>
 <div id="sourceList" class="venue-list"><section class="venue-group" data-area="Кемь"><h3>Кемь</h3><ul><li>Заправка</li><li>ЛОВД</li><li>Депо</li><li>Ж/д поликлиника</li><li>Вокзал</li><li>Почта на вокзале</li><li>Полиция (город)</li><li>Росгвардия</li><li>ПЧ</li><li>ШЧ</li><li>Котельная на вокзале</li><li>Россети</li><li>Каскад</li><li>ПСК</li><li>Скорая помощь</li><li>ЦРБ</li><li>Пожарная часть</li><li>Суд</li><li>Прокуратура</li><li>Следственный комитет</li><li>Судебные приставы</li><li>Администрация КР</li><li>Котельная у больницы</li><li>Котельная за прокуратурой</li><li>Водоканал</li><li>Центр культуры</li></ul></section>
 <section class="venue-group" data-area="Рабочеостровск"><h3>Рабочеостровск</h3><ul><li>Почта</li><li>Котельная</li><li>Детский сад</li><li>Библиотека</li><li>ЖКХ</li><li>Поликлиника</li></ul></section>
@@ -45,7 +47,16 @@
 <section class="venue-group" data-area="Кривой Порог"><h3>Кривой Порог</h3><ul><li>Ozon</li><li>Wildberries</li><li>«Десяточка»</li><li>Администрация ГЭС</li><li>Сельский дом культуры</li><li>ФАП</li><li>Кочегарка</li><li>Котельная</li><li>Водозабор</li><li>МЧС</li><li>Пожарная часть</li><li>Библиотека</li><li>Гараж (каменный карьер)</li></ul></section></div>
 </section>
 </main>
+<dialog id="proposal" aria-labelledby="proposalTitle">
+<div class="dialog-head"><h2 id="proposalTitle">Предложить организацию</h2><button data-close type="button" aria-label="Закрыть">×</button></div>
+<p class="hint">После одобрения специалистом площадка появится в списке. Это ещё не закрепление. Имена сотрудников и контакты не нужны.</p>
+<form id="proposePlace"><label>Название организации или подразделения<input id="proposedName" name="name" required minlength="3" maxlength="88" placeholder="Например, Дом культуры"></label>
+<label>Населённый пункт<select id="proposedArea" required><option value="">Выберите населённый пункт</option><option>Кемь</option><option>Рабочеостровск</option><option>Подужемье</option><option>Кривой Порог</option><option value="other">Другой</option></select></label>
+<label id="proposalOtherLabel" hidden>Название населённого пункта<input id="proposalOther" minlength="2" maxlength="48"></label>
+<button type="submit" class="primary">Отправить на проверку</button></form>
+<p id="proposalNotice" role="status"></p>
+</dialog>
 <dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для управления записями</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
 <form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></dialog>
 <dialog id="edit" aria-labelledby="editTitle"><div class="dialog-head"><h2 id="editTitle"></h2><button data-close type="button" aria-label="Закрыть">×</button></div><div id="editor"></div><p id="editNotice" role="status"></p></dialog>
-<script defer src="./visits.js?v=4"></script></body></html>
+<script defer src="./visits.js?v=5"></script></body></html>
