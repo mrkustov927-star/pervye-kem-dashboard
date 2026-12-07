@@ -556,7 +556,7 @@
 
     const upcomingStages=stagesFor(i).filter(futureStage);
     if(upcomingStages.length){
-      detail+='<section class="detail-section"><details class="stage-timeline"><summary>Этапы и сроки конкурса ('+upcomingStages.length+')</summary><ol>'+upcomingStages.map(stage=>'<li><strong>'+esc(stage.title)+'</strong><span>'+esc(stagePeriod(stage))+'</span>'+(stage.note?'<small>'+esc(stage.note)+'</small>':"")+'</li>').join("")+'</ol></details></section>';
+      detail+='<section class="detail-section"><details class="stage-timeline"><summary>Этапы и сроки ('+upcomingStages.length+')</summary><ol>'+upcomingStages.map(stage=>'<li><strong>'+esc(stage.title)+'</strong><span>'+esc(stagePeriod(stage))+'</span>'+(stage.note?'<small>'+esc(stage.note)+'</small>':"")+'</li>').join("")+'</ol></details></section>';
     }
     if(i.completion){
       const done=Array.isArray(i.completion)?i.completion:[i.completion];
