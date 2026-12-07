@@ -2,10 +2,10 @@
 <html lang="ru">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Выбор площадок для поздравлений · Кемский округ</title>
-<link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="./visits.css?v=3">
+<link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="./visits.css?v=4">
 </head>
 <body class="venue-page">
-<header class="venue-nav"><div class="brand"><a href="../../" aria-label="На главную"><img src="../../pervye-logo.svg" alt="Движение Первых"></a><span>Кемский муниципальный округ</span></div><nav aria-label="Доступ к площадкам"><button type="button" id="showLogin" hidden>Войти</button><button type="button" id="logout" hidden>Выйти</button></nav></header>
+<header class="venue-nav"><div class="brand"><a href="../../" aria-label="На главную"><img src="../../pervye-logo.svg" alt="Движение Первых"></a><span>Кемский муниципальный округ</span></div><nav aria-label="Доступ к площадкам"><button type="button" id="showLogin" hidden>Управление</button><button type="button" id="logout" hidden>Выйти</button></nav></header>
 <main>
 <section class="venue-hero" aria-labelledby="visitTitle">
  <p class="eyebrow">РОССИЙСКИЙ ДЕТСКИЙ ДЕД МОРОЗ · ФОРМАТ № 1</p>
@@ -16,6 +16,16 @@
  <nav aria-label="Материалы акции"><a href="../../?card=russian-kids-santa-2026-2027">Условия акции и хештеги</a><a download href="../../materials/winter-cards-2026.pdf">Карточки для печати (PDF)</a><a download href="../../materials/winter-cards-2026.zip">Карточки по одной (ZIP)</a></nav>
  <p class="hint">«Памятники» оставлены в окружном плане, но не в списке коллективов. Перед выбором «ПЧ» или «Пожарной части» в Кеми уточните, разные ли это подразделения.</p></details>
 </section>
+<section id="quickBox" class="venue-toolbar quick-box" aria-labelledby="quickTitle" hidden>
+ <h2 id="quickTitle">Быстрый выбор</h2>
+ <form id="quickForm" class="quick-form">
+  <label>Первичка<select id="quickTeam" required><option value="">Выберите первичку</option></select></label>
+  <label>Организация<select id="quickPlace" required><option value="">Выберите организацию</option></select></label>
+  <label>Дата визита<input id="quickDate" type="date" min="2026-12-01" max="2027-01-14" required></label>
+  <button id="quickNext" type="submit" class="primary" disabled>Закрепить</button>
+ </form>
+ <p id="quickNotice" class="hint" role="status"></p>
+</section>
 <section id="venueCatalogue" aria-labelledby="venueCatalogueTitle">
 <div class="venue-toolbar">
  <div class="venue-heading"><h2 id="venueCatalogueTitle">Площадки</h2><span id="matchCount" aria-live="polite"></span><button id="refresh" type="button" hidden>Обновить</button></div>
@@ -24,7 +34,7 @@
   <label>Населённый пункт<select id="area"><option value="">Все населённые пункты</option></select></label>
   <label id="stateFilter" hidden>Закрепление<select id="state"><option value="">Все площадки</option><option value="free">Свободные</option><option value="mine">Мои</option><option value="booked">Закреплённые</option></select></label>
  </div>
- <p class="hint" id="visibility">Список открыт. Вход нужен только для закрепления и просмотра занятости.</p>
+ <p class="hint" id="visibility">Свободную организацию можно закрепить без входа.</p>
  <p id="notice" role="status"></p>
 </div>
 <details class="venue-admin" id="admin" hidden><summary>Добавить площадку</summary><form id="addPlace"><label>Организация и площадка<input name="name" required minlength="3" maxlength="140" placeholder="Название (населённый пункт)"></label><button class="primary" type="submit">Добавить</button></form></details>
@@ -35,7 +45,7 @@
 <section class="venue-group" data-area="Кривой Порог"><h3>Кривой Порог</h3><ul><li>Ozon</li><li>Wildberries</li><li>«Десяточка»</li><li>Администрация ГЭС</li><li>Сельский дом культуры</li><li>ФАП</li><li>Кочегарка</li><li>Котельная</li><li>Водозабор</li><li>МЧС</li><li>Пожарная часть</li><li>Библиотека</li><li>Гараж (каменный карьер)</li></ul></section></div>
 </section>
 </main>
-<dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для закрепления</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
+<dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для управления записями</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
 <form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></dialog>
 <dialog id="edit" aria-labelledby="editTitle"><div class="dialog-head"><h2 id="editTitle"></h2><button data-close type="button" aria-label="Закрыть">×</button></div><div id="editor"></div><p id="editNotice" role="status"></p></dialog>
-<script defer src="./visits.js?v=3"></script></body></html>
+<script defer src="./visits.js?v=4"></script></body></html>

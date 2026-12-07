@@ -5,7 +5,7 @@ const tables={places:'/rest/v1/kpo_winter_places',visits:'/rest/v1/kpo_winter_bo
 const statuses={reserved:'Закреплено, визит не согласован',agreed:'Визит согласован'};
 const dates=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
 const from='2026-12-01',until='2027-01-14';
-let session='', role='', own='', teams=[], data=null, pending='', stamp=0, busy=false;
+let session='', role='', own='', teams=[], data=null, pending='', pendingTeam='', myTeam='', choices=null, choiceStamp=0, stamp=0, busy=false;
 const admin=()=>role==='municipal_specialist';
 const normalize=s=>String(s||'').toLocaleLowerCase('ru').replaceAll('ё','е').trim();
 const sample=[...document.querySelectorAll('#sourceList [data-area]')].flatMap(g=>[...g.querySelectorAll('li')].map(li=>({title:li.textContent,area:g.dataset.area,name:li.textContent+' ('+g.dataset.area+')'})));
@@ -26,21 +26,54 @@ async function query(path,method='GET',data){
  if(!res.ok){const e=new Error('Не удалось сохранить или загрузить данные.');e.status=res.status;throw e}
  return res.status===204?null:res.json();
 }
+function publicSource(){return choices?choices.places.map(identify):sample}
+function fillSelect(select,placeholder,values){
+ const previous=select.value;
+ select.replaceChildren(new Option(placeholder,''),...values.map(v=>{const o=new Option(v.label,v.value);o.disabled=Boolean(v.disabled);return o}));
+ if(values.some(v=>v.value===previous&&!v.disabled))select.value=previous;
+}
+function syncQuick(){
+ const teamList=admin()&&data?teams.map(t=>t.name):choices?.teams||[];
+ fillSelect($('quickTeam'),'Выберите первичку',teamList.map(name=>({label:name,value:name})));
+ if(session&&!admin()&&myTeam)$('quickTeam').value=myTeam;
+ $('quickTeam').disabled=Boolean(session&&!admin());
+ const pool=(session?(data||[]):publicSource()).filter(p=>!p.is_demo);
+ fillSelect($('quickPlace'),'Выберите организацию',pool.map(p=>{
+  const b=booking(p), occupied=session?Boolean(b):p.occupied===true;
+  const ownRecord=Boolean(session&&b&&b.team_id===own);
+  return {value:p.name,disabled:occupied&&!ownRecord,label:p.name+(occupied?(ownRecord?' · ваше закрепление':' · занято'):'')};
+ }));
+ $('quickNext').disabled=quickSaving||!(session||choices)||!teamList.length||!pool.length||Boolean(session&&!admin()&&!myTeam);
+ $('quickNotice').textContent=choices?'Площадки с пометкой «занято» нельзя выбрать.':(session?'':'Проверяем занятость площадок…');
+}
+async function loadChoices(){
+ const id=++choiceStamp, token=session;
+ try{
+  const result=await query('/rest/v1/rpc/kpo_winter_choices');
+  if(id!==choiceStamp||token!==session)return false;
+  if(!Array.isArray(result.places)||!Array.isArray(result.teams))throw Error('Bad availability result');
+  choices=result;myTeam=typeof result.my_team==='string'?result.my_team:'';
+  syncControls();render();syncQuick();return true;
+ }catch{
+  if(id!==choiceStamp||token!==session)return false;
+  syncQuick();$('quickNotice').textContent='Не удалось обновить занятость. Обновите страницу или выберите площадку из списка ниже.';return false;
+ }
+}
 function syncControls(){
  const oldArea=$('area').value, areas=[...known];
  if(admin()&&data?.some(p=>p.is_demo))areas.push('Учебные площадки');
- if(data?.some(p=>p.area==='Другие площадки'))areas.push('Другие площадки');
+ if((data||publicSource()).some(p=>p.area==='Другие площадки'))areas.push('Другие площадки');
  $('area').replaceChildren(new Option('Все населённые пункты',''),...areas.map(a=>new Option(a,a)));
  if(areas.includes(oldArea))$('area').value=oldArea;
  $('stateFilter').hidden=!session;$('refresh').hidden=!session;
  $('state').querySelector('[value="mine"]').hidden=admin();
  $('state').querySelector('[value="booked"]').hidden=!admin();
  $('admin').hidden=!admin();$('logout').hidden=!session;$('showLogin').hidden=Boolean(session);
- $('visibility').textContent=session?'«Закреплено» означает, что площадку выбрали. Визит нужно согласовать отдельно.':'Вход нужен только для закрепления и просмотра занятости.';
+ $('visibility').textContent=session?'«Закреплено» означает, что площадку выбрали. Визит нужно согласовать отдельно.':'Свободную организацию можно закрепить без входа.';
 }
 function render(){
  const area=$('area').value, state=$('state').value, terms=normalize($('search').value).split(/\s+/).filter(Boolean);
- const matched=(session?(data||[]):sample).filter(p=>{
+ const matched=(session?(data||[]):publicSource()).filter(p=>{
   if(p.is_demo&&!(admin()&&area==='Учебные площадки'))return false;
   if(area&&p.area!==area)return false;
   if(!terms.every(term=>normalize(p.name).includes(term)))return false;
@@ -61,7 +94,15 @@ function render(){
 function renderRow(place,b){
  const li=el('li','','venue-row'), info=el('div');
  info.append(el('div',place.title,'venue-name'));li.append(info);
- if(!session){li.append(btn('Выбрать',()=>showLogin(place.name)));return li}
+ if(!session){
+  if(place.occupied===true)info.append(el('p','Занято','venue-meta venue-chip occupied'));
+  else li.append(btn('Выбрать',()=>{
+   if(!choices){$('quickNotice').textContent='Сначала проверим занятость площадок.';loadChoices();return;}
+   $('quickPlace').value=place.name;$('quickBox').scrollIntoView({block:'nearest'});
+   ($('quickTeam').value?$('quickDate'):$('quickTeam')).focus();
+  }));
+  return li;
+ }
  const status=b?.status==='done'?'agreed':b?.status||'free';
  const meta=el('div','','venue-meta'), message=status==='agreed'?'Визит согласован':status==='reserved'?'Закреплено':'Свободно';
  meta.append(el('span',message,'venue-chip '+status));
@@ -70,16 +111,16 @@ function renderRow(place,b){
  if(!b||b.team_id===own||admin())li.append(btn(b?'Изменить':'Закрепить',()=>edit(place)));
  return li;
 }
-function showLogin(name=''){
- pending=name;$('selectionNote').textContent=name?'Вы выбрали: '+name:'Войдите как куратор или специалист округа.';
+function showLogin(name='',team=''){
+ pending=name;pendingTeam=team;$('selectionNote').textContent=name?'Вы выбрали: '+(team?team+' · ':'')+name:'Войдите как куратор или специалист округа.';
  $('selectionNote').hidden=false;$('loginNotice').textContent='';
  if(!$('login').open)$('login').showModal();$('email').focus();
 }
 function reset(message=''){
- session='';role='';own='';teams=[];data=null;stamp++;busy=false;pending='';
+ session='';role='';own='';teams=[];data=null;myTeam='';stamp++;busy=false;pending='';pendingTeam='';
  for(const id of ['edit','login'])if($(id).open)$(id).close();
  $('editor').replaceChildren();$('password').value='';$('state').value='';
- syncControls();render();notify(message);
+ syncControls();render();syncQuick();notify(message);loadChoices();
 }
 async function load(message=''){
  if(!session)return false;
@@ -89,13 +130,13 @@ async function load(message=''){
   const list=admin()?await query(tables.teams+'?select=id,name&order=name'):null;
   if(version!==stamp)return false;
   data=rows.map(identify);if(list)teams=list;
-  syncControls();render();notify(message);return true;
+  syncControls();render();syncQuick();notify(message);return true;
  }catch(e){
   if(version!==stamp)return false;
   if(e.status===401)reset('Сеанс истёк. Войдите снова.');else notify('Не удалось обновить список. Нажмите «Обновить».');return false;
  }
 }
-function edit(place){
+function edit(place,preferredTeam=''){
  const record=booking(place);
  if(!session||!data)return;
  if(record&&record.team_id!==own&&!admin()){notify('Эту площадку уже закрепила другая первичка. Выберите свободную.');return}
@@ -104,7 +145,7 @@ function edit(place){
  if(admin()){
   team=el('select');team.required=true;team.add(new Option('Выберите первичку',''));
   for(const row of teams)team.add(new Option(row.name,row.id));
-  team.value=record?.team_id||'';form.append(field('Первичка',team));
+  team.value=record?.team_id||teams.find(t=>normalize(t.name)===normalize(preferredTeam))?.id||'';form.append(field('Первичка',team));
  }
  form.append(field('Дата визита',date));
  const status=el('select');
@@ -143,7 +184,7 @@ async function change(path,method,payload,success){
 }
 $('signin').onsubmit=async event=>{
  event.preventDefault();const submit=event.submitter, expected=stamp;
- const name=pending;submit.disabled=true;$('loginNotice').textContent='';
+ const name=pending, chosenTeam=pendingTeam;submit.disabled=true;$('loginNotice').textContent='';
  try{
   const value=await query('/auth/v1/token?grant_type=password','POST',{email:$('email').value.trim(),password:$('password').value});
   if(expected!==stamp||!$('login').open)return;
@@ -152,10 +193,14 @@ $('signin').onsubmit=async event=>{
    $('loginNotice').textContent='Для этой учётной записи не назначен доступ.';return;
   }
   session=value.access_token;role=m.kpo_role;own=m.kpo_team_id||'';$('password').value='';$('login').close();
-  $('state').value='';syncControls();
-  if(await load()&&name){
+  $('state').value='';syncControls();render();syncQuick();
+  const [ready,checks]=await Promise.all([load(),loadChoices()]);
+  if(ready&&name){
+   if(!admin()&&chosenTeam&&(!checks||normalize(myTeam)!==normalize(chosenTeam))){
+    notify(checks?'Вы вошли от другой первички. Выберите организацию заново для своей первички.':'Не удалось подтвердить выбранную первичку. Выберите площадку из списка ниже.');return;
+   }
    const target=data.find(p=>normalize(p.name)===normalize(name));
-   if(target)edit(target);else notify('Этой площадки нет в актуальном списке. Выберите другую.');
+   if(target)edit(target,chosenTeam);else notify('Этой площадки нет в актуальном списке. Выберите другую.');
   }
  }catch{if($('login').open)$('loginNotice').textContent='Войти не удалось. Проверьте почту и пароль.'}finally{submit.disabled=false}
 };
@@ -165,8 +210,41 @@ $('addPlace').onsubmit=event=>{
  change(tables.places,'POST',{name},'Площадка добавлена.');
 };
 for(const id of ['login','edit'])$(id).querySelector('[data-close]').onclick=()=>$(id).close();
-$('login').addEventListener('close',()=>{$('password').value='';pending='';if(!session)stamp++});
+$('login').addEventListener('close',()=>{$('password').value='';pending='';pendingTeam='';if(!session)stamp++});
 $('refresh').onclick=()=>{if(!busy)load()};
+let quickSaving=false;
+$('quickForm').onsubmit=async event=>{
+ event.preventDefault();
+ if(quickSaving)return;
+ const team=$('quickTeam').value,name=$('quickPlace').value,date=$('quickDate').value;
+ if(!team||!name||!date)return;
+ if(session&&!admin()&&normalize(myTeam)!==normalize(team))return;
+ if(session&&data?.find(p=>p.name===name&&booking(p))){
+  const existing=data.find(p=>p.name===name);
+  if(existing)edit(existing,team);
+  return;
+ }
+ quickSaving=true;$('quickNext').disabled=true;
+ $('quickNotice').textContent='Закрепляем площадку…';
+ try{
+  const result=await query('/rest/v1/rpc/kpo_winter_reserve','POST',{venue_name:name,branch_name:team,chosen_date:date});
+  if(result==='reserved'){
+   $('quickPlace').value='';$('quickDate').value='';
+   await Promise.all([loadChoices(),...(session?[load()]:[])]);
+   $('quickNotice').textContent='Площадка закреплена: '+name+' · '+datesLabel(date)+'. Теперь согласуйте визит.';
+  }else if(result==='occupied'){
+   await Promise.all([loadChoices(),...(session?[load()]:[])]);
+   $('quickNotice').textContent='Эту площадку уже заняли. Выберите другую.';
+  }else $('quickNotice').textContent='Не удалось закрепить площадку. Проверьте первичку, организацию и дату.';
+ }catch{
+  await Promise.all([loadChoices(),...(session?[load()]:[])]);
+  $('quickNotice').textContent='Не удалось подтвердить сохранение. Проверьте отметку занятости, прежде чем повторять.';
+ }finally{
+  quickSaving=false;
+  $('quickNext').disabled=!(session||choices)||!$('quickTeam').options.length||$('quickTeam').options.length<2||$('quickPlace').options.length<2||Boolean(session&&!admin()&&!myTeam);
+ }
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!session)loadChoices()});
 $('showLogin').onclick=()=>showLogin();$('logout').onclick=()=>reset('Вы вышли.');
 $('search').addEventListener('input',render);$('area').onchange=render;$('state').onchange=render;
-syncControls();render();$('sourceList').hidden=true;$('filters').hidden=false;$('places').hidden=false;
+syncControls();render();syncQuick();$('sourceList').hidden=true;$('filters').hidden=false;$('places').hidden=false;$('quickBox').hidden=false;loadChoices();
