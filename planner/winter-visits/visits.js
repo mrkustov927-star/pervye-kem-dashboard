@@ -2,9 +2,9 @@
 const API='https://geiuieajngqmyrrlicwj.supabase.co', KEY='sb_publishable_xEcnwbpGP0QYiJ1KbuiNgA_euXS0Dgn';
 const $=id=>document.getElementById(id);
 const tables={places:'/rest/v1/kpo_winter_places',visits:'/rest/v1/kpo_winter_bookings',teams:'/rest/v1/kpo_specialist_teams'};
-const statuses={reserved:'Закреплено, визит не согласован',agreed:'Визит согласован',done:'Поздравили'};
+const statuses={reserved:'Закреплено, визит не согласован',agreed:'Визит согласован'};
 const dates=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
-const from='2026-12-01',until='2027-01-14', validPost=/^https:\/\/(vk\.ru|vk\.com)\/(wall-?[0-9]+_[0-9]+|[^/?#]+\?w=wall-?[0-9]+_[0-9]+)$/;
+const from='2026-12-01',until='2027-01-14';
 let session='',role='',own='',teams=[],stamp=0,busy=false;
 const admin=()=>role==='municipal_specialist';
 function el(tag,text='',cls=''){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
@@ -19,7 +19,7 @@ async function query(path,method='GET',data){
 }
 function reset(message=''){
  session='';role='';own='';teams=[];stamp++;busy=false;
- $('workspace').hidden=true;$('logout').hidden=true;$('login').hidden=false;$('password').value='';
+ $('workspace').hidden=true;$('logout').hidden=true;$('login').hidden=false;$('venueCatalogue').hidden=false;$('password').value='';
  $('places').replaceChildren();$('loginNotice').textContent=message;
 }
 function state(place,record){
@@ -27,10 +27,7 @@ function state(place,record){
  card.append(el('h2',place.name));
  if(place.is_demo)card.append(el('p','Пробная площадка. Реального визита нет.','visit-trial'));
  if(record){
-  card.append(el('p',statuses[record.status]),el('p',record.team_name+' · '+dates.format(new Date(record.visit_on+'T12:00:00Z'))));
-  if(record.post_url&&validPost.test(record.post_url)){
-   const a=el('a','Открыть итоговый пост');a.href=record.post_url;a.target='_blank';a.rel='noopener noreferrer';card.append(a);
-  }
+  card.append(el('p',statuses[record.status==='done'?'agreed':record.status]),el('p',record.team_name+' · '+dates.format(new Date(record.visit_on+'T12:00:00Z'))));
  }else card.append(el('p','Свободно'));
  if(!record||record.team_id===own||admin())card.append(editor(place,record));
  return card;
@@ -40,11 +37,7 @@ function editor(place,record){
  const date=el('input');date.name='date';date.type='date';date.required=true;date.min=from;date.max=until;date.value=record?.visit_on||'';
  const status=el('select');
  for(const [value,label] of Object.entries(statuses))status.add(new Option(label,value));
- status.value=record?.status||'reserved';
- const post=el('input');post.type='url';post.maxLength=250;post.value=record?.post_url||'';post.placeholder='https://vk.ru/wall…';
- const postField=field('Ссылка на итоговый пост',post);
- const sync=()=>{postField.hidden=status.value!=='done';post.required=!postField.hidden};
- status.addEventListener('change',sync);sync();
+ status.value=record?.status==='done'?'agreed':(record?.status||'reserved');
  let team=null;
  if(admin()){
   team=el('select');team.required=true;team.add(new Option('Выберите первичку',''));
@@ -52,16 +45,14 @@ function editor(place,record){
   team.value=record?.team_id||'';form.append(field('Первичка',team));
  }
  form.append(field('Дата визита',date));
- if(record)form.append(field('Статус',status),postField);
+ if(record)form.append(field('Статус',status));
  const actions=el('div','','visit-actions'),save=el('button',record?'Сохранить':'Закрепить','primary');
  save.type='submit';actions.append(save);
  if(record)actions.append(btn('Снять закрепление',async()=>{if(confirm('Освободить площадку «'+place.name+'»?'))await change(tables.visits+condition(place,record),'DELETE',undefined,'Площадка снова свободна.')}));
  form.append(actions);
  form.onsubmit=event=>{
   event.preventDefault();
-  const post_url=status.value==='done'?post.value.trim():null;
-  if(post_url&&!validPost.test(post_url)){notify('Нужна прямая ссылка на запись ВКонтакте (vk.ru или vk.com).');post.focus();return}
-  const data={visit_on:date.value,status:status.value,post_url,...(team?{team_id:team.value}:{})};
+  const data={visit_on:date.value,status:status.value,post_url:null,...(team?{team_id:team.value}:{})};
   if(record)change(tables.visits+condition(place,record),'PATCH',data,'Изменения сохранены.');
   else change(tables.visits,'POST',{place_id:place.id,team_id:team?team.value:own,...data},'Площадка закреплена. Теперь можно согласовать визит.');
  };
@@ -72,7 +63,7 @@ async function load(message=''){
  if(!session)return;
  const id=++stamp;notify('Загружаем площадки…');
  try{
-  const rows=await query(tables.places+'?select=id,name,is_demo,kpo_winter_bookings(place_id,team_id,team_name,visit_on,status,post_url)&order=is_demo.asc,name.asc');
+  const rows=await query(tables.places+'?select=id,name,is_demo,kpo_winter_bookings(place_id,team_id,team_name,visit_on,status)&order=is_demo.asc,name.asc');
   const adminTeams=admin()?await query(tables.teams+'?select=id,name&order=name'):null;
   if(id!==stamp)return;
   if(adminTeams)teams=adminTeams;
@@ -92,7 +83,7 @@ async function change(path,method,data,message){
   if(started!==session)return;
   if(e.status===401)reset('Войдите снова.');
   else if(e.status===409)await load(path===tables.places?'Такая площадка уже есть.':'Эту площадку уже закрепили или запись изменилась. Проверьте список.');
-  else notify('Сохранить не удалось. Проверьте права доступа, дату или ссылку и попробуйте снова.');
+  else notify('Сохранить не удалось. Проверьте права доступа, дату и попробуйте снова.');
  }finally{if(started===session)busy=false}
 }
 $('signin').onsubmit=async event=>{
@@ -104,7 +95,7 @@ $('signin').onsubmit=async event=>{
    reset('Для этой учётной записи не назначена первичка или роль специалиста.');return;
   }
   session=value.access_token;role=metadata.kpo_role;own=metadata.kpo_team_id||'';$('password').value='';
-  $('login').hidden=true;$('workspace').hidden=false;$('admin').hidden=!admin();$('logout').hidden=false;await load();
+  $('login').hidden=true;$('venueCatalogue').hidden=true;$('workspace').hidden=false;$('admin').hidden=!admin();$('logout').hidden=false;await load();
  }catch{reset('Войти не удалось. Проверьте почту и пароль.')}finally{submit.disabled=false}
 };
 $('addPlace').onsubmit=event=>{

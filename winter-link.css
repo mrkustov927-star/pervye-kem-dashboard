@@ -1,9 +1,10 @@
-.winter-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid #c3d3f5;background:#eef4ff;color:#173c78;font:700 .95rem/1.25 system-ui,sans-serif;text-decoration:none;box-sizing:border-box;text-align:left}
-.winter-link:hover{background:#e1ebff;color:#12346c;text-decoration:none}
-.winter-link:focus-visible{outline:3px solid #3062b4;outline-offset:2px}
-.winter-link span{min-width:0}.winter-link small{display:block;margin-top:3px;color:#375681;font-weight:500}
-.winter-link b{flex:0 0 auto;font-size:1.05rem}.winter-home{margin:0 0 14px}
-.winter-guide{margin:0 0 12px}.winter-header{padding-bottom:8px}
-.winter-header .winter-link{min-height:42px}
+.winter-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:49px;padding:8px 13px;border-radius:11px;border:1px solid #aa0920;background:#bd1329;color:#fff;font:750 .98rem/1.22 system-ui,sans-serif;text-decoration:none;box-sizing:border-box;text-align:left;box-shadow:0 3px 8px #9b152322}
+.winter-link:hover{background:#a91225;color:#fff;text-decoration:none}
+.winter-link:focus-visible{outline:3px solid #275bb1;outline-offset:3px}
+.winter-link span{min-width:0}.winter-link small{display:block;margin-top:4px;color:#fff;font-weight:550}
+.winter-link .winter-label{display:block;color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.045em;text-transform:uppercase;margin-bottom:5px}
+.winter-link b{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;background:#fff;color:#a71224;font-size:1.05rem}
+.winter-home{margin:0 0 14px}.winter-home .winter-link{padding:14px 12px;font-size:1.12rem}.winter-guide{margin:0 0 12px}.winter-header{padding-bottom:8px}
+.winter-header .winter-link{min-height:44px}
 #dashboard :is(#now,#calendar,#projects,#docs,#updates,#archive,#week,#favorites){scroll-margin-top:151px}
 @media(max-width:680px){#dashboard :is(#now,#calendar,#projects,#docs,#updates,#archive,#week,#favorites){scroll-margin-top:142px}}
