@@ -1,6 +1,8 @@
 'use strict';
 const API='https://geiuieajngqmyrrlicwj.supabase.co', KEY='sb_publishable_xEcnwbpGP0QYiJ1KbuiNgA_euXS0Dgn';
 const $=id=>document.getElementById(id);
+let picked='', quickSaving=false;
+const panel=$('quickPanel');
 const tables={places:'/rest/v1/kpo_winter_places',visits:'/rest/v1/kpo_winter_bookings',teams:'/rest/v1/kpo_specialist_teams'};
 const statuses={reserved:'Закреплено, визит не согласован',agreed:'Визит согласован'};
 const dates=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
@@ -37,14 +39,31 @@ function syncQuick(keepNotice=false){
  fillSelect($('quickTeam'),'Выберите первичку',teamList.map(name=>({label:name,value:name})));
  if(session&&!admin()&&myTeam)$('quickTeam').value=myTeam;
  $('quickTeam').disabled=Boolean(session&&!admin());
- const pool=(session?(data||[]):publicSource()).filter(p=>!p.is_demo);
- fillSelect($('quickPlace'),'Выберите организацию',pool.map(p=>{
-  const b=booking(p), occupied=session?Boolean(b):p.occupied===true;
-  const ownRecord=Boolean(session&&b&&b.team_id===own);
-  return {value:p.name,disabled:occupied&&!ownRecord,label:p.name+(occupied?(ownRecord?' · ваше закрепление':' · занято'):'')};
- }));
- $('quickNext').disabled=quickSaving||!(session||choices)||!teamList.length||!pool.length||Boolean(session&&!admin()&&!myTeam);
- if(!keepNotice)$('quickNotice').textContent=choices?'Площадки с пометкой «занято» нельзя выбрать.':(session?'':'Проверяем занятость площадок…');
+ syncPicked();
+ if(!keepNotice)$('quickNotice').textContent=choices||session?'':'Проверяем занятость площадок…';
+}
+function canPick(p){
+ return !p.is_demo&&(session?Boolean(data&&!booking(p)):Boolean(choices&&!p.occupied));
+}
+function syncPicked(){
+ const displayed=[...$('places').querySelectorAll('input[name="venueChoice"]')];
+ const marker=displayed.find(r=>r.value===picked&&!r.disabled);
+ if(!marker)picked='';
+ for(const r of displayed)r.checked=r===marker;
+ const host=marker?marker.closest('li'):$('quickBox');
+ if(panel.parentElement!==host)host.append(panel);
+ $('quickForm').hidden=!marker;
+ $('quickNext').disabled=!marker||quickSaving||!$('quickTeam').value||!$('quickDate').value;
+}
+function drawMarker(place,info){
+ const label=el('label','','venue-pick'), radio=el('input');
+ radio.type='radio';radio.name='venueChoice';radio.value=place.name;radio.disabled=!canPick(place);
+ radio.checked=radio.value===picked&&!radio.disabled;
+ radio.addEventListener('change',()=>{
+  if(!radio.checked||radio.disabled||quickSaving)return;
+  picked=radio.value;$('quickNotice').textContent='';syncPicked();
+ });
+ label.append(radio,info);return label;
 }
 async function loadChoices(quiet=false){
  const id=++choiceStamp, token=session;
@@ -80,6 +99,7 @@ function render(){
   const b=booking(p);
   return state==='free'?!b:state==='mine'?b?.team_id===own:state==='booked'?Boolean(b):true;
  });
+ if(panel.parentElement!==$('quickBox'))$('quickBox').append(panel);
  $('places').replaceChildren();
  const groups=new Map();
  for(const p of matched){if(!groups.has(p.area))groups.set(p.area,[]);groups.get(p.area).push(p)}
@@ -90,17 +110,14 @@ function render(){
  }
  if(!matched.length)$('places').append(el('p',session&&!data?'Площадки пока не загрузились.':'Ничего не найдено. Измените поиск или фильтры.','venue-empty'));
  $('matchCount').textContent='Найдено: '+matched.length;
+ syncPicked();
 }
 function renderRow(place,b){
  const li=el('li','','venue-row'), info=el('div');
- info.append(el('div',place.title,'venue-name'));li.append(info);
+ info.append(el('div',place.title,'venue-name'));
  if(!session){
   if(place.occupied===true)info.append(el('p','Занято','venue-meta venue-chip occupied'));
-  else li.append(btn('Выбрать',()=>{
-   if(!choices){$('quickNotice').textContent='Сначала проверим занятость площадок.';loadChoices();return;}
-   $('quickPlace').value=place.name;$('quickBox').scrollIntoView({block:'nearest'});
-   ($('quickTeam').value?$('quickDate'):$('quickTeam')).focus();
-  }));
+  li.append(drawMarker(place,info));
   return li;
  }
  const status=b?.status==='done'?'agreed':b?.status||'free';
@@ -108,7 +125,9 @@ function renderRow(place,b){
  meta.append(el('span',message,'venue-chip '+status));
  if(b)meta.append(el('span',[b.team_name,datesLabel(b.visit_on)].filter(Boolean).join(' · ')));
  info.append(meta);
- if(!b||b.team_id===own||admin())li.append(btn(b?'Изменить':'Закрепить',()=>edit(place)));
+ if(place.is_demo)li.append(info);
+ else li.append(drawMarker(place,info));
+ if((b&&(b.team_id===own||admin()))||(place.is_demo&&admin()))li.append(btn(b?'Изменить':'Закрепить',()=>edit(place)));
  return li;
 }
 function showLogin(name='',team=''){
@@ -117,7 +136,7 @@ function showLogin(name='',team=''){
  if(!$('login').open)$('login').showModal();$('email').focus();
 }
 function reset(message=''){
- session='';role='';own='';teams=[];data=null;myTeam='';stamp++;busy=false;pending='';pendingTeam='';
+ picked='';session='';role='';own='';teams=[];data=null;myTeam='';stamp++;busy=false;pending='';pendingTeam='';
  for(const id of ['edit','login'])if($(id).open)$(id).close();
  $('editor').replaceChildren();$('password').value='';$('state').value='';$('proposalRows').replaceChildren();$('proposalCount').textContent='';$('reviewNotice').textContent='';$('reviewPanel').open=false;
  syncControls();render();syncQuick();notify(message);loadChoices();
@@ -262,12 +281,13 @@ $('proposePlace').onsubmit=async e=>{
 for(const id of ['login','edit','proposal'])$(id).querySelector('[data-close]').onclick=()=>$(id).close();
 $('login').addEventListener('close',()=>{$('password').value='';pending='';pendingTeam='';if(!session)stamp++});
 $('refresh').onclick=()=>{if(!busy&&!quickSaving){if(session){load();if(admin())loadProposals();}else loadChoices();}};
-let quickSaving=false;
+$('quickTeam').addEventListener('change',syncPicked);
+$('quickDate').addEventListener('input',syncPicked);
 $('quickForm').onsubmit=async event=>{
  event.preventDefault();
  if(quickSaving)return;
- const team=$('quickTeam').value,name=$('quickPlace').value,date=$('quickDate').value;
- if(!team||!name||!date)return;
+ const team=$('quickTeam').value,name=picked,date=$('quickDate').value;
+ if(!team||!name||!date||!(session?(data||[]):publicSource()).some(p=>p.name===name&&canPick(p)))return;
  if(session&&!admin()&&normalize(myTeam)!==normalize(team))return;
  if(session&&data?.find(p=>p.name===name&&booking(p))){
   const existing=data.find(p=>p.name===name);
@@ -279,25 +299,27 @@ $('quickForm').onsubmit=async event=>{
  try{
   const result=await query('/rest/v1/rpc/kpo_winter_reserve','POST',{venue_name:name,branch_name:team,chosen_date:date});
   if(result==='reserved'){
-   $('quickPlace').value='';$('quickDate').value='';
+   picked='';$('quickDate').value='';
    await Promise.all([loadChoices(),...(session?[load()]:[])]);
    $('quickNotice').textContent='Площадка закреплена: '+name+' · '+datesLabel(date)+'. Теперь согласуйте визит.';
+   $('quickNotice').focus();
   }else if(result==='occupied'){
    await Promise.all([loadChoices(),...(session?[load()]:[])]);
    $('quickNotice').textContent='Эту площадку уже заняли. Выберите другую.';
+   $('quickNotice').focus();
   }else $('quickNotice').textContent='Не удалось закрепить площадку. Проверьте первичку, организацию и дату.';
  }catch{
   await Promise.all([loadChoices(),...(session?[load()]:[])]);
   $('quickNotice').textContent='Не удалось подтвердить сохранение. Проверьте отметку занятости, прежде чем повторять.';
  }finally{
   quickSaving=false;
-  $('quickNext').disabled=!(session||choices)||!$('quickTeam').options.length||$('quickTeam').options.length<2||$('quickPlace').options.length<2||Boolean(session&&!admin()&&!myTeam);
+  syncPicked();
  }
 };
 let refreshing=false;
 async function refreshVisible(){
  if(document.hidden||refreshing||busy||quickSaving||['login','edit','proposal'].some(id=>$(id).open))return;
- if(['quickTeam','quickPlace','area','state'].includes(document.activeElement?.id))return;
+ if(['quickTeam','quickDate','area','state'].includes(document.activeElement?.id)||document.activeElement?.name==='venueChoice')return;
  refreshing=true;
  try{if(session)await load('',true);else await loadChoices(true);}
  finally{refreshing=false;}
