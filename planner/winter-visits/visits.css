@@ -15,3 +15,16 @@
 .venue-row .quick-panel{border-top:1px solid #cfddf2;padding:8px 0 4px 30px}
 .venue-page .quick-form{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}
 @media(max-width:590px){.venue-page .quick-form{grid-template-columns:minmax(0,1fr)}.venue-row .quick-panel{padding-left:0}}
+
+.venue-page main{padding-bottom:205px}
+.venue-page .quick-panel{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,940px);max-height:54dvh;overflow:auto;background:#fff;border:1px solid #b9cbe5;border-radius:14px 14px 0 0;box-shadow:0 -8px 22px #182a4926;padding:9px 12px max(9px,env(safe-area-inset-bottom));box-sizing:border-box}
+.quick-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 5px}
+.quick-summary button{margin-left:auto;padding:4px 10px}
+.venue-page .quick-summary button{min-height:35px}
+.quick-panel p{margin:6px 0 0}.quick-panel p:empty{display:none}
+.venue-move{border:1px solid #d8e1ee;border-radius:8px;padding:7px 9px}
+.venue-move summary{cursor:pointer;font-weight:650}
+.venue-move-options{display:grid;gap:3px;max-height:26dvh;overflow:auto}
+.venue-page .venue-move-options label{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;min-height:40px;gap:8px;cursor:pointer}
+.venue-page .venue-move-options input{flex:none;width:18px;height:18px;min-height:0;accent-color:#2855ae}
+@media(max-width:590px){.venue-page main{padding-bottom:250px}.venue-page .quick-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.venue-page .quick-form label:first-child{grid-column:1/-1}.venue-page .quick-form label:nth-child(2){grid-column:auto}.venue-page .quick-form button{justify-self:stretch}}

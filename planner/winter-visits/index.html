@@ -2,7 +2,7 @@
 <html lang="ru">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Выбор площадок для поздравлений · Кемский округ</title>
-<link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="./visits.css?v=7">
+<link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="./visits.css?v=9">
 </head>
 <body class="venue-page">
 <header class="venue-nav"><div class="brand"><a href="../../" aria-label="На главную"><img src="../../pervye-logo.svg" alt="Движение Первых"></a><span>Кемский муниципальный округ</span></div><nav aria-label="Доступ к площадкам"><button type="button" id="showLogin" hidden>Управление</button><button type="button" id="logout" hidden>Выйти</button></nav></header>
@@ -18,11 +18,12 @@
 </section>
 <section id="quickBox" class="venue-toolbar quick-box" aria-labelledby="quickTitle" hidden>
  <div class="venue-heading"><h2 id="quickTitle">Как закрепить площадку</h2><button id="showProposal" type="button">Предложить организацию</button></div>
- <p class="hint">Отметьте кружок рядом со свободной организацией. Укажите первичку и закрепите площадку. Дату можно добавить позже.</p>
- <div id="quickPanel" class="quick-panel">
+ <p class="hint">Отметьте одну или несколько свободных организаций. Панель закрепления появится внизу и не сдвинет список.</p>
+ <div id="quickPanel" class="quick-panel" aria-label="Закрепление выбранных площадок" hidden>
+ <div class="quick-summary"><strong id="chosenCount"></strong><button id="clearPicked" type="button">Снять отметки</button><button id="closeNotice" type="button" aria-label="Закрыть сообщение" hidden>×</button></div>
  <form id="quickForm" hidden class="quick-form">
   <label>Первичка<select id="quickTeam" required><option value="">Выберите первичку</option></select></label>
-  <label>Дата визита (необязательно)<input id="quickDate" type="date" min="2026-12-01" max="2027-01-14"></label>
+  <label>Общая дата (необязательно)<input id="quickDate" type="date" min="2026-12-01" max="2027-01-14"></label>
   <button id="quickNext" type="submit" class="primary" disabled>Закрепить</button>
  </form>
  <p id="quickNotice" class="hint" role="status" tabindex="-1"></p>
@@ -61,4 +62,4 @@
 <dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для управления записями</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
 <form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></dialog>
 <dialog id="edit" aria-labelledby="editTitle"><div class="dialog-head"><h2 id="editTitle"></h2><button data-close type="button" aria-label="Закрыть">×</button></div><div id="editor"></div><p id="editNotice" role="status"></p></dialog>
-<script defer src="./visits.js?v=8"></script></body></html>
+<script defer src="./visits.js?v=9"></script></body></html>
