@@ -45,7 +45,7 @@ html[data-kem-visual] .visual-card-actions button,
 html[data-kem-visual] .workspace-toolbar button[data-kem-new]{min-height:36px;border:1px solid #9fb8da;border-radius:8px;background:#edf4ff;color:#1d4c8d;font-weight:750;padding:6px 10px;font-size:13px}
 html[data-kem-visual] .visual-card-actions button:hover{background:#dceaff}
 html[data-kem-visual] .modal-card .visual-card-actions{padding-left:0}
-html[data-kem-visual] .admin-entry{display:none}
+html[data-kem-visual] .service-entry{display:none}
 
 /* Downloads from the December edition, separate from the schedule. */
 #calendar-pervykh{scroll-margin-top:92px}
@@ -57,3 +57,8 @@ html[data-kem-visual] .admin-entry{display:none}
 .calendar-download-list a:hover{background:#deebff;text-decoration:underline}
 .calendar-download-list a:focus-visible{outline:3px solid #2453a0;outline-offset:2px}
 @media(max-width:600px){.calendar-download-list{width:100%;display:grid}.calendar-download-list a{min-height:44px}}
+
+#dashboard .service-entry{font-size:13px;line-height:1.5}
+#dashboard .service-entry summary{cursor:pointer;color:#bdcde0;padding:8px 0;font-weight:600}
+#dashboard .service-entry a{display:block;margin:0;padding:4px 0 8px;color:#f3f7fc;text-decoration:underline;text-underline-offset:3px}
+#dashboard .service-entry :is(summary,a):focus-visible{outline:2px solid #d8e7ff;outline-offset:3px;border-radius:2px}

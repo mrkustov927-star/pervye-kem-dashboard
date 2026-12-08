@@ -28,3 +28,10 @@ body>main,body.monitor-view>main{width:min(calc(100% - 48px),1680px);max-width:n
 @media(max-width:760px){body>main,body.monitor-view>main{width:100%;margin:0;border:0;border-radius:0;padding:16px 12px}.guide-header{gap:12px;margin-bottom:16px}.guide-identity{gap:10px}.guide-identity img{width:74px;height:38px}.guide-header h1{font-size:25px}.guide-header span{font-size:11px}.guide-deadline{width:100%;padding:8px 11px}.guide-deadline strong{font-size:13px}#sections{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0 18px}#sections a{padding:10px;min-height:58px}#sections a strong{font-size:14px}#sections a small{font-size:11px}.assignment-layout{grid-template-columns:minmax(0,1fr);gap:12px}.assignment-tools{padding:14px}.assignment-tools h2{font-size:16px}.assignment-tools .filters{gap:10px}.assignment-tools select{font-size:16px;min-height:46px}.task-quick{display:none}.assignment-hint{margin-bottom:0}#detail{padding:15px;font-size:15px;line-height:1.6}#detail h2{font-size:23px}#detail h3{font-size:18px}.guide-footer{display:grid;gap:10px}#monitorFrame{min-width:0}.december-notice{font-size:14px}}
 }
 @media print{.guide-header,.assignment-tools,.guide-footer,#december-explanation,#monitor{display:none!important}.assignment-layout{display:block}#detail{border:0;padding:0;max-width:none}}
+
+.guide-footer{align-items:baseline}
+.guide-footer .service-entry{margin-inline-start:auto;font-size:13px}
+.guide-footer .service-entry summary{cursor:pointer;color:#50677b;font-weight:600;padding:7px 0}
+.guide-footer .service-entry a{display:block;padding:2px 0 7px}
+.guide-footer .service-entry :is(summary,a):focus-visible{outline:2px solid #2856ae;outline-offset:3px;border-radius:2px}
+@media(max-width:680px){.guide-footer .service-entry{margin-inline-start:0;width:100%}}
