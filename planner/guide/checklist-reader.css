@@ -99,7 +99,7 @@
 @media screen{.cl-task>summary{min-height:52px}.cl-points{font-weight:650;padding:4px 8px;background:#edf2fa;border-radius:5px}.cl-checks label{min-height:38px;padding:9px 0}.cl-checks input{width:19px;height:19px;align-self:start;margin-top:3px;accent-color:#3366cc}.cl-checks li:has(input:checked){background:#f0f8f2;color:#225f39}.cl-checks li{padding:0 6px;border-radius:5px}.cl-cabinet,.cl-materials{padding:14px}.cl-article{min-width:0}}
 @media screen and (max-width:760px){.cl-league{min-height:58px}.cl-task>summary{grid-template-columns:2.7rem minmax(0,1fr) auto 8px;padding:13px 8px;font-size:14px}.cl-points{padding:3px 4px;font-size:11px}.cl-body{padding:12px}.cl-article h2{font-size:21px}.cl-article h3{font-size:17px}.cl-article{font-size:15px}.cl-options button,.cl-print{min-height:44px}.cl-score-checks label{grid-template-columns:19px minmax(0,1fr);column-gap:8px}.cl-score-checks label .cl-weight{grid-column:2}.cl-score-checks label .cl-weight+*{grid-column:2}.cl-criterion-list li{grid-template-columns:minmax(0,1fr);gap:4px}.cl-leagues{margin-top:4px}}
 
-/* Один порядок чтения для заданий и печатного сборника. */
+/* Compact mobile 3. Один порядок чтения для заданий и печатного сборника. */
 .task-kicker{font-size:.81rem;font-weight:730;color:#345775;margin:0 0 7px}
 #detail .task-kicker+h2,.cl-article .task-kicker+h2{margin-top:0}
 .task-algorithm,.task-verification,.task-material-panel,.task-example{border:1px solid #d8e3ee;border-radius:11px;padding:12px 15px;margin:12px 0;background:#fff}
@@ -116,3 +116,14 @@
 @media screen and (min-width:761px){#pickTask{display:none}}
 @media screen and (max-width:600px){.task-algorithm,.task-verification,.task-material-panel,.task-example{padding:10px 11px}.task-check-head h3{max-width:80%}}
 @media print{.cl-printing .cl-print-target button{display:none!important}.cl-printing .cl-print-target .print-fields{display:block!important}.task-material-panel,.task-example,.task-reports{break-inside:avoid}}
+@media screen and (max-width:600px){
+ #sections a{min-height:44px;padding:7px 9px}
+ #sections a small{display:none}
+ #sections{margin-bottom:11px}
+ .assignment-tools{padding:10px 12px}
+ .assignment-tools h2{margin-bottom:8px}
+ .assignment-tools .filters{gap:7px}
+ .assignment-tools .actions{margin:7px 0 0}
+ .assignment-tools .actions button{min-height:37px;background:#fff;border-color:#a8bfdc;color:#24518c;font-size:13px}
+ .assignment-hint{display:none}
+}
