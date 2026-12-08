@@ -21,3 +21,12 @@ html.embedded{background:transparent}html.embedded body>header,html.embedded bod
 @media(max-width:760px){.work-heading select{font-size:16px}.work-task-title{align-items:flex-start}.team-summary{padding-block:12px}}
 @media(max-width:480px){.mobile-journal{grid-template-columns:minmax(0,1fr)}.mobile-journal .journal-card{font-size:13px;padding:9px}.work-task-title .pill{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.update-note{display:inline-block;margin:0 0 9px;padding:4px 8px;border-radius:6px;background:#e9f0fd;color:#244b86;font-size:13px;font-weight:700}
+.summary-mobile-hint{display:none}
+body[data-monitor-view="summary"] .tile{cursor:default}
+body[data-monitor-view="summary"] .tile:hover{outline:none}
+@media(max-width:760px){
+  body[data-monitor-view="summary"] :is(.matrix-panel,.desktop-matrix){display:block!important}
+  body[data-monitor-view="summary"] .summary-mobile-hint{display:block;color:#586a80;font-size:13px}
+}
