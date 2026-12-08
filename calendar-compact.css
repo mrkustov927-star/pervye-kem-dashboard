@@ -46,3 +46,14 @@ html[data-kem-visual] .workspace-toolbar button[data-kem-new]{min-height:36px;bo
 html[data-kem-visual] .visual-card-actions button:hover{background:#dceaff}
 html[data-kem-visual] .modal-card .visual-card-actions{padding-left:0}
 html[data-kem-visual] .admin-entry{display:none}
+
+/* Downloads from the December edition, separate from the schedule. */
+#calendar-pervykh{scroll-margin-top:92px}
+.calendar-downloads{margin:10px 0 0;padding:11px 13px;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:#f8fbff;border:1px solid #cfddf0;border-radius:15px}
+.calendar-downloads-heading h2{margin:0;color:#182b40;font-size:17px;line-height:1.25}
+.calendar-downloads-heading p{margin:3px 0 0;color:#4c5d74;font-size:13px}
+.calendar-download-list{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.calendar-download-list a{min-height:38px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#19477e;font-size:13px;font-weight:750;text-decoration:none;background:#eef5ff;border:1px solid #c6d8ee;border-radius:8px}
+.calendar-download-list a:hover{background:#deebff;text-decoration:underline}
+.calendar-download-list a:focus-visible{outline:3px solid #2453a0;outline-offset:2px}
+@media(max-width:600px){.calendar-download-list{width:100%;display:grid}.calendar-download-list a{min-height:44px}}

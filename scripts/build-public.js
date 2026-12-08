@@ -1,9 +1,23 @@
 const fs=require('node:fs');
 const path=require('node:path');
+const {createHash}=require('node:crypto');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'public');
 const files=['index.html','calendar.html','styles.css','calendar-compact.css','winter-link.css','app.js','access.js','connection.js','favicon.svg','pervye-logo.svg','materials/winter-cards-2026.pdf','materials/winter-cards-2026.zip','admin/index.html','admin/admin.css','admin/admin.js','admin/visual.js','admin/visual.css'];
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 for(const file of files){const dest=path.join(out,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,file),dest);}
+// Reassemble the original print-quality PDFs; source chunks stay out of Pages.
+const calendarHashes={
+  junior:'6a6c5358ac85cee82908590a959a1a60eb8c76b8e2f9c342131a7c355a8f5039',
+  middle:'5d371eed9c036383ff3090b97766be5e8e21b2d6bd3444f8b5dcc4efcef6d8fb',
+  senior:'5a602b35498ef7e50fd549205bd07476499524adde548e40167d31355f55e62c'
+};
+for(const [edition,expected] of Object.entries(calendarHashes)){
+  const source=path.join(root,'materials','calendar-source',edition);
+  const files=fs.readdirSync(source).filter(name=>/^\d{2}\.chunk$/.test(name)).sort();
+  const pdf=Buffer.concat(files.map(name=>fs.readFileSync(path.join(source,name))));
+  if(createHash('sha256').update(pdf).digest('hex')!==expected)throw new Error('Invalid calendar PDF: '+edition);
+  fs.writeFileSync(path.join(out,'materials','calendar-pervykh-2026-12-'+edition+'.pdf'),pdf);
+}
 const version=process.env.GITHUB_SHA||process.env.VERCEL_GIT_COMMIT_SHA||'development';
 for(const file of ['index.html','calendar.html','admin/index.html']){
   const target=path.join(out,file);
