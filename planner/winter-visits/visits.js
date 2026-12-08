@@ -53,7 +53,7 @@ function syncPicked(){
  const host=marker?marker.closest('li'):$('quickBox');
  if(panel.parentElement!==host)host.append(panel);
  $('quickForm').hidden=!marker;
- $('quickNext').disabled=!marker||quickSaving||!$('quickTeam').value||!$('quickDate').value;
+ $('quickNext').disabled=!marker||quickSaving||!$('quickTeam').value;
 }
 function drawMarker(place,info){
  const label=el('label','','venue-pick'), radio=el('input');
@@ -123,7 +123,7 @@ function renderRow(place,b){
  const status=b?.status==='done'?'agreed':b?.status||'free';
  const meta=el('div','','venue-meta'), message=status==='agreed'?'Визит согласован':status==='reserved'?'Закреплено':'Свободно';
  meta.append(el('span',message,'venue-chip '+status));
- if(b)meta.append(el('span',[b.team_name,datesLabel(b.visit_on)].filter(Boolean).join(' · ')));
+ if(b)meta.append(el('span',[b.team_name,datesLabel(b.visit_on)||'Дата не указана'].filter(Boolean).join(' · ')));
  info.append(meta);
  if(place.is_demo)li.append(info);
  else li.append(drawMarker(place,info));
@@ -159,14 +159,14 @@ function edit(place,preferredTeam=''){
  const record=booking(place);
  if(!session||!data)return;
  if(record&&record.team_id!==own&&!admin()){notify('Эту площадку уже закрепила другая первичка. Выберите свободную.');return}
- const form=el('form'), date=el('input');date.type='date';date.required=true;date.min=from;date.max=until;date.value=record?.visit_on||'';
+ const form=el('form'), date=el('input');date.type='date';date.min=from;date.max=until;date.value=record?.visit_on||'';
  let team;
  if(admin()){
   team=el('select');team.required=true;team.add(new Option('Выберите первичку',''));
   for(const row of teams)team.add(new Option(row.name,row.id));
   team.value=record?.team_id||teams.find(t=>normalize(t.name)===normalize(preferredTeam))?.id||'';form.append(field('Первичка',team));
  }
- form.append(field('Дата визита',date));
+ form.append(field('Дата визита (необязательно)',date));
  const status=el('select');
  if(record){
   for(const [value,label] of Object.entries(statuses))status.add(new Option(label,value));
@@ -177,14 +177,14 @@ function edit(place,preferredTeam=''){
  form.append(controls);
  form.onsubmit=event=>{
   event.preventDefault();
-  const payload={visit_on:date.value,status:record?status.value:'reserved',post_url:null,...(team?{team_id:team.value}:{})};
+  const payload={visit_on:date.value||null,status:record?status.value:'reserved',post_url:null,...(team?{team_id:team.value}:{})};
   if(record)change(tables.visits+condition(place,record),'PATCH',payload,'Изменения сохранены.');
   else change(tables.visits,'POST',{...payload,place_id:place.id,team_id:team?team.value:own},'Площадка закреплена.');
  };
  $('editTitle').textContent=place.title+' · '+place.area;$('editor').replaceChildren(form);$('editNotice').textContent='';
  if(!$('edit').open)$('edit').showModal();(team||date).focus();
 }
-function condition(p,b){return '?place_id=eq.'+encodeURIComponent(p.id)+'&team_id=eq.'+encodeURIComponent(b.team_id)+'&visit_on=eq.'+encodeURIComponent(b.visit_on)+'&status=eq.'+encodeURIComponent(b.status)}
+function condition(p,b){return '?place_id=eq.'+encodeURIComponent(p.id)+'&team_id=eq.'+encodeURIComponent(b.team_id)+'&visit_on='+(b.visit_on?'eq.'+encodeURIComponent(b.visit_on):'is.null')+'&status=eq.'+encodeURIComponent(b.status)}
 async function change(path,method,payload,success){
  if(!session||busy)return;busy=true;const started=session, dialog=$('edit'), submit=dialog.querySelector('button[type="submit"]');
  if(submit)submit.disabled=true;$('editNotice').textContent='';
@@ -286,8 +286,8 @@ $('quickDate').addEventListener('input',syncPicked);
 $('quickForm').onsubmit=async event=>{
  event.preventDefault();
  if(quickSaving)return;
- const team=$('quickTeam').value,name=picked,date=$('quickDate').value;
- if(!team||!name||!date||!(session?(data||[]):publicSource()).some(p=>p.name===name&&canPick(p)))return;
+ const team=$('quickTeam').value,name=picked,date=$('quickDate').value||null;
+ if(!team||!name||!(session?(data||[]):publicSource()).some(p=>p.name===name&&canPick(p)))return;
  if(session&&!admin()&&normalize(myTeam)!==normalize(team))return;
  if(session&&data?.find(p=>p.name===name&&booking(p))){
   const existing=data.find(p=>p.name===name);
@@ -301,13 +301,13 @@ $('quickForm').onsubmit=async event=>{
   if(result==='reserved'){
    picked='';$('quickDate').value='';
    await Promise.all([loadChoices(),...(session?[load()]:[])]);
-   $('quickNotice').textContent='Площадка закреплена: '+name+' · '+datesLabel(date)+'. Теперь согласуйте визит.';
+   $('quickNotice').textContent='Площадка закреплена: '+name+(date?' · '+datesLabel(date):'')+'. Теперь согласуйте визит.';
    $('quickNotice').focus();
   }else if(result==='occupied'){
    await Promise.all([loadChoices(),...(session?[load()]:[])]);
    $('quickNotice').textContent='Эту площадку уже заняли. Выберите другую.';
    $('quickNotice').focus();
-  }else $('quickNotice').textContent='Не удалось закрепить площадку. Проверьте первичку, организацию и дату.';
+  }else $('quickNotice').textContent='Не удалось закрепить площадку. Проверьте первичку, организацию и дату, если она указана.';
  }catch{
   await Promise.all([loadChoices(),...(session?[load()]:[])]);
   $('quickNotice').textContent='Не удалось подтвердить сохранение. Проверьте отметку занятости, прежде чем повторять.';

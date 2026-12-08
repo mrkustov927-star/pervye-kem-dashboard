@@ -12,17 +12,17 @@
  <h1 id="visitTitle">Выбор площадок для поздравлений</h1>
  <div class="venue-dates"><span>Заявки <strong>до 11 января</strong></span><span>Визиты <strong>до 14 января 2027 года</strong></span></div>
  <details class="venue-help"><summary>Условия и материалы</summary>
- <p>Поздравьте специалистов, которые работают в новогодние праздники. Выберите площадку и дату, затем договоритесь с организацией и отметьте «Визит согласован». Если планы изменились, освободите площадку.</p>
+ <p>Поздравьте специалистов, которые работают в новогодние праздники. Выберите площадку, затем договоритесь с организацией и отметьте «Визит согласован». Дату можно указать позже. Если планы изменились, освободите площадку.</p>
  <nav aria-label="Материалы акции"><a href="../../?card=russian-kids-santa-2026-2027">Условия акции и хештеги</a><a download href="../../materials/winter-cards-2026.pdf">Карточки для печати (PDF)</a><a download href="../../materials/winter-cards-2026.zip">Карточки по одной (ZIP)</a></nav>
  <p class="hint">«Памятники» оставлены в окружном плане, но не в списке коллективов. Перед выбором «ПЧ» или «Пожарной части» в Кеми уточните, разные ли это подразделения.</p></details>
 </section>
 <section id="quickBox" class="venue-toolbar quick-box" aria-labelledby="quickTitle" hidden>
  <div class="venue-heading"><h2 id="quickTitle">Как закрепить площадку</h2><button id="showProposal" type="button">Предложить организацию</button></div>
- <p class="hint">Отметьте кружок рядом со свободной организацией. Затем укажите первичку и дату.</p>
+ <p class="hint">Отметьте кружок рядом со свободной организацией. Укажите первичку и закрепите площадку. Дату можно добавить позже.</p>
  <div id="quickPanel" class="quick-panel">
  <form id="quickForm" hidden class="quick-form">
   <label>Первичка<select id="quickTeam" required><option value="">Выберите первичку</option></select></label>
-  <label>Дата визита<input id="quickDate" type="date" min="2026-12-01" max="2027-01-14" required></label>
+  <label>Дата визита (необязательно)<input id="quickDate" type="date" min="2026-12-01" max="2027-01-14"></label>
   <button id="quickNext" type="submit" class="primary" disabled>Закрепить</button>
  </form>
  <p id="quickNotice" class="hint" role="status" tabindex="-1"></p>
@@ -61,4 +61,4 @@
 <dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для управления записями</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
 <form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></dialog>
 <dialog id="edit" aria-labelledby="editTitle"><div class="dialog-head"><h2 id="editTitle"></h2><button data-close type="button" aria-label="Закрыть">×</button></div><div id="editor"></div><p id="editNotice" role="status"></p></dialog>
-<script defer src="./visits.js?v=7"></script></body></html>
+<script defer src="./visits.js?v=8"></script></body></html>
