@@ -1,4 +1,4 @@
-import {decemberActions, renderActionMatches} from './december-guidance.js';
+import {decemberActions, renderActionMatches} from './december-guidance.js?v=compact2';
 
 export const recommendations = [
   {

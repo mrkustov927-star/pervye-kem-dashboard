@@ -90,6 +90,43 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await page.locator('#detail h2').waitFor();
    assert.equal(await page.locator('#league').inputValue(),'lo');
    assert.equal(await page.locator('#task').inputValue(),'lo-2');
+   await page.goto(base+'/planner/guide/?league=pl&task=15#assignments');
+   await page.locator('#detail h2').waitFor();
+   assert.equal(await page.locator('#task option').count(),15);
+   assert.match(await page.locator('#detail .task-example').innerText(), /четырёх мероприятий/);
+   assert.equal(await page.locator('#detail a[download][href$="roadmap-form2.docx"]').count(),1);
+   assert.equal((await page.request.get(base+'/planner/guide/forms/roadmap-form2.docx')).status(),200);
+   await page.locator('#detail .cl-checks input').first().check();
+   await page.reload();await page.locator('#detail h2').waitFor();
+   assert.ok(await page.locator('#detail .cl-checks input').first().isChecked());
+   await page.locator('#variant').selectOption('solo');
+   assert.match(await page.locator('#detail .task-alert').innerText(), /16\.4/);
+   await page.goto(base+'/planner/guide/?league=lo&task=10&variant=with_mentor#assignments');
+   await page.locator('#detail h2').waitFor();
+   assert.equal(await page.locator('#variant').inputValue(),'with_mentor');
+   assert.match(await page.locator('#detail .task-example').innerText(), /Дорожная карта остаётся отчётным документом шефа/);
+   assert.equal(await page.locator('#detail a[download][href$="passport-form1.docx"]').count(),1);
+   assert.equal((await page.request.get(base+'/planner/guide/forms/passport-form1.docx')).status(),200);
+   const coverage=await page.evaluate(()=>{
+     const league=document.querySelector('#league'),task=document.querySelector('#task'),variant=document.querySelector('#variant'),out={};
+     const change=(node,v)=>{node.value=v;node.dispatchEvent(new Event('change',{bubbles:true}));};
+     for(const l of ['lv','pl','lo']){
+       change(league,l);out[l]=0;
+       for(const t of [...task.options].map(o=>o.value)){
+         change(task,t);
+         for(const v of [...variant.options].map(o=>o.value)){
+           change(variant,v);
+           for(const selector of ['h2','.task-algorithm ol li','.task-reports ul li','.task-verification input','.task-material-panel a']){
+             if(!document.querySelector('#detail '+selector))throw Error(l+'/'+t+'/'+v+': '+selector);
+           }
+           out[l]++;
+         }
+       }
+     }
+     return out;
+   });
+   assert.deepEqual(coverage,{lv:25,pl:26,lo:16});
+   await noOverflow();
    await page.goto(base+'/planner/guide/#dashboard');
    await page.locator('#monitor').waitFor({state:'visible'});
    assert.ok(page.url().endsWith('#monitor'));

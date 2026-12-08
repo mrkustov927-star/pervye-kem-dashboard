@@ -1,6 +1,6 @@
-import {createDecemberNotice} from './december-guidance.js';
-import {mountRecommendedDays} from './recommended-days.js?v=responsive1';
-import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v=league1';
+import {createDecemberNotice} from './december-guidance.js?v=compact2';
+import {mountRecommendedDays} from './recommended-days.js?v=compact2';
+import {mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, printContent} from './checklist-reader.js?v=compact2';
 (()=>{
   const $=id=>document.getElementById(id);
   $('december-explanation').append(createDecemberNotice());
@@ -13,18 +13,21 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
     chooseTask();
   }
   function currentTask(){return tasks.find(t=>t.key===$('task').value);}
-  function chooseTask(){
-    options('variant',currentTask().variants.map((v,i)=>[v.id,(i+1)+'. '+v.title]));
+  function chooseTask(requested=''){
+    const variants=taskVariants(data,$('league').value,currentTask());
+    options('variant',variants.map((v,i)=>[v.id,(i+1)+'. '+(v.optionLabel||v.title)]));
+    $('variantChoice').hidden=variants.length<2;
+    if(typeof requested==='string'&&variants.some(v=>v.id===requested))$('variant').value=requested;
     const quick=$('taskQuick');quick.replaceChildren();
     for(const task of tasks){const b=document.createElement('button');b.type='button';b.className='quick-task';b.setAttribute('aria-pressed',String(task.key===$('task').value));
       const n=document.createElement('span');n.className='quick-number';n.textContent='№ '+task.number;
       const name=document.createElement('span');name.textContent=task.title+(task.key==='lv-15'&&$('league').value==='pl'?' (замена)':'');
       const points=document.createElement('small');points.textContent=task.points+' б.';
-      b.append(n,name,points);b.addEventListener('click',()=>{$('task').value=task.key;chooseTask()});quick.append(b);}
+      b.append(n,name,points);b.addEventListener('click',()=>{$('task').value=task.key;chooseTask();$('detail').focus({preventScroll:true});});quick.append(b);}
     render();
   }
   function render(){
-    const t=currentTask(),v=t.variants.find(v=>v.id===$('variant').value),r=data.checklists.find(r=>r.key===t.key&&r.variantId===v.id);
+    const t=currentTask(),v=taskVariants(data,$('league').value,t).find(v=>v.id===$('variant').value),r=recordFor(data,t,v);
     showVariant($('detail'), $('league').value, t, v, r);
   }
   function switchSection() {
@@ -39,7 +42,8 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
       else link.removeAttribute('aria-current');
     }
     document.body.classList.toggle('monitor-view',active==='monitor');
-    $('december-explanation').hidden=active==='monitor';
+    $('december-explanation').hidden=active!=='ded';
+    $('winterGuide').hidden=active!=='ded';
     if(active==='monitor')openMonitor();
     $('pageTitle').textContent = titles[active];
     document.title = $('pageTitle').textContent + ' · Конкурс первичек';
@@ -70,12 +74,12 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
     $('retry').hidden=true;
     $('status').textContent='Загружаем задания…';
     try {
-      const response=await fetch('./catalog.json');
+      const response=await fetch('./catalog.json?v=compact2');
       if (!response.ok) throw new Error();
       data=await response.json();
       const params=new URLSearchParams(location.search);if(['lv','pl','lo'].includes(params.get('league')))$('league').value=params.get('league');
       chooseLeague();
-      const requestedTask=tasks.find(t=>t.number===Number(params.get('task')));if(requestedTask){$('task').value=requestedTask.key;chooseTask();}
+      const requestedTask=tasks.find(t=>t.number===Number(params.get('task')));if(requestedTask){$('task').value=requestedTask.key;chooseTask(params.get('variant')||'');}
       mountChecklists($('checklists'),data,$('league').value);
       switchSection();
     } catch {
@@ -89,5 +93,5 @@ import {mountChecklists, showVariant, leagueTasks} from './checklist-reader.js?v
   $('retry').addEventListener('click',loadCatalog);
   loadCatalog();
   $('league').onchange=chooseLeague;$('task').onchange=chooseTask;$('variant').onchange=render;
-  $('print').onclick=()=>window.print();
+  $('print').onclick=()=>printContent($('detail'));
 })();

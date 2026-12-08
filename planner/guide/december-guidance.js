@@ -97,6 +97,13 @@ export const decemberActions = [
     "detail": "«Конституция семьи», ролевая игра «По законам сказки» или проектная мастерская «Закону быть». Итоговый пост об акции — до 16 декабря.",
     "matches": [
       {
+        "targets": ["pl-15/mentoring", "lo-10/with_mentor"],
+        "label": "Первая лига № 15 и подшефные Лиги открытий № 10",
+        "format": "По законам сказки",
+        "conditions": "Шефы и подшефные могут выбрать игру как одно совместное дело. Разделите роли, запишите результат и сохраните кадры вклада обеих команд. У шефа это одна строка дорожной карты, у подшефных — материал о совместной деятельности в отчёте по проекту. Само дело задание не закрывает.",
+        "source": "прил. № 1, п. 16.1, с. 43 · прил. № 2, п. 10.2, с. 63"
+      },
+      {
         "targets": [
           "lv-7/own_game"
         ],
@@ -222,6 +229,7 @@ export function taskRecommendations(league, key, variant) {
   }
   return decemberActions.flatMap(action => action.matches
     .filter(match => match.targets.includes(key + '/' + variant) && matchesLeague(match, league))
+    .filter(match=>!(match.format==='По законам сказки'&&['mentoring','with_mentor'].includes(variant)))
     .map(match => ({
       title: match.format + ' · ' + action.period,
       description: match.conditions,
@@ -261,6 +269,12 @@ export function renderActionMatches(action, league) {
   for (const match of action.matches.filter(row => matchesLeague(row, league))) {
     const item = element('dd', match.conditions);
     item.append(element('small', 'Порядок · ' + match.source, 'december-cite'));
+    if(match.targets.includes('pl-15/mentoring')&&match.targets.includes('lo-10/with_mentor')){
+      const links=element('p','');
+      const chief=element('a','Открыть № 15 для шефа');chief.href='?league=pl&task=15#assignments';
+      const wards=element('a','Открыть № 10 для подшефных');wards.href='?league=lo&task=10&variant=with_mentor#assignments';
+      links.append(chief,' · ',wards);item.append(links);
+    }
     list.append(element('dt', match.label), item);
   }
   return list;
