@@ -10,6 +10,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css?v=20261122-audit" />
   <link rel="stylesheet" href="./winter-link.css?v=2">
+  <link rel="stylesheet" href="./calendar-compact.css?v=1">
 </head>
 <body>
   <section class="curator-access" id="curatorAccess" hidden aria-labelledby="curatorTitle"><div class="curator-access-card"><img src="pervye-logo.svg" alt="Первые" width="156" height="64" /><p class="curator-kicker">Кемский муниципальный округ</p><h1 id="curatorTitle">Открываем материалы…</h1><p id="curatorMessage" role="status" aria-live="polite">Загружаем опубликованные материалы.</p><p><a class="workspace-home" href="./planner/guide/?v=open2">Перейти к заданиям первичек</a> · <a class="workspace-home" href="./">Выбор раздела</a></p><div id="loadRecovery" hidden><button class="workspace-home" id="retryContent" type="button">Повторить загрузку</button> <a class="workspace-home" href="./planner/connection.html">Проверить соединение</a></div></div></section>
@@ -58,7 +59,7 @@
       <div class="wrap intro-grid">
         <div class="hero-copy">
           <div class="hero-meta-line"><span class="eyebrow" id="heroEyebrow">Рабочий кабинет первичных организаций</span><span class="updated-at" id="siteUpdatedAt"></span></div>
-          <h1><span id="heroTitle">Всё важное</span><br><span id="heroAccent">в одном месте.</span></h1>
+          <h1>Акции и мероприятия</h1>
           <p id="heroLead">Сроки, задачи, акции и документы для первичных организаций Кемского округа.</p>
 
           <div class="search-wrap">
@@ -73,10 +74,10 @@
           </div>
         </div>
 
-        <aside class="hero-overview" aria-label="Обзор кабинета">
-          <h2>Рабочий кабинет</h2>
-          <p>Выберите материал в «Актуальном». Все действующие сроки и этапы собраны в календаре.</p>
+        <aside class="hero-overview" aria-label="Ближайшие даты">
+          <h2>Ближайшие 7 дней</h2>
           <div id="heroOverview" class="overview-links"></div>
+          <a class="overview-calendar" href="#calendar">Все даты в календаре →</a>
         </aside>
       </div>
     </section>
@@ -93,7 +94,7 @@
       </div>
     </div>
 
-    <p class="mobile-section-hint wrap">Выберите раздел — нажмите, чтобы раскрыть материалы.</p>
+    
 
     <section class="current-section" id="now" aria-labelledby="now-title">
       <div class="wrap">
@@ -105,9 +106,9 @@
             <span class="section-chevron" aria-hidden="true"></span>
           </summary>
           <div class="section-body">
-        <p class="section-help">Одна карточка на проект или акцию. Задания и регистрация находятся внутри неё. Карточки скрываются после завершения всех этапов.</p>
+        
         <div class="filters" id="currentFilters" aria-label="Фильтр актуальных материалов"></div>
-        <p id="currentResult" class="section-help" role="status" aria-live="polite"></p>
+        <div class="event-results"><p id="currentResult" class="section-help" role="status" aria-live="polite"></p><button type="button" id="moreCurrent" aria-controls="currentList" aria-expanded="false" hidden>Показать все</button></div>
         <div class="current-grid" id="currentList"></div>
           </div>
         </details>
@@ -116,7 +117,7 @@
 
     <section class="calendar-section" id="calendar" aria-labelledby="calendar-title">
       <div class="wrap">
-        <details class="section-disclosure" data-section-disclosure open>
+        <details class="section-disclosure" data-section-disclosure>
           <summary class="section-summary">
             <span class="section-number blue" aria-hidden="true">02</span>
             <h2 class="section-label"><span id="calendar-title">Календарь</span><small id="calendarSubtitle">Сентябрь — ноябрь 2026</small></h2>
@@ -150,7 +151,7 @@
 
     <section class="docs-section" id="docs" aria-labelledby="docs-title">
       <div class="wrap">
-        <details class="section-disclosure" data-section-disclosure open>
+        <details class="section-disclosure" data-section-disclosure>
           <summary class="section-summary">
             <span class="section-number blue" aria-hidden="true">03</span>
             <h2 class="section-label"><span id="docs-title">Документы</span><small id="docsSubtitle">Всё, что нужно открыть повторно</small></h2>
@@ -219,6 +220,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="connection.js"></script>
-  <script src="access.js?v=20261203-expiry"></script>
+  <script src="access.js?v=20261208-compact-1"></script>
 </body>
 </html>

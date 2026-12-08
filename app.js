@@ -34,6 +34,7 @@
   const monthNames=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
   const monthShort=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
   let currentFilter="all";
+  let showFullCurrent=false;
   let currentYm=todayMoscow.slice(0,7);
   let calendarMonth=currentYm;
   let lastFocused=null;
@@ -126,10 +127,10 @@
   const disclosureMode=()=>compactScreen.matches?"mobile":"desktop";
   function disclosureId(el){return el.id||el.closest("section[id]")?.id}
   function rememberSections(){
-    if(!preferences.sections||typeof preferences.sections!=="object"||Array.isArray(preferences.sections)) preferences.sections={};
+    if(!preferences.compactSections||typeof preferences.compactSections!=="object"||Array.isArray(preferences.compactSections)) preferences.compactSections={};
     const state={};
     sectionDisclosures().forEach(el=>{const id=disclosureId(el);if(id!=="archive")state[id]=el.open});
-    preferences.sections[disclosureMode()]=state;
+    preferences.compactSections[disclosureMode()]=state;
     savePreferences();
   }
   function revealSection(hash){
@@ -141,10 +142,10 @@
     if(disclosure) disclosure.open=true;
   }
   function adaptSections(){
-    const state=preferences.sections?.[disclosureMode()]||{};
+    const state=preferences.compactSections?.[disclosureMode()]||{};
     sectionDisclosures().forEach(el=>{
       const id=disclosureId(el);
-      el.open=id==="archive"?false:typeof state[id]==="boolean"?state[id]:(id==="now"||!compactScreen.matches&&!["favorites","updates"].includes(id));
+      el.open=id==="archive"?false:typeof state[id]==="boolean"?state[id]:id==="now";
     });
     revealSection(location.hash);
   }
@@ -379,11 +380,17 @@
   }
 
   function renderHero(){
-    const week=calendarViewEntries().filter(e=>days(e.date)<=6).length;
-    $("#heroOverview").innerHTML=[
-      ["#now",currentGroups().length,"Актуальное","Акции, проекты и задания"],
-      ["#calendar",week,"Календарь","Даты на ближайшие 7 дней"]
-    ].map(([href,count,title,text])=>'<a href="'+href+'"><b>'+count+'</b><span><strong>'+title+'</strong><small>'+text+'</small></span></a>').join("");
+    const seen=new Set();
+    const week=calendarViewEntries().filter(entry=>{
+      const key=entry.date+"|"+entry.title;
+      if(days(entry.date)>6||seen.has(key))return false;
+      seen.add(key);return true;
+    }).slice(0,3);
+    $("#heroOverview").innerHTML=week.map(e=>
+      '<button type="button" class="near-date" data-open="'+esc(e.item.id)+'">'+
+      '<time datetime="'+esc(e.date)+'">'+esc(fmtShort(e.date))+'</time>'+
+      '<span>'+esc(e.title)+(e.tentative?' <small>Дата уточняется</small>':'')+'</span></button>'
+    ).join("")||'<p class="no-near-dates">На эту неделю пока нет опубликованных дат.</p>';
   }
 
   function audienceText(i){
@@ -404,8 +411,16 @@
       return currentFilter==="all"||item.type===currentFilter;
     });
     setSectionCount("now",all.length);
-    $("#currentResult").textContent="Показано карточек: "+list.length+" из "+all.length;
-    $("#currentList").innerHTML=list.map(({item:i,tasks,deadline})=>{
+    const max=6;
+    const visible=showFullCurrent?list:list.slice(0,max);
+    const more=$("#moreCurrent");
+    if(more){
+      more.hidden=list.length<=max;
+      more.setAttribute("aria-expanded",String(showFullCurrent&&list.length>max));
+      more.textContent=showFullCurrent?"Свернуть до "+max:"Показать все ("+list.length+")";
+    }
+    $("#currentResult").textContent="Показано: "+visible.length+" из "+list.length;
+    $("#currentList").innerHTML=visible.map(({item:i,tasks,deadline})=>{
       const reportOnly=expired(i)&&reportPending(i);
       const title=reportOnly?"Публикация и отчёт: "+i.title:i.title;
       const status=reportOnly?"Отчёт до "+fmtYear(i.reportDeadline):deadline?"Ближайший срок: "+fmtYear(deadline):i.eventDate?"Дата: "+fmtYear(i.eventDate):"Срок уточняется";
@@ -658,7 +673,8 @@
     }
     x=e.target.closest("[data-view]");if(x){preferences.view=x.dataset.view;savePreferences();applyView();return}
     x=e.target.closest("[data-open]"); if(x){openModal(x.dataset.open);return}
-    x=e.target.closest("[data-current-filter]");if(x){currentFilter=x.dataset.currentFilter;renderCurrent();return}
+    x=e.target.closest("#moreCurrent");if(x){showFullCurrent=!showFullCurrent;renderCurrent();return}
+    x=e.target.closest("[data-current-filter]");if(x){currentFilter=x.dataset.currentFilter;showFullCurrent=false;renderCurrent();$('[data-current-filter="'+currentFilter+'"]')?.focus({preventScroll:true});return}
     x=e.target.closest("[data-month]"); if(x){calendarMonth=x.dataset.month;renderCalendar();return}
     x=e.target.closest("[data-close-modal]"); if(x){closeModal();return}
     x=e.target.closest("[data-copy-hashtags]"); if(x){copyItem(x.dataset.copyHashtags,true);return}
