@@ -23,7 +23,8 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
   for(const viewport of [{width:1600,height:1000},{width:390,height:844}]){
    const mobile=viewport.width<760, page=await browser.newPage({viewport});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.route('**/kpo-public-monitor',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(fixture)}));
+   let currentFixture=structuredClone(fixture);
+   await page.route('**/kpo-public-monitor',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(currentFixture)}));
    await page.goto(base+'/planner/guide/#assignments');
    await page.locator('#detail h2').waitFor();
    assert.equal(await page.locator('#sections a').count(),4);
@@ -61,6 +62,11 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    }
    await frame.locator('#league').selectOption('lo');
    assert.equal(await frame.locator('#matrix tbody tr').count(),1);
+   await page.locator('#sections a[href="#assignments"]').click();
+   currentFixture.teams[1].tasks[0].counts.verified=9;
+   await page.locator('#sections a[href="#monitor"]').click();
+   await frame.locator('#matrix tbody tr td.task').first().locator('strong').filter({hasText:'✓ 9'}).waitFor();
+   assert.equal(await frame.locator('#league').inputValue(),'lo');
    await noOverflow();
    await page.goto(base+'/planner/guide/?league=lo&task=2#assignments');
    await page.locator('#detail h2').waitFor();

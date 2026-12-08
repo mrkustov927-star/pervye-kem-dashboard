@@ -58,7 +58,10 @@ import {mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, prin
   function openMonitor(){
     const frame=$('monitorFrame');
     if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;
-    else requestAnimationFrame(resizeMonitor);
+    else {
+      frame.contentDocument?.dispatchEvent(new Event('kpo-monitor-refresh'));
+      requestAnimationFrame(resizeMonitor);
+    }
   }
   $('monitorFrame').addEventListener('load',()=>{
     monitorObserver?.disconnect();
@@ -67,6 +70,7 @@ import {mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, prin
     } catch {}
   });
   window.addEventListener('resize',resizeMonitor);
+  window.addEventListener('pageshow',event=>{if(event.persisted&&!$('monitor').hidden)openMonitor();});
   if(location.hash==='#dashboard')history.replaceState(null,'','#monitor');
   window.addEventListener('hashchange', switchSection);
   switchSection();

@@ -117,7 +117,7 @@ function renderMobile(teams){
 function showTask(t,n){$('workFilter').value='';focusedTask={team:t.name,number:n};renderMobile(current());const card=[...$('teamCards').querySelectorAll('.team-card')].find(d=>d.dataset.team===t.name);const task=card?.querySelector('[data-number="'+n+'"]');if(task){card.open=true;requestAnimationFrame(()=>{task.focus({preventScroll:true});task.scrollIntoView({behavior:'smooth',block:'center'})})}focusedTask=null}
 const showDetails=document.body.dataset.monitorView!=='summary';
 for(const id of ['workPanel','journalPanel','workHint'])$(id).hidden=!showDetails;
-function render(){const teams=current(),counts={draft:0,done:0,review:0,revise:0,verified:0,submitted:0};for(const t of teams)for(const k of t.tasks)for(const s of order)counts[s]+=num(k.counts?.[s]);const stats=$('stats');stats.replaceChildren();for(const [title,val,s] of [['Первичек',teams.length,'empty'],['Записей всего',total(counts),'done'],['Проверенных записей',verified(counts),'verified'],['Сдано без подтверждения',counts.submitted,'submitted'],['На проверке',counts.review,'review'],['На доработку',counts.revise,'revise']]){const d=el('div',undefined,'stat '+s);d.append(el('strong',val),el('span',title));stats.append(d)}
+function render(){const teams=current(),counts={draft:0,done:0,review:0,revise:0,verified:0,submitted:0};for(const t of teams)for(const k of t.tasks)for(const s of order)counts[s]+=num(k.counts?.[s]);const stats=$('stats');stats.replaceChildren();for(const [title,val,s] of [['Первичек',teams.length,'empty'],['Активных записей',total(counts),'done'],['Проверенных записей',verified(counts),'verified'],['Сдано без подтверждения',counts.submitted,'submitted'],['На проверке',counts.review,'review'],['На доработку',counts.revise,'revise']]){const d=el('div',undefined,'stat '+s);d.append(el('strong',val),el('span',title));stats.append(d)}
 if(showDetails)renderMobile(teams);
 const legend=$('legend');legend.replaceChildren(el('strong','Статусы:'));for(const s of order)legend.append(el('span',symbols[s]+' '+labels[s],'pill '+s));legend.append(el('span','— Нет сведений','pill empty'));
 const max=teams.length&&teams.every(t=>t.league==='lo')?10:15;
@@ -126,7 +126,7 @@ if(showDetails){const j=header($('journal'),['Первичка / лига','Ка
 const ref=$('taskNames');ref.replaceChildren();const ls=[...new Set(teams.map(t=>t.league))];for(const l of ls){const block=el('div');block.append(el('strong',names[l]));const list=el('ol');for(const t of taskList(l)){const item=el('li',t.title);item.value=t.number;list.append(item)}block.append(list);ref.append(block)}
 renderUpdated();
 }
-function renderUpdated(){$('updated').textContent='Сводка на '+new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}).format(new Date(snapshot.asOf))+' мск';
+function renderUpdated(){$('updated').textContent='Загружено с сервера: '+new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}).format(new Date(snapshot.asOf))+' мск';
 }
 async function fetchSnapshot(){let last;for(const url of endpoints){try{const r=await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(16000)});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(data.schema!==1||!Array.isArray(data.teams)||!data.asOf)throw Error('Некорректная сводка');return data}catch(e){last=e}}throw last||Error('Нет соединения')}
 async function load(){if(busy)return;busy=true;$('refresh').disabled=true;try{
@@ -137,4 +137,4 @@ async function load(){if(busy)return;busy=true;$('refresh').disabled=true;try{
  $('workspace').hidden=false;$('notice').textContent='';
  }catch{$('notice').textContent=snapshot?'Не удалось обновить сводку. Показаны данные предыдущей загрузки.':'Сводка временно недоступна. Нажмите «Обновить данные».'}finally{busy=false;$('refresh').disabled=false}
 }
-$('league').addEventListener('change',()=>{populateTeams();render()});$('team').addEventListener('change',render);$('workFilter').addEventListener('change',()=>renderMobile(current()));$('refresh').addEventListener('click',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});load();setInterval(()=>{if(!document.hidden)load()},60000);
+$('league').addEventListener('change',()=>{populateTeams();render()});$('team').addEventListener('change',render);$('workFilter').addEventListener('change',()=>renderMobile(current()));$('refresh').addEventListener('click',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});document.addEventListener('kpo-monitor-refresh',load);window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden)load();});load();setInterval(()=>{if(!document.hidden)load()},60000);
