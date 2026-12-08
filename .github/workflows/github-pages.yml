@@ -76,7 +76,10 @@ jobs:
               const catalog = JSON.parse(await read('planner/guide/catalog.json'));
               assert.ok(catalog.tasks.length && catalog.checklists.length);
               const monitor = await read('planner/monitor/?check=' + revision);
-              assert.ok(home.includes('href="./planner/monitor/"'));
+              assert.ok(!home.includes('href="./planner/monitor/"') && !home.includes('href="./planner/specialist/"'));
+              assert.ok(home.includes('href="./calendar.html"'));
+              const events = await read('calendar.html?check=' + revision);
+              assert.ok(events.includes('calendar-compact.css') && events.includes('id="moreCurrent"'));
               assert.ok(monitor.includes('Мониторинг первичек'));
               assert.ok(monitor.includes('id="teamCards"'));
               assert.ok(monitor.includes('id="workFilter"'));
