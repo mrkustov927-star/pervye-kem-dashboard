@@ -105,6 +105,8 @@
   }
 
   function showLogin(message=""){
+    window.KemVisualEditor?.close();
+    $("#openVisual").hidden=true;
     $("#loginCard").hidden=false;
     $("#workspace").hidden=true;
     $("#workspace").classList.remove("mobile-editing");
@@ -120,7 +122,31 @@
     $("#logoutBtn").hidden=false;
     renderCategoryOptions();
     renderList();
+    if(window.KemVisualEditor) openVisual();
   }
+
+  function openVisual(){
+    if(!window.KemVisualEditor||!token)return;
+    if(dirty&&!confirm("Открыть вид сайта без несохранённых изменений?"))return;
+    if(dirty)setDirty(false);
+    $("#workspace").hidden=true;
+    $("#openVisual").hidden=true;
+    window.KemVisualEditor.open({
+      getData:()=>({...D,items,documents}), refresh:refreshData, api,
+      apply(result){
+        const idx=items.findIndex(x=>x.id===result.item.id);
+        if(idx<0)items.push(clone(result.item));else items[idx]=clone(result.item);
+        D.meta={...D.meta,updatedAt:result.updatedAt};
+      },
+      legacy(item,isNew=false){
+        $("#workspace").hidden=false;$("#openVisual").hidden=false;
+        $("#workspace").classList.remove("mobile-editing");
+        renderCategoryOptions();renderList();
+        if(item){fillForm(clone(item),isNew);if(isNew)setDirty(true);}
+      }
+    });
+  }
+  $("#openVisual").addEventListener("click",openVisual);
 
   function renderCategoryOptions(){
     const el=$("#categoryOptions");

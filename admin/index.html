@@ -7,6 +7,7 @@
   <title>Админ · Первые Кемь</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./admin.css">
+  <link rel="stylesheet" href="./visual.css">
 </head>
 <body>
   <div class="admin-shell">
@@ -17,6 +18,7 @@
       </a>
       <div class="admin-header-actions">
         <a class="ghost-btn" href="../" target="_blank" rel="noopener">Открыть сайт ↗</a>
+        <button class="ghost-btn" id="openVisual" type="button" hidden>Вид сайта</button>
         <button class="ghost-btn" id="logoutBtn" type="button" hidden>Выйти</button>
       </div>
     </header>
@@ -32,6 +34,49 @@
           <div class="form-message" id="loginMessage" aria-live="polite"></div>
         </form>
       </section>
+
+      <section id="visualWorkspace" hidden aria-label="Редактор страницы акций и мероприятий">
+        <div class="visual-tools">
+          <strong>Редактирование на странице</strong>
+          <button type="button" class="primary-btn" id="visualNew">+ Карточка</button>
+          <button type="button" class="secondary-btn compact" id="visualFind">Все карточки</button>
+          <button type="button" class="ghost-btn" id="visualLegacy">Расширенные настройки</button>
+          <span id="visualStatus" role="status"></span>
+        </div>
+        <iframe id="visualFrame" title="Страница «Акции и мероприятия» в режиме редактирования"></iframe>
+      </section>
+      <dialog id="visualDialog" aria-labelledby="visualTitle">
+        <header class="visual-head"><h2 id="visualTitle">Карточка</h2><button type="button" id="visualDismiss" aria-label="Закрыть">×</button></header>
+        <form id="visualForm">
+          <label>Название<input name="title" required maxlength="300"></label>
+          <label>Краткое описание<textarea name="short" required maxlength="1600" rows="3"></textarea></label>
+          <div class="visual-fields">
+            <label>Тип<select name="type"><option value="action">Акция</option><option value="event">Мероприятие</option><option value="project">Проект</option><option value="task">Задание</option><option value="info">Информация</option></select></label>
+            <label>Категория<input name="category" maxlength="180" list="visualCategories"><datalist id="visualCategories"></datalist></label>
+          </div>
+          <details id="visualExtra"><summary>Даты, инструкция и хештеги</summary>
+            <div class="visual-fields">
+              <label>Начало<input type="date" name="start"></label><label>Дата события<input type="date" name="eventDate"></label>
+              <label>Срок выполнения<input type="date" name="deadline"></label><label>Срок публикации / отчёта<input type="date" name="reportDeadline"></label>
+            </div>
+            <label>Что сделать (один шаг на строку)<textarea name="steps" rows="4"></textarea></label>
+            <label>Хештеги<textarea name="hashtags" rows="2"></textarea></label>
+          </details>
+          <p class="visual-hint" id="visualItemHint"></p>
+          <p class="visual-message" id="visualMessage" role="status"></p>
+          <div class="visual-submit">
+            <button type="submit" class="primary-btn" id="visualSave">Опубликовать</button>
+            <button type="button" class="secondary-btn compact" id="visualArchive">Убрать с сайта</button>
+            <button type="button" class="ghost-btn" id="visualFull">Подробная форма</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="visualList" aria-labelledby="visualListTitle">
+        <header class="visual-head"><h2 id="visualListTitle">Все карточки</h2><button type="button" id="visualListDismiss" aria-label="Закрыть список">×</button></header>
+        <label class="visual-search">Поиск<input id="visualSearch" type="search" placeholder="Название или категория"></label>
+        <label class="visual-search">Состояние<select id="visualFilter"><option value="all">Все, кроме архива</option><option value="archived">Архив</option></select></label>
+        <div id="visualRows"></div>
+      </dialog>
 
       <section class="workspace" id="workspace" hidden>
         <aside class="sidebar">
@@ -466,6 +511,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="./visual.js"></script>
   <script src="./admin.js?v=20261122-private"></script>
 </body>
 </html>

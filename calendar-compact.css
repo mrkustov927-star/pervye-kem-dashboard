@@ -40,3 +40,9 @@
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){#dashboard .hero-overview,#dashboard .workspace-toolbar{background:#fff;backdrop-filter:none}}
 
 @media(max-width:600px){#dashboard .hero-actions{display:none}#dashboard .intro-grid{gap:10px}#dashboard .hero-copy h1{margin-block:7px}#dashboard .search-wrap{margin-top:9px}}
+html[data-kem-visual] .visual-card-actions{padding:1px 12px 9px}
+html[data-kem-visual] .visual-card-actions button,
+html[data-kem-visual] .workspace-toolbar button[data-kem-new]{min-height:36px;border:1px solid #9fb8da;border-radius:8px;background:#edf4ff;color:#1d4c8d;font-weight:750;padding:6px 10px;font-size:13px}
+html[data-kem-visual] .visual-card-actions button:hover{background:#dceaff}
+html[data-kem-visual] .modal-card .visual-card-actions{padding-left:0}
+html[data-kem-visual] .admin-entry{display:none}

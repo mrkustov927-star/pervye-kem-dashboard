@@ -1,5 +1,5 @@
 (()=> {
-  const D=(window.DASHBOARD_DATA&&typeof window.DASHBOARD_DATA==="object")
+  let D=(window.DASHBOARD_DATA&&typeof window.DASHBOARD_DATA==="object")
     ? window.DASHBOARD_DATA
     : {meta:{},items:[],documents:[],updates:[]};
   const santaId="russian-kids-santa-2026-2027", homeId="dec-2026-new-year-each-home";
@@ -7,7 +7,7 @@
   const winterDates=i=>i.id===santaId
     ? [["Приём заявок","30 ноября 2026 – 11 января 2027"],["Проведение","1 декабря 2026 – 14 января 2027"],["Публикация","Отдельный срок в программе не указан"]]
     : [["Проведение","10 декабря 2026 – 11 января 2027"],["Публикация","Отдельный срок в рекомендациях не указан"]];
-  const items=(Array.isArray(D.items)?D.items:[]).map(i=>{
+  const mapItems=d=>(Array.isArray(d.items)?d.items:[]).map(i=>{
     if(i.id!==santaId)return i;
     const [workshop,congratulations,trees]=i.formatDetails||[];
     const formats=workshop&&congratulations&&trees?[
@@ -25,6 +25,8 @@
       publication:{...i.publication,deadline:"Отдельный срок для публикации не указан в федеральной программе и программе Карелии."}
     };
   });
+  let items=mapItems(D);
+  const visual=window.KEM_ADMIN_PREVIEW===true;
   const $=(s,r=document)=>r&&typeof r.querySelector==="function"?r.querySelector(s):null;
   const $$=(s,r=document)=>r&&typeof r.querySelectorAll==="function"?[...r.querySelectorAll(s)]:[];
   const run=(name,fn)=>{try{return fn()}catch(error){console.error("[dashboard] "+name,error);return null}};
@@ -424,7 +426,7 @@
       const reportOnly=expired(i)&&reportPending(i);
       const title=reportOnly?"Публикация и отчёт: "+i.title:i.title;
       const status=reportOnly?"Отчёт до "+fmtYear(i.reportDeadline):deadline?"Ближайший срок: "+fmtYear(deadline):i.eventDate?"Дата: "+fmtYear(i.eventDate):"Срок уточняется";
-      return '<article class="current-card"><button class="current-main" data-open="'+esc(i.id)+'"><span class="current-category">'+esc(typeLabel[i.type]||"Материал")+' · '+esc(i.category)+'</span><strong>'+esc(title)+'</strong><span class="current-summary">'+esc(i.short)+'</span><span class="current-deadline">'+esc(status)+'</span><span class="current-open">Открыть инструкцию</span></button>'+favoriteButton("item:"+i.id,i.title)
+      return '<article class="current-card"><button class="current-main" data-open="'+esc(i.id)+'"><span class="current-category">'+esc(typeLabel[i.type]||"Материал")+' · '+esc(i.category)+'</span><strong>'+esc(title)+'</strong><span class="current-summary">'+esc(i.short)+'</span><span class="current-deadline">'+esc(status)+'</span><span class="current-open">Открыть инструкцию</span></button>' +(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить</button></div>':favoriteButton("item:"+i.id,i.title))
         +(tasks.length?'<details class="current-tasks"'+(currentFilter==="tasks"?' open':'')+'><summary>Задания и регистрация <span>'+tasks.length+'</span></summary><div>'+tasks.sort((a,b)=>(nextDeadline(a)||"9999").localeCompare(nextDeadline(b)||"9999")).map(task=>'<button data-open="'+esc(task.id)+'"><strong>'+esc(task.title)+'</strong><small>'+esc(fmtYear(nextDeadline(task)))+(startsInFuture(task)?" · с "+fmtYear(task.start):"")+'</small></button>').join("")+'</div></details>':'')+'</article>';
     }).join("")||'<div class="empty">По этому фильтру актуальных материалов нет.</div>';
   }
@@ -612,7 +614,7 @@
     const overview=isWinter(i)?'<section class="detail-overview">'+winterDates(i).map(([label,date])=>'<div><span>'+esc(label)+'</span><strong>'+esc(date)+'</strong></div>').join("")+'</section>':'<section class="detail-overview"><div><span>Срок</span><strong>'+esc(deadlineLabel(i))+'</strong></div>'+(i.eventDate?'<div><span>Дата события</span><strong>'+esc(fmt(i.eventDate))+'</strong></div>':"")+(i.reportDeadline?'<div><span>Публикация / отчёт</span><strong>до '+esc(fmt(i.reportDeadline))+'</strong></div>':"")+(audience?'<div><span>Для кого</span><strong>'+esc(audience.replace("Кому: ",""))+'</strong></div>':"")+'</section>';
     const cal=calendarEventFor(i);
     const calendarActions=cal?'<section class="calendar-add"><div><span>Не пропустить дату</span><strong>Добавить в свой календарь</strong></div><div class="calendar-add-actions"><a href="'+safeUrl(googleCalendarUrl(i))+'" target="_blank" rel="noopener" class="google-calendar-btn">Google Calendar ↗</a><button type="button" data-apple-calendar="'+i.id+'" class="apple-calendar-btn">Apple Calendar / .ics ↓</button></div></section>':"";
-    $("#modalContent").innerHTML='<div class="modal-kicker"><span class="badge">'+esc(expired(i)&&reportPending(i)?"Публикация / отчёт":typeLabel[i.type]||i.type)+'</span><span class="tag">'+esc(i.category)+'</span>'+badgeMarkup(i)+'</div><h2 id="modalTitle">'+esc(i.title)+'</h2><div class="modal-save">'+favoriteButton("item:"+i.id,i.title)+'<span>Сохранить в избранном</span></div><p class="modal-summary">'+esc(i.short)+'</p>'+overview+calendarActions+detail;
+    $("#modalContent").innerHTML='<div class="modal-kicker"><span class="badge">'+esc(expired(i)&&reportPending(i)?"Публикация / отчёт":typeLabel[i.type]||i.type)+'</span><span class="tag">'+esc(i.category)+'</span>'+badgeMarkup(i)+'</div><h2 id="modalTitle">'+esc(i.title)+ '</h2>'+(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить карточку</button></div>':'<div class="modal-save">'+favoriteButton("item:"+i.id,i.title)+'<span>Сохранить в избранном</span></div>')+'<p class="modal-summary">' +esc(i.short)+'</p>'+overview+calendarActions+detail;
     if($("#detailModal").hidden)lastFocused=document.activeElement;
     $("#searchPanel").hidden=true;
     $("#detailModal").hidden=false;
@@ -770,6 +772,17 @@
       }
     }
   }};
+  if(visual){
+    const target=$(".disclosure-actions");
+    if(target){const add=document.createElement("button");add.type="button";add.dataset.kemNew="";add.textContent="+ Карточка";target.prepend(add);}
+    window.DASHBOARD_PORTAL.applyVisual=data=>{
+      D=data;items=mapItems(data);
+      for(const render of [renderFreshness,applySiteSettings,renderHero,renderCurrent,renderCalendar,renderDocs,renderFavorites])run(render.name,render);
+      const id=new URL(location.href).searchParams.get("card");
+      if(id&&!items.some(i=>i.id===id&&isPublic(i)))closeModal();
+      else if(id&&!$("#detailModal").hidden)openModal(id);
+    };
+  }
   function refreshPublicDay(){
     const next=moscowDay.format(new Date());
     if(next===todayMoscow)return;

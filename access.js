@@ -9,6 +9,36 @@
     }
     return false;
   }
+  if(new URL(location.href).searchParams.get("visualEditor")==="1" && window.parent!==window){
+    let loading=false;
+    const send=type=>window.parent.postMessage({type},location.origin);
+    document.documentElement.dataset.kemVisual="true";
+    window.KEM_ADMIN_PREVIEW=true;
+    window.addEventListener("message",e=>{
+      if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=="kem-visual-data")return;
+      const payload=e.data.data;
+      if(!payload||!Array.isArray(payload.items)||!Array.isArray(payload.documents))return;
+      window.DASHBOARD_DATA=payload;
+      if(window.DASHBOARD_PORTAL?.applyVisual){window.DASHBOARD_PORTAL.applyVisual(payload);return;}
+      if(loading)return;
+      loading=true;
+      const script=document.createElement("script");
+      script.src="./app.js?v="+encodeURIComponent(version);
+      script.onload=()=>{gate.hidden=true;window.DASHBOARD_PORTAL.open();};
+      script.onerror=()=>send("kem-visual-error");
+      document.body.append(script);
+    });
+    document.addEventListener("click",e=>{
+      const marker=e.target.closest("[data-kem-edit]");
+      if(marker){e.preventDefault();window.parent.postMessage({type:"kem-visual-edit",id:marker.dataset.kemEdit},location.origin);return;}
+      if(e.target.closest("[data-kem-new]")){e.preventDefault();send("kem-visual-new");return;}
+      const link=e.target.closest("a[href]");
+      if(link && !link.getAttribute("href").startsWith("#")){
+        link.target="_blank";link.rel="noopener noreferrer";
+      }
+    },true);
+    send("kem-visual-ready");return;
+  }
   if(followSection()) return;
   window.addEventListener('hashchange',followSection);
   async function request(path,options={}){
