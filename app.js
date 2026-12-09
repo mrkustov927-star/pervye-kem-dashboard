@@ -273,8 +273,8 @@
         const target=linked||i;
         const extra={stageId:stage.id,stageOwner:i.id,title:stage.title,label:calendarLabel(stage.title,stage.kind||"event",{label:stage.label,type:i.type,stage:true}),tentative:stage.tentative===true};
         const actionStart=i.type==="action"&&(stage.kind==="concept"||!stage.kind||stage.kind==="event");
-        if(stage.start)push(stage.start,target,stage.kind||"event",{...extra,actionStart,title:stage.title+(!actionStart&&stage.end&&stage.end!==stage.start?" — начало":"")});
-        if(stage.end&&stage.end!==stage.start)push(stage.end,target,stage.kind||"event",{...extra,title:stage.title+(stage.start?" — завершение":"")});
+        if(stage.start)push(stage.start,target,stage.kind||"event",{...extra,actionStart,boundary:!actionStart&&stage.end&&stage.end!==stage.start?"start":"",title:stage.title+(!actionStart&&stage.end&&stage.end!==stage.start?" — начало":"")});
+        if(stage.end&&stage.end!==stage.start)push(stage.end,target,stage.kind||"event",{...extra,boundary:stage.start?"end":"",title:stage.title+(stage.start?" — завершение":"")});
       });
     });
     const unique=events.filter(e=>e.stageId||!events.some(other=>other.stageId&&other.date===e.date&&other.item.id===e.item.id&&other.kind===e.kind));
@@ -504,15 +504,28 @@
     const events=allEvents.filter(e=>e.date.startsWith(calendarMonth));
     setSectionCount("calendar",events.length);
     const calendarNote=e=>e.finished?"Закончились":[e.label,e.tentative?"ориентировочно":""].filter(Boolean).join(" · ");
-    const calendarRoleClass=e=>e.actionStart&&!e.finished?" calendar-action-start":"";
+    const calendarRoleClass=e=>{
+      if(e.finished)return "";
+      if(e.actionStart)return " calendar-action-start";
+      const label=String(e.label||"").toLowerCase();
+      if(/^(?:действи[ея]|итоги) организатора/.test(label))return " calendar-role-organizer";
+      if(label==="конкурсные задания")return " calendar-role-contest";
+      if(label==="практические активности")return " calendar-role-practice";
+      if(label==="напоминание о регистрации")return " calendar-role-reminder";
+      return "";
+    };
+    const calendarBoundaryMarkup=e=>!e.finished&&e.boundary?'<span class="calendar-stage-boundary"><i aria-hidden="true" class="calendar-date-icon calendar-date-icon--'+(e.boundary==="start"?"start":"end")+'"></i>'+(e.boundary==="start"?"Начало этапа":"Завершение этапа")+'</span>':"";
     const calendarLabelMarkup=(e,tag)=>{
       const label=calendarNote(e);
       if(!label)return "";
       const icon=e.finished?"":e.kind==="report"?"report":e.actionStart?"start":"";
       return '<'+tag+' class="calendar-date-label">'+(icon?'<i aria-hidden="true" class="calendar-date-icon calendar-date-icon--'+icon+'"></i>':'')+esc(label)+'</'+tag+'>';
     };
-    const calendarTitle=e=>e.item.type==="action"?(e.title.match(/^Всероссийская акция «(.+)»$/i)?.[1]||e.title):e.title;
-    const eventButton=e=>'<button class="day-event calendar-'+e.kind+calendarRoleClass(e)+'" data-open="'+esc(e.item.id)+'" data-calendar-date="'+esc(e.date)+'" title="'+esc(e.title)+'">'+calendarLabelMarkup(e,"span")+esc(calendarTitle(e))+'</button>';
+    const calendarTitle=e=>{
+      if(!e.finished&&e.boundary)return e.title.replace(/ — (?:начало|завершение)$/,"");
+      return e.item.type==="action"?(e.title.match(/^Всероссийская акция «(.+)»$/i)?.[1]||e.title):e.title;
+    };
+    const eventButton=e=>'<button class="day-event calendar-'+e.kind+calendarRoleClass(e)+'" data-open="'+esc(e.item.id)+'" data-calendar-date="'+esc(e.date)+'" title="'+esc(e.title)+'">'+calendarLabelMarkup(e,"span")+calendarBoundaryMarkup(e)+esc(calendarTitle(e))+'</button>';
     let markup=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(day=>'<div class="calendar-weekday">'+day+'</div>').join("");
     for(let z=0;z<42;z++){
       const date=new Date(y,m-1,z-start+1);
@@ -523,7 +536,7 @@
     $("#calendarGrid").innerHTML=markup;
     $("#calendarAgenda").innerHTML=events.map(e=>{
       const date=parseDate(e.date);
-      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'" data-calendar-date="'+esc(e.date)+'"><span class="agenda-mobile-date calendar-'+e.kind+calendarRoleClass(e)+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy">'+calendarLabelMarkup(e,"small")+'<b>'+esc(calendarTitle(e))+'</b>'+(e.actionStart?'':'<span>'+esc(e.item.category)+'</span>')+'</span></button>';
+      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'" data-calendar-date="'+esc(e.date)+'"><span class="agenda-mobile-date calendar-'+e.kind+calendarRoleClass(e)+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy">'+calendarLabelMarkup(e,"small")+calendarBoundaryMarkup(e)+'<b>'+esc(calendarTitle(e))+'</b>'+(e.actionStart?'':'<span>'+esc(e.item.category)+'</span>')+'</span></button>';
     }).join("")||'<div class="empty">В этом месяце нет опубликованных событий с точной датой.</div>';
     const stages=calendarViewStages(calendarMonth);
     $("#calendarStageCount").textContent=stages.length;
@@ -677,7 +690,7 @@
       const dateMap=new Map();
       for(const e of calendarEntries()){
         if(e.item.id!==id||e.finished||e.date<todayMoscow||dateMap.has(e.date))continue;
-        dateMap.set(e.date,{date:e.date,label:e.label||"Дата мероприятия"});
+        dateMap.set(e.date,{date:e.date,label:[e.label,e.boundary==="start"?"начало этапа":e.boundary==="end"?"завершение этапа":""].filter(Boolean).join(" · ")||"Дата мероприятия"});
       }
       if(cal?.date>=todayMoscow&&!dateMap.has(cal.date))dateMap.set(cal.date,{date:cal.date,label:cal.kind==="report"?"Публикация и отчёт":"Срок или дата мероприятия"});
       const dates=[...dateMap.values()].sort((a,b)=>a.date.localeCompare(b.date));

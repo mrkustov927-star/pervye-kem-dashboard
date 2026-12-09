@@ -129,3 +129,23 @@ html[data-kem-visual] .service-entry{display:none}
 .kem-reminder-inbox p{font-size:13px;margin:5px 0 8px}
 .kem-reminder-inbox a{display:inline-flex;align-items:center;margin-right:8px;text-decoration:none}
 @media(max-width:520px){.kem-reminder-fields{grid-template-columns:minmax(0,1fr)}}
+
+/* Semantic groups: a distinct role color and a printed start/end symbol for ranges. */
+#calendar :is(.calendar-role-organizer,.calendar-legend__key.is-organizer){--stage-fg:#643387;--stage-bg:#f4edf9;--stage-border:#c8acd9}
+#calendar :is(.calendar-role-contest,.calendar-legend__key.is-contest){--stage-fg:#1c53a0;--stage-bg:#eaf2ff;--stage-border:#a6c1e9}
+#calendar :is(.calendar-role-practice,.calendar-legend__key.is-practice){--stage-fg:#825012;--stage-bg:#fff3df;--stage-border:#dfbf83}
+#calendar .calendar-role-reminder{--stage-fg:#354d5e;--stage-bg:#edf4f6;--stage-border:#b5cbd2}
+#calendar .calendar-legend__key:is(.is-organizer,.is-contest,.is-practice){color:var(--stage-fg);background:var(--stage-bg);border:1px solid var(--stage-border)}
+#calendar :is(.day-event,.agenda-mobile-date):is(.calendar-role-organizer,.calendar-role-contest,.calendar-role-practice,.calendar-role-reminder){background:var(--stage-bg);border:1px solid var(--stage-border);color:var(--stage-fg)}
+#calendar .day-event:is(.calendar-role-organizer,.calendar-role-contest,.calendar-role-practice,.calendar-role-reminder){border-left:3px solid var(--stage-fg)}
+#calendar .day-event:is(.calendar-role-organizer,.calendar-role-contest,.calendar-role-practice,.calendar-role-reminder) .calendar-date-label{color:var(--stage-fg)}
+#calendar .agenda-mobile-card:has(.calendar-role-organizer) .calendar-date-label{color:#643387}
+#calendar .agenda-mobile-card:has(.calendar-role-contest) .calendar-date-label{color:#1c53a0}
+#calendar .agenda-mobile-card:has(.calendar-role-practice) .calendar-date-label{color:#825012}
+#calendar .agenda-mobile-card:has(.calendar-role-reminder) .calendar-date-label{color:#354d5e}
+#calendar .calendar-date-icon--end{width:.83em;height:.83em;background:currentColor;border-radius:2px;vertical-align:0}
+#calendar .calendar-legend__boundaries{flex-basis:100%;display:flex;gap:10px;flex-wrap:wrap}
+#calendar .calendar-legend__boundaries>span{color:#44546a;font-weight:650}
+#calendar .day-event .calendar-stage-boundary,#calendar .agenda-mobile-copy .calendar-stage-boundary{font-size:10.5px;color:#44546a;font-weight:650;line-height:1.24;letter-spacing:0;text-transform:none}
+#calendar .agenda-mobile-copy .calendar-stage-boundary{margin:1px 0}
+@media(forced-colors:active){#calendar .calendar-date-icon--end{forced-color-adjust:none;background:CanvasText}}
