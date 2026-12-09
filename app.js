@@ -285,7 +285,9 @@
       if(closing)closing.finished=true;
       else unique.push({date,item,title:item.title,kind:item.reportDeadline===date?"report":"task",label:"",finished:true});
     }
-    return unique.sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,"ru"));
+    // Keep the calendar chronological; surface reporting deadlines before the day's overflow.
+    const reportPriority=entry=>entry.kind==="report"?0:1;
+    return unique.sort((a,b)=>a.date.localeCompare(b.date)||reportPriority(a)-reportPriority(b)||a.title.localeCompare(b.title,"ru"));
   }
   function stagePeriod(stage){
     let text="";
