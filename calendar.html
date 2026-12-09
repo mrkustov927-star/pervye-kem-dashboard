@@ -124,11 +124,6 @@
         <div class="filters" id="currentFilters" aria-label="Фильтр актуальных материалов"></div>
         <div class="event-results"><p id="currentResult" class="section-help" role="status" aria-live="polite"></p><button type="button" id="moreCurrent" aria-controls="currentList" aria-expanded="false" hidden>Показать все</button></div>
         <div class="current-grid" id="currentList"></div>
-        <details class="calendar-stages" id="dedHistory" hidden>
-          <summary>Завершённые Дни единых действий</summary>
-          <p class="section-help">Проверьте условия форматов и крайние сроки публикации.</p>
-          <div id="dedHistoryList"></div>
-        </details>
           </div>
         </details>
       </div>
@@ -145,7 +140,7 @@
           </summary>
           <div class="section-body">
         <div class="calendar-toolbar">
-          <span>Нажмите на дату или этап, чтобы открыть карточку. Прошедшие даты Дней единых действий остаются в календаре.</span>
+          <span>Нажмите на дату или этап, чтобы открыть карточку. Прошедшие даты остаются в календаре. Завершённые карточки собраны в архиве.</span>
           <div class="calendar-legend">
             <span><i class="legend-dot concept"></i> Акции и проекты</span>
             <span><i class="legend-dot task"></i> Задания</span>
@@ -164,6 +159,16 @@
           <div id="calendarStages"></div>
         </details>
           </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="current-section" aria-label="Архив карточек">
+      <div class="wrap">
+        <details class="calendar-stages" id="cardArchive" hidden>
+          <summary>Архив завершённых карточек <span id="cardArchiveCount"></span></summary>
+          <p class="section-help">Завершённые акции, проекты и задания. Откройте карточку, чтобы сверить сроки и условия.</p>
+          <div id="cardArchiveList"></div>
         </details>
       </div>
     </section>
@@ -239,6 +244,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="connection.js"></script>
-  <script src="access.js?v=20261209-ded-history-1"></script>
+  <script src="access.js?v=20261209-card-archive-1"></script>
 </body>
 </html>
