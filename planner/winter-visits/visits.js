@@ -98,9 +98,11 @@ function syncControls(){
  if((data||publicSource()).some(p=>p.area==='Другие площадки'))areas.push('Другие площадки');
  $('area').replaceChildren(new Option('Все населённые пункты',''),...areas.map(a=>new Option(a,a)));
  if(areas.includes(oldArea))$('area').value=oldArea;
- $('stateFilter').hidden=!session;$('refresh').hidden=false;
- $('state').querySelector('[value="mine"]').hidden=admin();
+ $('stateFilter').hidden=false;$('refresh').hidden=false;
+ $('state').disabled=session?!Array.isArray(data):!choices;
+ $('state').querySelector('[value="mine"]').hidden=!session||admin();
  $('state').querySelector('[value="booked"]').hidden=!admin();
+ if(!session&&['mine','booked'].includes($('state').value))$('state').value='';
  $('admin').hidden=!admin();$('reviewPanel').hidden=!admin();$('logout').hidden=!session;$('showLogin').hidden=Boolean(session);
  $('visibility').textContent=session?'«Закреплено» означает, что площадку выбрали. Визит нужно согласовать отдельно.':'Свободную организацию можно закрепить без входа.';
 }

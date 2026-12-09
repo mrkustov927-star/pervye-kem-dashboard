@@ -6,7 +6,7 @@ const labels={draft:'Черновик',done:'Проведено',review:'На п
 const symbols={draft:'○',done:'●',review:'◐',revise:'!',verified:'✓',submitted:'↑'};
 const order=['verified','submitted','done','review','revise','draft'];
 const $=id=>document.getElementById(id);
-let snapshot=null,catalog=[],busy=false;
+let snapshot=null,catalog=[],busy=false,receivedAt=null;
 function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node}
 function cell(row,text,tag='td'){const n=el(tag,text);row.append(n);return n}
 function num(v){return Number.isInteger(v)&&v>=0?v:0}
@@ -126,14 +126,18 @@ if(showDetails){const j=header($('journal'),['Первичка / лига','Ка
 const ref=$('taskNames');ref.replaceChildren();const ls=[...new Set(teams.map(t=>t.league))];for(const l of ls){const block=el('div');block.append(el('strong',names[l]));const list=el('ol');for(const t of taskList(l)){const item=el('li',t.title);item.value=t.number;list.append(item)}block.append(list);ref.append(block)}
 renderUpdated();
 }
-function renderUpdated(){$('updated').textContent='Загружено с сервера: '+new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}).format(new Date(snapshot.asOf))+' мск';
+function renderUpdated(){
+ const fmt=new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'});
+ $('updated').textContent='Время получения данных: '+fmt.format(receivedAt||new Date(snapshot.asOf))+' мск';
+ const review=$('reviewDate'), verified=typeof snapshot.verifiedAt==='string'?Date.parse(snapshot.verifiedAt):NaN;
+ if(review)review.textContent=Number.isFinite(verified)?'Данные сверены '+fmt.format(verified)+' мск.':'Дата последней сверки не опубликована.';
 }
 async function fetchSnapshot(){let last;for(const url of endpoints){try{const r=await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(16000)});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(data.schema!==1||!Array.isArray(data.teams)||!data.asOf)throw Error('Некорректная сводка');return data}catch(e){last=e}}throw last||Error('Нет соединения')}
 async function load(){if(busy)return;busy=true;$('refresh').disabled=true;try{
  const oldCatalog=catalog;
  const [next]=await Promise.all([fetchSnapshot(),catalog.length?null:fetch('../guide/catalog.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.tasks))catalog=data.tasks}).catch(()=>{})]);
  const changed=!snapshot||oldCatalog!==catalog||JSON.stringify(snapshot.teams)!==JSON.stringify(next.teams);
- snapshot=next;if(changed){populateTeams();render()}else renderUpdated();
+ snapshot=next;receivedAt=new Date();if(changed){populateTeams();render()}else renderUpdated();
  $('workspace').hidden=false;$('notice').textContent='';
  }catch{$('notice').textContent=snapshot?'Не удалось обновить сводку. Показаны данные предыдущей загрузки.':'Сводка временно недоступна. Нажмите «Обновить данные».'}finally{busy=false;$('refresh').disabled=false}
 }

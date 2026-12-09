@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css?v=20261122-audit" />
   <link rel="stylesheet" href="./winter-link.css?v=2">
-  <link rel="stylesheet" href="./calendar-compact.css?v=6">
+  <link rel="stylesheet" href="./calendar-compact.css?v=7">
   <link rel="stylesheet" href="./curator-site.css?v=1">
 </head>
 <body>
@@ -140,11 +140,16 @@
             <span class="section-chevron" aria-hidden="true"></span>
           </summary>
           <div class="section-body">
+        <div class="calendar-filter" role="group" aria-label="Показать в календаре">
+          <button type="button" data-calendar-filter="all" aria-pressed="true">Все даты</button>
+          <button type="button" data-calendar-filter="deadlines" aria-pressed="false">Только сроки</button>
+        </div>
         <div class="calendar-toolbar">
-          <span>Нажмите на дату или этап, чтобы открыть карточку. Прошедшие даты остаются в календаре. Завершённые карточки собраны в архиве.</span>
+          <span>Нажмите на карточку даты, чтобы открыть детали. Прошедшие даты остаются в календаре.</span>
           <div class="calendar-legend">
             <span class="calendar-legend__key is-report"><i aria-hidden="true" class="calendar-date-icon calendar-date-icon--report"></i>Срок публикации и отчёта</span>
             <span class="calendar-legend__key is-start"><i aria-hidden="true" class="calendar-date-icon calendar-date-icon--start"></i>Начало акции</span>
+            <details class="calendar-legend-more"><summary>Все обозначения</summary><div class="calendar-legend-more__body">
             <span><i class="legend-dot concept" aria-hidden="true"></i> Проекты</span>
             <span><i class="legend-dot task"></i> Задания</span>
             <span><i class="legend-dot event"></i> Этапы и события</span>
@@ -155,10 +160,11 @@
             <div class="calendar-legend__boundaries" aria-label="Границы этапов">
               <span><i class="calendar-date-icon calendar-date-icon--start" aria-hidden="true"></i>Начало этапа</span>
               <span><i class="calendar-date-icon calendar-date-icon--end" aria-hidden="true"></i>Завершение этапа</span>
-            </div>
+            </div></div></details>
           </div>
         </div>
         <div class="month-switch" id="calendarMonths"></div>
+        <p id="calendarNoDeadlines" class="empty" hidden>В этом месяце нет сроков. Выберите другой месяц или нажмите «Все даты».</p>
         <div class="calendar-shell">
           <div class="calendar-grid" id="calendarGrid"></div>
         </div>
@@ -253,7 +259,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="connection.js"></script>
-  <script src="calendar-reminders.js?v=20261209-stage-roles-1"></script>
-  <script src="access.js?v=20261209-stage-roles-1"></script>
+  <script src="calendar-reminders.js?v=20261209-audit-fixes-1"></script>
+  <script src="access.js?v=20261209-audit-fixes-1"></script>
 </body>
 </html>

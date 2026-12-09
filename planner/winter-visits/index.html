@@ -35,7 +35,7 @@
  <div id="filters" class="venue-filters" hidden>
   <label>Поиск по названию<input id="search" type="search" placeholder="Например, библиотека" autocomplete="off"></label>
   <label>Населённый пункт<select id="area"><option value="">Все населённые пункты</option></select></label>
-  <label id="stateFilter" hidden>Закрепление<select id="state"><option value="">Все площадки</option><option value="free">Свободные</option><option value="mine">Мои</option><option value="booked">Закреплённые</option></select></label>
+  <label id="stateFilter">Показывать<select id="state" disabled><option value="">Все площадки</option><option value="free">Только свободные</option><option value="mine" hidden>Мои</option><option value="booked" hidden>Закреплённые</option></select></label>
  </div>
  <p class="hint" id="visibility">Свободную организацию можно закрепить без входа.</p>
  <p id="notice" role="status"></p>
@@ -62,4 +62,4 @@
 <dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для управления записями</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
 <form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></dialog>
 <dialog id="edit" aria-labelledby="editTitle"><div class="dialog-head"><h2 id="editTitle"></h2><button data-close type="button" aria-label="Закрыть">×</button></div><div id="editor"></div><p id="editNotice" role="status"></p></dialog>
-<script defer src="./visits.js?v=9"></script></body></html>
+<script defer src="./visits.js?v=10"></script></body></html>

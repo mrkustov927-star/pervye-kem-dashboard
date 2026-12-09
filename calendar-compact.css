@@ -149,3 +149,17 @@ html[data-kem-visual] .service-entry{display:none}
 #calendar .day-event .calendar-stage-boundary,#calendar .agenda-mobile-copy .calendar-stage-boundary{font-size:10.5px;color:#44546a;font-weight:650;line-height:1.24;letter-spacing:0;text-transform:none}
 #calendar .agenda-mobile-copy .calendar-stage-boundary{margin:1px 0}
 @media(forced-colors:active){#calendar .calendar-date-icon--end{forced-color-adjust:none;background:CanvasText}}
+
+#calendar .calendar-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#calendar .calendar-filter button,#calendarMonthSelect{min-height:38px;border:1px solid #c6d5e7;border-radius:9px;background:#fff;color:#28496c;padding:5px 10px;font-size:13px;font-weight:750}
+#calendar .calendar-filter button[aria-pressed=true]{background:#eaf2ff;border-color:#9ab9df;color:#1c4786}
+#calendar .calendar-toolbar{margin:0 0 10px}
+#calendar .calendar-legend-more{font-size:12px;color:#334961;flex:1 1 auto}
+#calendar .calendar-legend-more:not([open]){flex:0 0 auto}
+#calendar .calendar-legend-more summary{cursor:pointer;padding:5px;font-weight:750}
+#calendar .calendar-legend-more__body{display:flex;gap:7px 11px;align-items:center;flex-wrap:wrap;margin:4px 0}
+#calendar .calendar-other-month{display:inline-flex;align-items:center}
+#calendar .calendar-filter button:focus-visible,#calendarMonthSelect:focus-visible,#calendar .calendar-legend-more summary:focus-visible{outline:3px solid #205ba2;outline-offset:2px}
+.selected-calendar-date{margin-top:9px}
+.selected-calendar-date small,.calendar-add small{display:block;margin-top:4px;color:#435875}
+@media(max-width:550px){#calendar .calendar-toolbar{gap:5px}#calendarMonthSelect{max-width:100%}}
