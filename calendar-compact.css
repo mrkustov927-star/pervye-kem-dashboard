@@ -62,3 +62,9 @@ html[data-kem-visual] .service-entry{display:none}
 #dashboard .service-entry summary{cursor:pointer;color:#bdcde0;padding:8px 0;font-weight:600}
 #dashboard .service-entry a{display:block;margin:0;padding:4px 0 8px;color:#f3f7fc;text-decoration:underline;text-underline-offset:3px}
 #dashboard .service-entry :is(summary,a):focus-visible{outline:2px solid #d8e7ff;outline-offset:3px;border-radius:2px}
+
+/* The date, role and short item name are enough to scan a calendar cell. */
+#calendar .day-event{font-size:11px;overflow-wrap:anywhere}
+#calendar .day-event span,#calendar .agenda-mobile-copy small{font-size:11px;line-height:1.2;text-transform:none;letter-spacing:0}
+#calendar .day-event span{font-weight:750}
+#calendar .agenda-mobile-copy{min-width:0;overflow-wrap:anywhere}
