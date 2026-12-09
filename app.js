@@ -615,6 +615,14 @@
   function openModal(id){
     const i=items.find(x=>x.id===id); if(!i||!isPublic(i))return;
     let detail="";
+    if(i.id==="rshv-2026-2027"){
+      const cardNames=["О фестивале","Как участвовать","Направления и номинации","Этапы и сроки","Творческие семьи","Лучший школьный этап"];
+      const folder="./materials/rshv-2027/";
+      detail+='<section class="detail-section rshv-gallery" aria-labelledby="rshvGalleryTitle"><h3 id="rshvGalleryTitle">Информационные карточки</h3><p>Откройте любую карточку крупнее или скачайте всю серию для рассылки.</p><a class="rshv-gallery__download" href="'+folder+'cards.pdf" download="РШВ-2027-карточки.pdf">Скачать все 6 карточек (PDF)</a><ul class="rshv-gallery__grid">'+cardNames.map((name,n)=>{
+        const src=folder+'card-'+String(n+1).padStart(2,"0")+'.webp';
+        return '<li><a href="'+src+'" target="_blank" rel="noopener"><img src="'+src+'" alt="" width="1080" height="1350" loading="lazy" decoding="async"><span>'+esc(name)+'</span></a></li>';
+      }).join("")+'</ul></section>';
+    }
     const groups=currentGroups();
     const group=groups.find(g=>g.item.id===i.id);
     const owner=groups.find(g=>g.tasks.some(task=>task.id===i.id));

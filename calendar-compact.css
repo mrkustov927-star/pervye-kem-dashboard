@@ -94,3 +94,15 @@ html[data-kem-visual] .service-entry{display:none}
 #calendar .agenda-mobile-card:has(.calendar-report){border-left:4px solid var(--cal-report)}
 #calendar :is(.day-event,.agenda-mobile-card):focus-visible{outline:3px solid #205ba2;outline-offset:2px}
 @media(forced-colors:active){#calendar .calendar-date-icon--start{forced-color-adjust:none;background:CanvasText}#calendar .calendar-date-icon--report{border-color:CanvasText}}
+
+/* Opaque panels and large original cards for a readable festival gallery. */
+.rshv-gallery{margin-block:16px}
+.rshv-gallery p{margin:0 0 10px;color:#425670;font-size:14px}
+.rshv-gallery__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:13px 0 0;padding:0;list-style:none}
+.rshv-gallery__grid a{display:block;overflow:hidden;border:1px solid #d5e1ea;border-radius:11px;background:#fff;color:#173e69;text-decoration:none;height:100%}
+.rshv-gallery__grid a:hover{border-color:#4779ad}
+.rshv-gallery__grid img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:#f4f7f9}
+.rshv-gallery__grid span{display:block;padding:8px 9px;font-size:13px;font-weight:700;line-height:1.35}
+.rshv-gallery__download{display:inline-flex;align-items:center;min-height:38px;padding:6px 10px;border:1px solid #bfd1e4;border-radius:8px;color:#173e69;background:#f0f6ff;font-size:13px;font-weight:750;text-decoration:none}
+.rshv-gallery a:focus-visible{outline:3px solid #205ba2;outline-offset:2px}
+@media(max-width:660px){.rshv-gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rshv-gallery__grid span{font-size:12px}}

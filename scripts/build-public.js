@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'public');
-const files=['index.html','calendar.html','styles.css','calendar-compact.css','curator-site.css','winter-link.css','app.js','access.js','connection.js','favicon.svg','pervye-logo.svg','materials/winter-cards-2026.pdf','materials/winter-cards-2026.zip','admin/index.html','admin/admin.css','admin/admin.js','admin/visual.js','admin/visual.css'];
+const files=['index.html','calendar.html','styles.css','calendar-compact.css','curator-site.css','winter-link.css','app.js','access.js','connection.js','favicon.svg','pervye-logo.svg','materials/winter-cards-2026.pdf','materials/winter-cards-2026.zip','materials/rshv-2027/card-01.webp','materials/rshv-2027/card-02.webp','materials/rshv-2027/card-03.webp','materials/rshv-2027/card-04.webp','materials/rshv-2027/card-05.webp','materials/rshv-2027/card-06.webp','materials/rshv-2027/cards.pdf','admin/index.html','admin/admin.css','admin/admin.js','admin/visual.js','admin/visual.css'];
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 for(const file of files){const dest=path.join(out,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,file),dest);}
 // Reassemble the original print-quality PDFs; source chunks stay out of Pages.
