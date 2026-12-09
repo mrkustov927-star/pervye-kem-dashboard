@@ -1,0 +1,26 @@
+/* Identity and authorship shared across the curator portal. */
+.curator-site-name{display:block;min-width:0;color:#32475d;line-height:1.28;font-size:13px;font-weight:600;overflow-wrap:break-word}
+.curator-site-name strong,.curator-site-name>span{display:block;font-size:inherit;line-height:inherit}
+.curator-site-name strong{color:#172b45;font-weight:800}
+.curator-site-credit{display:block;margin:14px 0 0;color:#485c71;font-size:12px;line-height:1.45;font-weight:500}
+.curator-home header img{flex:0 0 auto}
+.curator-home .curator-site-name{font-size:13px}
+.curator-home .curator-site-name>span{border:0;padding:0;color:inherit}
+.curator-home .curator-site-credit{border-top:1px solid #e3eaf2;padding-top:13px;margin-top:17px}
+#dashboard .brand{flex:0 1 auto}
+#dashboard .brand .curator-site-name{max-width:40ch}
+#dashboard .footer .curator-site-credit{margin-top:9px;color:#d2dbea}
+.guide-header .guide-identity>div{min-width:0}
+.guide-footer .curator-site-credit{flex:0 0 100%;margin-top:0}
+@media(max-width:820px){
+ #dashboard .header-inner{gap:10px}
+ #dashboard .brand{gap:9px}
+ #dashboard .brand-logo{width:clamp(57px,17vw,96px)}
+ #dashboard .brand .curator-site-name,.guide-header .guide-identity .curator-site-name{font-size:12px}
+}
+@media(max-width:440px){
+ #dashboard .brand .curator-site-name{font-size:11px}
+ #dashboard .workspace-home{max-width:84px;padding:7px 9px;text-align:center;font-size:11px;line-height:1.25}
+ .curator-home header{gap:10px}
+ .curator-home .curator-site-name{padding-left:10px;font-size:12px}
+}

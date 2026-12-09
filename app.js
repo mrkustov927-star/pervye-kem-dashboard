@@ -504,8 +504,15 @@
     const events=allEvents.filter(e=>e.date.startsWith(calendarMonth));
     setSectionCount("calendar",events.length);
     const calendarNote=e=>e.finished?"Закончились":[e.label,e.tentative?"ориентировочно":""].filter(Boolean).join(" · ");
+    const calendarRoleClass=e=>e.actionStart&&!e.finished?" calendar-action-start":"";
+    const calendarLabelMarkup=(e,tag)=>{
+      const label=calendarNote(e);
+      if(!label)return "";
+      const icon=e.finished?"":e.kind==="report"?"report":e.actionStart?"start":"";
+      return '<'+tag+' class="calendar-date-label">'+(icon?'<i aria-hidden="true" class="calendar-date-icon calendar-date-icon--'+icon+'"></i>':'')+esc(label)+'</'+tag+'>';
+    };
     const calendarTitle=e=>e.item.type==="action"?(e.title.match(/^Всероссийская акция «(.+)»$/i)?.[1]||e.title):e.title;
-    const eventButton=e=>'<button class="day-event calendar-'+e.kind+'" data-open="'+esc(e.item.id)+'" title="'+esc(e.title)+'">'+(calendarNote(e)?'<span>'+esc(calendarNote(e))+'</span>':'')+esc(calendarTitle(e))+'</button>';
+    const eventButton=e=>'<button class="day-event calendar-'+e.kind+calendarRoleClass(e)+'" data-open="'+esc(e.item.id)+'" title="'+esc(e.title)+'">'+calendarLabelMarkup(e,"span")+esc(calendarTitle(e))+'</button>';
     let markup=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(day=>'<div class="calendar-weekday">'+day+'</div>').join("");
     for(let z=0;z<42;z++){
       const date=new Date(y,m-1,z-start+1);
@@ -516,7 +523,7 @@
     $("#calendarGrid").innerHTML=markup;
     $("#calendarAgenda").innerHTML=events.map(e=>{
       const date=parseDate(e.date);
-      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'"><span class="agenda-mobile-date calendar-'+e.kind+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy">'+(calendarNote(e)?'<small>'+esc(calendarNote(e))+'</small>':'')+'<b>'+esc(calendarTitle(e))+'</b>'+(e.actionStart?'':'<span>'+esc(e.item.category)+'</span>')+'</span></button>';
+      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'"><span class="agenda-mobile-date calendar-'+e.kind+calendarRoleClass(e)+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy">'+calendarLabelMarkup(e,"small")+'<b>'+esc(calendarTitle(e))+'</b>'+(e.actionStart?'':'<span>'+esc(e.item.category)+'</span>')+'</span></button>';
     }).join("")||'<div class="empty">В этом месяце нет опубликованных событий с точной датой.</div>';
     const stages=calendarViewStages(calendarMonth);
     $("#calendarStageCount").textContent=stages.length;

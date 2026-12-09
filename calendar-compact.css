@@ -68,3 +68,29 @@ html[data-kem-visual] .service-entry{display:none}
 #calendar .day-event span,#calendar .agenda-mobile-copy small{font-size:11px;line-height:1.2;text-transform:none;letter-spacing:0}
 #calendar .day-event span{font-weight:750}
 #calendar .agenda-mobile-copy{min-width:0;overflow-wrap:anywhere}
+
+/* Different markers for action starts and publication/report deadlines. */
+#calendar{--cal-start:#07604c;--cal-start-bg:#e6f6ef;--cal-start-border:#84baa8;--cal-report:#941d37;--cal-report-bg:#fff1f3;--cal-report-border:#d6a1b0}
+#calendar .calendar-legend{align-items:center;gap:7px 11px}
+#calendar .calendar-legend__key{padding:5px 8px;border-radius:7px;line-height:1.25}
+#calendar .calendar-legend__key.is-start{color:var(--cal-start);background:var(--cal-start-bg)}
+#calendar .calendar-legend__key.is-report{color:var(--cal-report);background:var(--cal-report-bg)}
+#calendar .calendar-date-icon{display:inline-block;flex:none;width:1em;height:1em;vertical-align:-.11em;margin-inline-end:.3em;box-sizing:border-box;color:inherit}
+#calendar .calendar-legend__key .calendar-date-icon{margin:0}
+#calendar .calendar-date-icon--start{background:currentColor;clip-path:polygon(16% 4%,94% 50%,16% 96%)}
+#calendar .calendar-date-icon--report{position:relative;border:1.4px solid currentColor;border-radius:2px}
+#calendar .calendar-date-icon--report::before,#calendar .calendar-date-icon--report::after{content:"";position:absolute;inset-inline:1.5px;top:28%;border-top:1px solid currentColor}
+#calendar .calendar-date-icon--report::after{top:58%}
+#calendar .day-event.calendar-concept:not(.calendar-action-start){background:#f7f8fb;border-color:#d6dde5}
+#calendar .day-event.calendar-concept:not(.calendar-action-start) .calendar-date-label,#calendar .agenda-mobile-card:has(.calendar-concept):not(:has(.calendar-action-start)) .calendar-date-label{color:#435468}
+#calendar .legend-dot.concept{background:#607286}
+#calendar .day-event.calendar-action-start{border:1px solid var(--cal-start-border);background:var(--cal-start-bg);color:#153a34}
+#calendar .day-event.calendar-action-start .calendar-date-label,#calendar .agenda-mobile-card:has(.calendar-action-start) .calendar-date-label{color:var(--cal-start)}
+#calendar .day-event.calendar-report{border-color:var(--cal-report-border);border-left:4px solid var(--cal-report);background:var(--cal-report-bg);color:#48202b}
+#calendar .day-event.calendar-report .calendar-date-label,#calendar .agenda-mobile-card:has(.calendar-report) .calendar-date-label{color:var(--cal-report)}
+#calendar .agenda-mobile-date.calendar-concept{background:#607286}
+#calendar .agenda-mobile-date.calendar-action-start{background:var(--cal-start-bg);color:var(--cal-start);border:1px solid var(--cal-start-border)}
+#calendar .agenda-mobile-date.calendar-report{background:var(--cal-report-bg);color:var(--cal-report);border:2px solid var(--cal-report)}
+#calendar .agenda-mobile-card:has(.calendar-report){border-left:4px solid var(--cal-report)}
+#calendar :is(.day-event,.agenda-mobile-card):focus-visible{outline:3px solid #205ba2;outline-offset:2px}
+@media(forced-colors:active){#calendar .calendar-date-icon--start{forced-color-adjust:none;background:CanvasText}#calendar .calendar-date-icon--report{border-color:CanvasText}}
