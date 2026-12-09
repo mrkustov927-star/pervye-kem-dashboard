@@ -492,7 +492,7 @@
     const monthNom=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
     const fullCalendar=calendarViewEntries();
     const allEvents=calendarDeadlineOnly?fullCalendar.filter(isCalendarDeadline):fullCalendar;
-    $("#calendar [data-calendar-filter]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.calendarFilter==="deadlines")===calendarDeadlineOnly)));
+    document.querySelectorAll("#calendar [data-calendar-filter]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.calendarFilter==="deadlines")===calendarDeadlineOnly)));
     const monthSet=new Set([currentYm]);
     fullCalendar.forEach(e=>monthSet.add(e.date.slice(0,7)));
     items.filter(isPublic).forEach(i=>stagesFor(i).forEach(stage=>{
@@ -515,7 +515,7 @@
     };
     const idx=monthKeys.indexOf(calendarMonth);
     const near=monthKeys.filter((m,n)=>Math.abs(n-idx)<=1||m===currentYm);
-    $("#calendarMonths").innerHTML=near.map(key=>'<button class="'+(calendarMonth===key?"active":"")+'" data-month="'+key+'" aria-pressed="'+(calendarMonth===key?true:false)+'">'+monthLabel(key)+'</button>').join("")+(monthKeys.length>near.length?'<label class="calendar-other-month"><span class="sr-only">Перейти к месяцу</span><select id="calendarMonthSelect" aria-label="Перейти к месяцу"><option value="">Другой месяц</option>'+monthKeys.map(k=>'<option value="'+k+'"'+(k===calendarMonth?' disabled':'')+'>'+monthLabel(k)+'</option>').join("")+'</select></label>':"");
+    $("#calendarMonths").innerHTML=near.map(key=>'<button class="'+(calendarMonth===key?"active":"")+'" data-month="'+key+'" aria-pressed="'+(calendarMonth===key?true:false)+'">'+monthLabel(key)+'</button>').join("")+(monthKeys.length>near.length?'<label class="calendar-other-month"><select id="calendarMonthSelect" aria-label="Перейти к месяцу"><option value="">Другой месяц</option>'+monthKeys.map(k=>'<option value="'+k+'"'+(k===calendarMonth?' disabled':'')+'>'+monthLabel(k)+'</option>').join("")+'</select></label>':"");
     if(!(D.meta?.site?.calendarSubtitle)&&monthKeys.length){
       const from=monthKeys[0],to=monthKeys[monthKeys.length-1];
       $("#calendarSubtitle").textContent=monthNom[Number(from.slice(5))-1]+" "+from.slice(0,4)+(from!==to?" — "+monthNom[Number(to.slice(5))-1]+" "+to.slice(0,4):"");
