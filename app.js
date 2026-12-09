@@ -68,7 +68,11 @@
   const pastCard=i=>expired(i)&&!reportPending(i);
   const pastDed=i=>isDed(i)&&pastCard(i);
   const dateKey=d=>d?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"):null;
-  const cutoff=i=>dateKey(endDate(i));
+  const cutoff=i=>[dateKey(endDate(i)),parseDate(i.reportDeadline)?i.reportDeadline:null].filter(Boolean).sort().at(-1)||null;
+  const isAutumnFinished=i=>{
+    const date=cutoff(i);
+    return Boolean(date&&date>="2026-09-01"&&date<="2026-11-30"&&pastCard(i));
+  };
   const isPublicDocument=d=>d.itemId?items.some(i=>i.id===d.itemId&&isPublic(i)):Boolean(d.url);
   const reportPending=i=>i.status!=="done"&&Boolean(parseDate(i.reportDeadline)&&days(i.reportDeadline)>=0);
   const nextDeadline=i=>{
@@ -274,6 +278,13 @@
       });
     });
     const unique=events.filter(e=>e.stageId||!events.some(other=>other.stageId&&other.date===e.date&&other.item.id===e.item.id&&other.kind===e.kind));
+    const closingPriority={report:0,task:1,event:2,concept:3,registration:4};
+    for(const item of items.filter(i=>isPublic(i)&&isAutumnFinished(i))){
+      const date=cutoff(item);
+      const closing=unique.filter(e=>e.item.id===item.id&&e.date===date).sort((a,b)=>closingPriority[a.kind]-closingPriority[b.kind])[0];
+      if(closing)closing.finished=true;
+      else unique.push({date,item,title:item.title,kind:item.reportDeadline===date?"report":"task",label:"",finished:true});
+    }
     return unique.sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,"ru"));
   }
   function stagePeriod(stage){
@@ -490,7 +501,7 @@
     const start=(new Date(y,m-1,1).getDay()+6)%7;
     const events=allEvents.filter(e=>e.date.startsWith(calendarMonth));
     setSectionCount("calendar",events.length);
-    const calendarNote=e=>[e.label,e.tentative?"ориентировочно":""].filter(Boolean).join(" · ");
+    const calendarNote=e=>e.finished?"Закончились":[e.label,e.tentative?"ориентировочно":""].filter(Boolean).join(" · ");
     const calendarTitle=e=>e.item.type==="action"?(e.title.match(/^Всероссийская акция «(.+)»$/i)?.[1]||e.title):e.title;
     const eventButton=e=>'<button class="day-event calendar-'+e.kind+'" data-open="'+esc(e.item.id)+'" title="'+esc(e.title)+'">'+(calendarNote(e)?'<span>'+esc(calendarNote(e))+'</span>':'')+esc(calendarTitle(e))+'</button>';
     let markup=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(day=>'<div class="calendar-weekday">'+day+'</div>').join("");
