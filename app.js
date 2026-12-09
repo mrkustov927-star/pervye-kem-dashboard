@@ -62,7 +62,11 @@
   const fmt=d=>{const x=parseDate(d);return x?x.getDate()+" "+monthNames[x.getMonth()]:"Срок уточняется"};
   const fmtShort=d=>{const x=parseDate(d);return x?x.getDate()+" "+monthShort[x.getMonth()]:"—"};
   const typeLabel={task:"Задача",project:"Проект",action:"Акция",event:"Событие",info:"Информация"};
-  const isPublic=i=>i.visible!==false&&i.status!=="draft"&&i.archived!==true&&(!expired(i)||reportPending(i));
+  const officialDedIds=new Set(["dec-2026-dobro-tvori","dec-2026-spasibo-geroyam","dec-2026-nash-zakon","dec-2026-new-year-each-home"]);
+  const isDed=i=>i.type==="action"&&(i.isDed===true||officialDedIds.has(i.id)||/Движение Первых и Росдетцентр\s*·\s*рекомендации/i.test(i.source||""));
+  const isPublic=i=>i.visible!==false&&i.status!=="draft"&&i.archived!==true&&(!expired(i)||reportPending(i)||isDed(i));
+  const pastDed=i=>isDed(i)&&expired(i)&&!reportPending(i);
+  const dedCutoff=i=>[i.deadline,i.reportDeadline].filter(d=>parseDate(d)).sort().at(-1)||null;
   const isPublicDocument=d=>d.itemId?items.some(i=>i.id===d.itemId&&isPublic(i)):Boolean(d.url);
   const reportPending=i=>i.status!=="done"&&Boolean(parseDate(i.reportDeadline)&&days(i.reportDeadline)>=0);
   const nextDeadline=i=>{
@@ -97,7 +101,7 @@
     }).sort((a,b)=>(a.deadline||"9999").localeCompare(b.deadline||"9999")||a.item.title.localeCompare(b.item.title,"ru"));
   }
   function calendarViewEntries(){
-    return calendarEntries().filter(e=>e.date>=todayMoscow);
+    return calendarEntries().filter(e=>e.date>=todayMoscow||isDed(e.item));
   }
   function calendarViewStages(month){
     return stagesInMonth(month).filter(({stage})=>futureStage(stage));
@@ -362,7 +366,7 @@
 
   function deadlineLabel(i){
     const date=nextDeadline(i);
-    if(!date) return "Срок уточняется";
+    if(!date) return pastDed(i)&&dedCutoff(i)?"Срок завершён: "+fmtYear(dedCutoff(i)):"Срок уточняется";
     const d=days(date);
     if(d===0) return "Сегодня";
     if(d===1) return "Завтра";
@@ -385,7 +389,7 @@
     const seen=new Set();
     const week=calendarViewEntries().filter(entry=>{
       const key=entry.date+"|"+entry.title;
-      if(days(entry.date)>6||seen.has(key))return false;
+      if(entry.date<todayMoscow||days(entry.date)>6||seen.has(key))return false;
       seen.add(key);return true;
     }).slice(0,3);
     $("#heroOverview").innerHTML=week.map(e=>
@@ -402,10 +406,16 @@
   }
 
   function renderCurrent(){
+    const history=$("#dedHistory");
+    if(history){
+      const closed=items.filter(i=>isPublic(i)&&pastDed(i)).sort((a,b)=>(dedCutoff(b)||"").localeCompare(dedCutoff(a)||"")||a.title.localeCompare(b.title,"ru"));
+      history.hidden=!closed.length;
+      $("#dedHistoryList").innerHTML=closed.map(i=>'<button type="button" class="calendar-stage-row" data-open="'+esc(i.id)+'"><span><em class="calendar-stage-type">Срок прошёл</em><b>'+esc(i.title)+'</b></span><span>'+esc(i.reportDeadline?"Публикация до "+fmtYear(i.reportDeadline):dedCutoff(i)?"Проведение до "+fmtYear(dedCutoff(i)):"Акция завершена")+'</span></button>').join("");
+    }
     const filters=[["all","Все"],["week","На 7 дней"],["action","Акции"],["project","Проекты"],["event","Мероприятия"],["tasks","Задания"],["schools","Для школ"]];
     $("#currentFilters").innerHTML=filters.map(([id,title])=>'<button class="filter-btn '+(currentFilter===id?'active':'')+'" data-current-filter="'+id+'" aria-pressed="'+(currentFilter===id)+'">'+title+'</button>').join("");
     const all=currentGroups();
-    const weekIds=new Set(calendarViewEntries().filter(e=>days(e.date)<=6).flatMap(e=>[e.item.id,e.stageOwner].filter(Boolean)));
+    const weekIds=new Set(calendarViewEntries().filter(e=>e.date>=todayMoscow&&days(e.date)<=6).flatMap(e=>[e.item.id,e.stageOwner].filter(Boolean)));
     const list=all.filter(({item,tasks})=>{
       if(currentFilter==="week")return [item,...tasks].some(i=>weekIds.has(i.id));
       if(currentFilter==="tasks")return tasks.length||item.type==="task"||reportPending(item)||stagesFor(item).some(stage=>["task","registration","report"].includes(stage.kind)&&(stage.end||stage.start||monthEnd(stage.monthEnd||stage.monthStart)||"")>=todayMoscow);
@@ -435,7 +445,7 @@
     const monthNom=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
     const allEvents=calendarViewEntries();
     const monthSet=new Set([currentYm]);
-    allEvents.forEach(e=>{if(e.date.slice(0,7)>=currentYm)monthSet.add(e.date.slice(0,7))});
+    allEvents.forEach(e=>{if(e.date.slice(0,7)>=currentYm||isDed(e.item))monthSet.add(e.date.slice(0,7))});
     items.filter(isPublic).forEach(i=>stagesFor(i).forEach(stage=>{
       const from=(stage.start||stage.end||stage.monthStart||stage.monthEnd||"").slice(0,7);
       const to=(stage.end||stage.start||stage.monthEnd||stage.monthStart||"").slice(0,7);
@@ -462,7 +472,7 @@
     const start=(new Date(y,m-1,1).getDay()+6)%7;
     const events=allEvents.filter(e=>e.date.startsWith(calendarMonth));
     setSectionCount("calendar",events.length);
-    const eventButton=e=>'<button class="day-event calendar-'+e.kind+(e.date<todayMoscow?' is-past':'')+'" data-open="'+esc(e.item.id)+'" title="'+esc(e.title)+'"><span>'+esc(e.label)+(e.tentative?' · ориентировочно':'')+'</span>'+esc(e.title)+'</button>';
+    const eventButton=e=>'<button class="day-event calendar-'+e.kind+(e.date<todayMoscow?' is-past':'')+'" data-open="'+esc(e.item.id)+'" title="'+esc(e.title)+'"><span>'+esc(e.label)+(e.date<todayMoscow?' · дата прошла':e.tentative?' · ориентировочно':'')+'</span>'+esc(e.title)+'</button>';
     let markup=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(day=>'<div class="calendar-weekday">'+day+'</div>').join("");
     for(let z=0;z<42;z++){
       const date=new Date(y,m-1,z-start+1);
@@ -473,8 +483,8 @@
     $("#calendarGrid").innerHTML=markup;
     $("#calendarAgenda").innerHTML=events.map(e=>{
       const date=parseDate(e.date);
-      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'"><span class="agenda-mobile-date calendar-'+e.kind+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy"><small>'+esc(e.label)+(e.tentative?' · ориентировочно':'')+'</small><b>'+esc(e.title)+'</b><span>'+esc(e.item.category)+'</span></span></button>';
-    }).join("")||'<div class="empty">В этом месяце нет предстоящих событий с точной датой. Для завершённых дат включите «Показать прошедшие даты».</div>';
+      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'"><span class="agenda-mobile-date calendar-'+e.kind+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy"><small>'+esc(e.label)+(e.date<todayMoscow?' · дата прошла':e.tentative?' · ориентировочно':'')+'</small><b>'+esc(e.title)+'</b><span>'+esc(e.item.category)+'</span></span></button>';
+    }).join("")||'<div class="empty">В этом месяце нет опубликованных событий с точной датой.</div>';
     const stages=calendarViewStages(calendarMonth);
     $("#calendarStageCount").textContent=stages.length;
     $("#calendarStages").innerHTML=stages.map(({item,stage})=>'<button class="calendar-stage-row" data-open="'+esc(item.id)+'"><span><em class="calendar-stage-type">'+esc(calendarLabel(stage.title,stage.kind,{label:stage.label,type:item.type,stage:true}))+'</em><b>'+esc(stage.title)+'</b><small>'+esc(item.title)+'</small></span><span>'+esc(stagePeriod(stage))+'</span></button>').join("")||'<div class="empty">Этапы с установленными сроками на этот месяц не указаны.</div>';
@@ -571,7 +581,7 @@
     if(owner)detail+='<div class="related-owner"><button data-open="'+esc(owner.item.id)+'">К проекту: '+esc(owner.item.title)+'</button></div>';
     if(group?.tasks.length)detail+='<section class="detail-section"><h3>Задания и регистрация</h3><div class="related-tasks">'+group.tasks.map(task=>'<button data-open="'+esc(task.id)+'"><strong>'+esc(task.title)+'</strong><span>'+esc(fmtYear(nextDeadline(task)))+'</span></button>').join("")+'</div></section>';
 
-    const upcomingStages=stagesFor(i).filter(futureStage);
+    const upcomingStages=stagesFor(i).filter(stage=>pastDed(i)||futureStage(stage));
     if(upcomingStages.length){
       detail+='<section class="detail-section"><details class="stage-timeline"><summary>Этапы и сроки ('+upcomingStages.length+')</summary><ol>'+upcomingStages.map(stage=>'<li><strong>'+esc(stage.title)+'</strong><span>'+esc(stagePeriod(stage))+'</span>'+(stage.note?'<small>'+esc(stage.note)+'</small>':"")+'</li>').join("")+'</ol></details></section>';
     }
@@ -585,7 +595,7 @@
       detail+='<section class="detail-section"><h3>Новогодние форматы Кемского округа</h3><p class="section-help">Номера совпадают с формой для наставников: № 1–2 относятся к «Российскому детскому Деду Морозу», № 3–10 — к акции «Новый год в каждый дом». Для плана укажите номер, дату, время, место и количество участников.</p><div class="detail-actions">'+(i.id===santaId?'<a class="primary" href="./planner/winter-visits/">Выбрать, кого поздравить</a>':'')+'<a href="./materials/winter-cards-2026.pdf" download>Скачать 10 карточек (PDF)</a><a href="./materials/winter-cards-2026.zip" download>Карточки по одной (ZIP)</a>'+(peer?'<button type="button" data-open="'+esc(peer.id)+'">'+(i.id===santaId?'К форматам № 3–10':'К форматам № 1–2')+'</button>':'')+'</div></section>';
     }
     if(i.formatDetails&&i.formatDetails.length){
-      detail+='<section class="detail-section"><h3>Форматы участия</h3><p class="section-help">Выберите подходящий формат — внутри указано, для кого он подходит и что конкретно нужно провести.</p><div class="format-details">'+i.formatDetails.map((f,n)=>'<details class="format-detail" '+(n===0?'open':'')+'><summary><span><b>'+(n+(i.id===homeId?3:1))+'</b><strong>'+esc(f.name)+'</strong></span><em>'+esc(f.audience||'')+'</em></summary><div class="format-body">'+(f.description?'<p>'+esc(f.description)+'</p>':'')+((f.actions||[]).length?'<ol>'+f.actions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+(f.result?'<div class="format-result"><strong>Результат:</strong> '+esc(f.result)+'</div>':'')+'</div></details>').join('')+'</div></section>';
+      detail+='<section class="detail-section"><h3>Форматы участия</h3><p class="section-help">'+(pastDed(i)?"Срок акции прошёл. Откройте формат, чтобы сверить требования и даты.":"Откройте формат, чтобы посмотреть требования и сроки.")+'</p><div class="format-details">'+i.formatDetails.map((f,n)=>'<details class="format-detail" '+(n===0?'open':'')+'><summary><span><b>'+(n+(i.id===homeId?3:1))+'</b><strong>'+esc(f.name)+'</strong></span><em>'+esc(f.audience||'')+'</em></summary><div class="format-body">'+(isDed(i)&&(f.publicationDeadline||i.publication?.deadline||i.reportDeadline)?'<p class="format-result"><strong>Крайний срок публикации:</strong> '+esc(f.publicationDeadline||i.publication?.deadline||fmtYear(i.reportDeadline))+'</p>':'')+(f.description?'<p>'+esc(f.description)+'</p>':'')+((f.actions||[]).length?'<ol>'+f.actions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+(f.result?'<div class="format-result"><strong>Результат:</strong> '+esc(f.result)+'</div>':'')+'</div></details>').join('')+'</div></section>';
     } else if(i.formats&&i.formats.length){
       detail+='<section class="detail-section"><h3>Форматы участия</h3><div class="steps">'+i.formats.map((s,n)=>'<div class="step"><b>'+(n+1)+'</b><p>'+esc(s)+'</p></div>').join("")+'</div></section>';
     }
@@ -612,9 +622,9 @@
     if(links.length||i.copyText) detail+='<section class="detail-section"><h3>Действия</h3><div class="detail-actions">'+links.map((l,n)=>'<a class="'+(n===0?"primary":"")+'" href="'+safeUrl(l.url)+'" target="_blank" rel="noopener">'+esc(l.label)+' ↗</a>').join("")+(i.copyText?'<button data-copy="'+i.id+'">Скопировать инструкцию</button>':"")+'</div></section>';
     const audience=audienceText(i);
     const overview=isWinter(i)?'<section class="detail-overview">'+winterDates(i).map(([label,date])=>'<div><span>'+esc(label)+'</span><strong>'+esc(date)+'</strong></div>').join("")+'</section>':'<section class="detail-overview"><div><span>Срок</span><strong>'+esc(deadlineLabel(i))+'</strong></div>'+(i.eventDate?'<div><span>Дата события</span><strong>'+esc(fmt(i.eventDate))+'</strong></div>':"")+(i.reportDeadline?'<div><span>Публикация / отчёт</span><strong>до '+esc(fmt(i.reportDeadline))+'</strong></div>':"")+(audience?'<div><span>Для кого</span><strong>'+esc(audience.replace("Кому: ",""))+'</strong></div>':"")+'</section>';
-    const cal=calendarEventFor(i);
+    const cal=pastDed(i)?null:calendarEventFor(i);
     const calendarActions=cal?'<section class="calendar-add"><div><span>Не пропустить дату</span><strong>Добавить в свой календарь</strong></div><div class="calendar-add-actions"><a href="'+safeUrl(googleCalendarUrl(i))+'" target="_blank" rel="noopener" class="google-calendar-btn">Google Calendar ↗</a><button type="button" data-apple-calendar="'+i.id+'" class="apple-calendar-btn">Apple Calendar / .ics ↓</button></div></section>':"";
-    $("#modalContent").innerHTML='<div class="modal-kicker"><span class="badge">'+esc(expired(i)&&reportPending(i)?"Публикация / отчёт":typeLabel[i.type]||i.type)+'</span><span class="tag">'+esc(i.category)+'</span>'+badgeMarkup(i)+'</div><h2 id="modalTitle">'+esc(i.title)+ '</h2>'+(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить карточку</button></div>':'<div class="modal-save">'+favoriteButton("item:"+i.id,i.title)+'<span>Сохранить в избранном</span></div>')+'<p class="modal-summary">' +esc(i.short)+'</p>'+overview+calendarActions+detail;
+    $("#modalContent").innerHTML='<div class="modal-kicker"><span class="badge">'+esc(pastDed(i)?"ДЕД · срок прошёл":expired(i)&&reportPending(i)?"Публикация / отчёт":typeLabel[i.type]||i.type)+'</span><span class="tag">'+esc(i.category)+'</span>'+badgeMarkup(i)+'</div><h2 id="modalTitle">'+esc(i.title)+ '</h2>'+(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить карточку</button></div>':'<div class="modal-save">'+favoriteButton("item:"+i.id,i.title)+'<span>Сохранить в избранном</span></div>')+'<p class="modal-summary">' +esc(i.short)+'</p>'+overview+calendarActions+detail;
     if($("#detailModal").hidden)lastFocused=document.activeElement;
     $("#searchPanel").hidden=true;
     $("#detailModal").hidden=false;
@@ -646,7 +656,7 @@
       ...(i.attachments||[]).map(x=>x.name)
     ].join(" ").toLowerCase().includes(q)).slice(0,7);
     const resDocs=(D.documents||[]).filter(d=>isPublicDocument(d)&&[d.title,d.description,d.kind].join(" ").toLowerCase().includes(q)).slice(0,4);
-    const itemHtml=resItems.map(i=>'<button class="search-result" data-open="'+i.id+'"><strong>'+esc(i.title)+'</strong><span>'+(expired(i)&&reportPending(i)?"Публикация / отчёт · ":"Актуальное · ")+esc(i.category||typeLabel[i.type])+'</span></button>').join("");
+    const itemHtml=resItems.map(i=>'<button class="search-result" data-open="'+i.id+'"><strong>'+esc(i.title)+'</strong><span>'+(pastDed(i)?"ДЕД · срок прошёл · ":expired(i)&&reportPending(i)?"Публикация / отчёт · ":"Актуальное · ")+esc(i.category||typeLabel[i.type])+'</span></button>').join("");
     const docHtml=resDocs.map(d=>d.itemId
       ? '<button class="search-result" data-open="'+d.itemId+'"><strong>'+esc(d.title)+'</strong><span>'+esc(d.kind)+'</span></button>'
       : '<a class="search-result" href="'+safeUrl(d.url)+'" target="_blank" rel="noopener"><strong>'+esc(d.title)+'</strong><span>'+esc(d.kind)+'</span></a>').join("");
