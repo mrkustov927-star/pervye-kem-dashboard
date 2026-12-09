@@ -112,8 +112,8 @@ function render(){
   if(p.is_demo&&!(admin()&&area==='Учебные площадки'))return false;
   if(area&&p.area!==area)return false;
   if(!terms.every(term=>normalize(p.name).includes(term)))return false;
-  const b=booking(p);
-  return state==='free'?!b:state==='mine'?b?.team_id===own:state==='booked'?Boolean(b):true;
+  const b=booking(p), occupied=session?Boolean(b):p.occupied===true;
+  return state==='free'?!occupied:state==='mine'?b?.team_id===own:state==='booked'?occupied:true;
  });
  const scrollTop=window.scrollY;
  $('places').replaceChildren();
