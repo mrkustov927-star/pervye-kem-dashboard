@@ -512,7 +512,7 @@
       return '<'+tag+' class="calendar-date-label">'+(icon?'<i aria-hidden="true" class="calendar-date-icon calendar-date-icon--'+icon+'"></i>':'')+esc(label)+'</'+tag+'>';
     };
     const calendarTitle=e=>e.item.type==="action"?(e.title.match(/^Всероссийская акция «(.+)»$/i)?.[1]||e.title):e.title;
-    const eventButton=e=>'<button class="day-event calendar-'+e.kind+calendarRoleClass(e)+'" data-open="'+esc(e.item.id)+'" title="'+esc(e.title)+'">'+calendarLabelMarkup(e,"span")+esc(calendarTitle(e))+'</button>';
+    const eventButton=e=>'<button class="day-event calendar-'+e.kind+calendarRoleClass(e)+'" data-open="'+esc(e.item.id)+'" data-calendar-date="'+esc(e.date)+'" title="'+esc(e.title)+'">'+calendarLabelMarkup(e,"span")+esc(calendarTitle(e))+'</button>';
     let markup=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(day=>'<div class="calendar-weekday">'+day+'</div>').join("");
     for(let z=0;z<42;z++){
       const date=new Date(y,m-1,z-start+1);
@@ -523,7 +523,7 @@
     $("#calendarGrid").innerHTML=markup;
     $("#calendarAgenda").innerHTML=events.map(e=>{
       const date=parseDate(e.date);
-      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'"><span class="agenda-mobile-date calendar-'+e.kind+calendarRoleClass(e)+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy">'+calendarLabelMarkup(e,"small")+'<b>'+esc(calendarTitle(e))+'</b>'+(e.actionStart?'':'<span>'+esc(e.item.category)+'</span>')+'</span></button>';
+      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'" data-calendar-date="'+esc(e.date)+'"><span class="agenda-mobile-date calendar-'+e.kind+calendarRoleClass(e)+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy">'+calendarLabelMarkup(e,"small")+'<b>'+esc(calendarTitle(e))+'</b>'+(e.actionStart?'':'<span>'+esc(e.item.category)+'</span>')+'</span></button>';
     }).join("")||'<div class="empty">В этом месяце нет опубликованных событий с точной датой.</div>';
     const stages=calendarViewStages(calendarMonth);
     $("#calendarStageCount").textContent=stages.length;
@@ -612,7 +612,7 @@
     setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
 
-  function openModal(id){
+  function openModal(id,preferredDate=""){
     const i=items.find(x=>x.id===id); if(!i||!isPublic(i))return;
     let detail="";
     if(i.id==="rshv-2026-2027"){
@@ -672,18 +672,30 @@
     const overview=isWinter(i)?'<section class="detail-overview">'+winterDates(i).map(([label,date])=>'<div><span>'+esc(label)+'</span><strong>'+esc(date)+'</strong></div>').join("")+'</section>':'<section class="detail-overview"><div><span>Срок</span><strong>'+esc(deadlineLabel(i))+'</strong></div>'+(i.eventDate?'<div><span>Дата события</span><strong>'+esc(fmt(i.eventDate))+'</strong></div>':"")+(i.reportDeadline?'<div><span>Публикация / отчёт</span><strong>до '+esc(fmt(i.reportDeadline))+'</strong></div>':"")+(audience?'<div><span>Для кого</span><strong>'+esc(audience.replace("Кому: ",""))+'</strong></div>':"")+'</section>';
     const cal=pastCard(i)?null:calendarEventFor(i);
     const calendarActions=cal?'<section class="calendar-add"><div><span>Не пропустить дату</span><strong>Добавить в свой календарь</strong></div><div class="calendar-add-actions"><a href="'+safeUrl(googleCalendarUrl(i))+'" target="_blank" rel="noopener" class="google-calendar-btn">Google Calendar ↗</a><button type="button" data-apple-calendar="'+i.id+'" class="apple-calendar-btn">Apple Calendar / .ics ↓</button></div></section>':"";
-    $("#modalContent").innerHTML='<div class="modal-kicker"><span class="badge">'+esc(pastCard(i)?(isDed(i)?"ДЕД · срок прошёл":"Архив · срок прошёл"):expired(i)&&reportPending(i)?"Публикация / отчёт":typeLabel[i.type]||i.type)+'</span><span class="tag">'+esc(i.category)+'</span>'+badgeMarkup(i)+'</div><h2 id="modalTitle">'+esc(i.title)+ '</h2>'+(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить карточку</button></div>':'<div class="modal-save">'+favoriteButton("item:"+i.id,i.title)+'<span>Сохранить в избранном</span></div>')+'<p class="modal-summary">' +esc(i.short)+'</p>'+overview+calendarActions+detail;
+    $("#modalContent").innerHTML='<div class="modal-kicker"><span class="badge">'+esc(pastCard(i)?(isDed(i)?"ДЕД · срок прошёл":"Архив · срок прошёл"):expired(i)&&reportPending(i)?"Публикация / отчёт":typeLabel[i.type]||i.type)+'</span><span class="tag">'+esc(i.category)+'</span>'+badgeMarkup(i)+'</div><h2 id="modalTitle">'+esc(i.title)+ '</h2>'+(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить карточку</button></div>':'<div class="modal-save">'+favoriteButton("item:"+i.id,i.title)+'<span>Сохранить в избранном</span></div>')+'<p class="modal-summary">' +esc(i.short)+'</p>'+overview+'<div id="kemReminderSlot"></div>'+calendarActions+detail;
+    if(!visual&&window.KemCalendarReminders){
+      const dateMap=new Map();
+      for(const e of calendarEntries()){
+        if(e.item.id!==id||e.finished||e.date<todayMoscow||dateMap.has(e.date))continue;
+        dateMap.set(e.date,{date:e.date,label:e.label||"Дата мероприятия"});
+      }
+      if(cal?.date>=todayMoscow&&!dateMap.has(cal.date))dateMap.set(cal.date,{date:cal.date,label:cal.kind==="report"?"Публикация и отчёт":"Срок или дата мероприятия"});
+      const dates=[...dateMap.values()].sort((a,b)=>a.date.localeCompare(b.date));
+      window.KemCalendarReminders.mount($("#kemReminderSlot"),{id,title:i.title,dates,preferred:preferredDate});
+    }
     if($("#detailModal").hidden)lastFocused=document.activeElement;
     $("#searchPanel").hidden=true;
     $("#detailModal").hidden=false;
     document.body.style.overflow="hidden";
     const url=new URL(location.href);
     url.searchParams.set("card",i.id);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(preferredDate))url.searchParams.set("date",preferredDate);
+    else url.searchParams.delete("date");
     history.replaceState(null,"",url);
     requestAnimationFrame(()=>{const closeBtn=$(".modal-close");if(closeBtn)closeBtn.focus()});
   }
 
-  function closeModal(){ const modal=$("#detailModal"); if(!modal.hidden){modal.hidden=true;document.body.style.overflow="";const url=new URL(location.href);url.searchParams.delete("card");history.replaceState(null,"",url);if(lastFocused&&lastFocused.focus)lastFocused.focus();} }
+  function closeModal(){ const modal=$("#detailModal"); if(!modal.hidden){modal.hidden=true;document.body.style.overflow="";const url=new URL(location.href);url.searchParams.delete("card");url.searchParams.delete("date");history.replaceState(null,"",url);if(lastFocused&&lastFocused.focus)lastFocused.focus();} }
   function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),1800); }
 
   async function copyItem(id,hashtags=false){
@@ -732,7 +744,7 @@
       sectionDisclosures().forEach(el=>{el.open=open});rememberSections();return;
     }
     x=e.target.closest("[data-view]");if(x){preferences.view=x.dataset.view;savePreferences();applyView();return}
-    x=e.target.closest("[data-open]"); if(x){openModal(x.dataset.open);return}
+    x=e.target.closest("[data-open]"); if(x){openModal(x.dataset.open,x.dataset.calendarDate);return}
     x=e.target.closest("#moreCurrent");if(x){showFullCurrent=!showFullCurrent;renderCurrent();return}
     x=e.target.closest("[data-current-filter]");if(x){currentFilter=x.dataset.currentFilter;showFullCurrent=false;renderCurrent();$('[data-current-filter="'+currentFilter+'"]')?.focus({preventScroll:true});return}
     x=e.target.closest("[data-month]"); if(x){calendarMonth=x.dataset.month;renderCalendar();return}
@@ -821,7 +833,7 @@
     routeWorkspace();
     const deepLinkedCard=new URL(location.href).searchParams.get("card");
     if(deepLinkedCard){
-      if(items.some(i=>i.id===deepLinkedCard&&isPublic(i)))openModal(deepLinkedCard);
+      if(items.some(i=>i.id===deepLinkedCard&&isPublic(i)))openModal(deepLinkedCard,new URL(location.href).searchParams.get("date")||"");
       else{
         const url=new URL(location.href);
         url.searchParams.delete("card");
@@ -838,7 +850,7 @@
       for(const render of [renderFreshness,applySiteSettings,renderHero,renderCurrent,renderCalendar,renderDocs,renderFavorites])run(render.name,render);
       const id=new URL(location.href).searchParams.get("card");
       if(id&&!items.some(i=>i.id===id&&isPublic(i)))closeModal();
-      else if(id&&!$("#detailModal").hidden)openModal(id);
+      else if(id&&!$("#detailModal").hidden)openModal(id,new URL(location.href).searchParams.get("date")||"");
     };
   }
   function refreshPublicDay(){

@@ -106,3 +106,26 @@ html[data-kem-visual] .service-entry{display:none}
 .rshv-gallery__download{display:inline-flex;align-items:center;min-height:38px;padding:6px 10px;border:1px solid #bfd1e4;border-radius:8px;color:#173e69;background:#f0f6ff;font-size:13px;font-weight:750;text-decoration:none}
 .rshv-gallery a:focus-visible{outline:3px solid #205ba2;outline-offset:2px}
 @media(max-width:660px){.rshv-gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rshv-gallery__grid span{font-size:12px}}
+
+/* Calendar reminder controls: all choices are local to this browser. */
+.kem-reminder{margin:12px 0 17px;border:1px solid #c5d6e8;border-radius:13px;background:#f7fbff;color:#263e58}
+.kem-reminder>summary{cursor:pointer;padding:11px 13px;color:#204f87;font-weight:800;font-size:14px}
+.kem-reminder-body{padding:0 13px 12px}
+.kem-reminder p{margin:0 0 10px;font-size:13px;line-height:1.4}
+.kem-reminder-fields{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+.kem-reminder-fields label{display:grid;gap:4px;font-weight:700;font-size:13px;min-width:0}
+.kem-reminder select{border:1px solid #c1d2e5;border-radius:8px;background:white;min-height:40px;width:100%;padding:5px 8px}
+.kem-reminder-buttons,.kem-reminder-device{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.kem-reminder button,.kem-reminder-inbox button,.kem-reminder-inbox a{min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid #b6cce4;background:white;color:#204f87;font-weight:750;font-size:13px}
+.kem-reminder button[data-kr-save]{color:#fff;background:#245591;border-color:#245591}
+.kem-reminder button:disabled{opacity:.55;cursor:not-allowed}
+.kem-reminder :is(button,select,summary):focus-visible,.kem-reminder-inbox :is(a,button):focus-visible{outline:3px solid #2358a3;outline-offset:2px}
+.kem-reminder .kem-reminder-status{margin:7px 0 0;font-weight:700}
+.kem-reminder .kem-reminder-status:empty{display:none}
+.kem-reminder-device p{flex-basis:100%;margin:0;color:#425670}
+.kem-reminder-inbox{position:fixed;z-index:200;right:14px;top:14px;display:grid;gap:8px;width:min(385px,calc(100% - 28px));pointer-events:none}
+.kem-reminder-inbox:empty{display:none}
+.kem-reminder-inbox article{padding:13px;pointer-events:auto;border-radius:12px;background:#fff;color:#263e58;border:1px solid #b2c6df;box-shadow:0 6px 24px #122b4c40}
+.kem-reminder-inbox p{font-size:13px;margin:5px 0 8px}
+.kem-reminder-inbox a{display:inline-flex;align-items:center;margin-right:8px;text-decoration:none}
+@media(max-width:520px){.kem-reminder-fields{grid-template-columns:minmax(0,1fr)}}
