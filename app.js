@@ -246,17 +246,18 @@
     const push=(date,item,kind,extra={})=>{
       if(!parseDate(date)||!labels[kind])return;
       const entry={date,item,kind,label:calendarLabel(item.title,kind,{type:item.type}),title:item.title,...extra};
+      if(entry.actionStart)entry.label="";
       const index=events.findIndex(e=>e.date===date&&e.item.id===item.id&&e.kind===kind&&(!e.stageId||!extra.stageId||e.stageId===extra.stageId));
       if(index<0)events.push(entry);else if(extra.stageId)events[index]=entry;
     };
     items.filter(isPublic).forEach(i=>{
       const kind=i.calendarKind||(i.type==="action"?"concept":i.type==="event"?"event":"task");
-      if(i.calendarDisplayDate)push(i.calendarDisplayDate,i,i.calendarDisplayKind||kind);
+      if(i.calendarDisplayDate)push(i.calendarDisplayDate,i,i.calendarDisplayKind||kind,{actionStart:i.type==="action"&&i.calendarDisplayDate===i.start&&(i.calendarDisplayKind||kind)==="concept"});
       else if(i.type==="project"&&stagesFor(i).length){/* Structured stages replace broad project markers. */}
       else if(i.calendarMap&&typeof i.calendarMap==="object"){
-        ["start","deadline","eventDate","reportDeadline"].forEach(field=>push(i[field],i,i.calendarMap[field]));
+        ["start","deadline","eventDate","reportDeadline"].forEach(field=>push(i[field],i,i.calendarMap[field],{actionStart:field==="start"&&i.type==="action"&&i.calendarMap[field]==="concept"}));
       }else if(kind==="concept"){
-        push(i.start,i,"concept");push(i.eventDate,i,"event");push(i.deadline,i,"task");
+        push(i.start,i,"concept",{actionStart:i.type==="action"});push(i.eventDate,i,"event");push(i.deadline,i,"task");
       }else if(kind==="registration"){
         push(i.deadline,i,"registration");push(i.eventDate,i,"event");
       }else if(kind==="event")push(i.eventDate||i.start||i.deadline,i,"event");
@@ -267,7 +268,8 @@
         const linked=items.find(x=>x.id===stage.itemId&&isPublic(x));
         const target=linked||i;
         const extra={stageId:stage.id,stageOwner:i.id,title:stage.title,label:calendarLabel(stage.title,stage.kind||"event",{label:stage.label,type:i.type,stage:true}),tentative:stage.tentative===true};
-        if(stage.start)push(stage.start,target,stage.kind||"event",{...extra,title:stage.title+(stage.end&&stage.end!==stage.start?" — начало":"")});
+        const actionStart=i.type==="action"&&(stage.kind==="concept"||!stage.kind||stage.kind==="event");
+        if(stage.start)push(stage.start,target,stage.kind||"event",{...extra,actionStart,title:stage.title+(!actionStart&&stage.end&&stage.end!==stage.start?" — начало":"")});
         if(stage.end&&stage.end!==stage.start)push(stage.end,target,stage.kind||"event",{...extra,title:stage.title+(stage.start?" — завершение":"")});
       });
     });
@@ -488,7 +490,8 @@
     const start=(new Date(y,m-1,1).getDay()+6)%7;
     const events=allEvents.filter(e=>e.date.startsWith(calendarMonth));
     setSectionCount("calendar",events.length);
-    const eventButton=e=>'<button class="day-event calendar-'+e.kind+(e.date<todayMoscow?' is-past':'')+'" data-open="'+esc(e.item.id)+'" title="'+esc(e.title)+'"><span>'+esc(e.label)+(e.date<todayMoscow?' · дата прошла':e.tentative?' · ориентировочно':'')+'</span>'+esc(e.title)+'</button>';
+    const calendarNote=e=>[e.label,e.tentative?"ориентировочно":""].filter(Boolean).join(" · ");
+    const eventButton=e=>'<button class="day-event calendar-'+e.kind+'" data-open="'+esc(e.item.id)+'" title="'+esc(e.title)+'">'+(calendarNote(e)?'<span>'+esc(calendarNote(e))+'</span>':'')+esc(e.title)+'</button>';
     let markup=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(day=>'<div class="calendar-weekday">'+day+'</div>').join("");
     for(let z=0;z<42;z++){
       const date=new Date(y,m-1,z-start+1);
@@ -499,11 +502,11 @@
     $("#calendarGrid").innerHTML=markup;
     $("#calendarAgenda").innerHTML=events.map(e=>{
       const date=parseDate(e.date);
-      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'"><span class="agenda-mobile-date calendar-'+e.kind+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy"><small>'+esc(e.label)+(e.date<todayMoscow?' · дата прошла':e.tentative?' · ориентировочно':'')+'</small><b>'+esc(e.title)+'</b><span>'+esc(e.item.category)+'</span></span></button>';
+      return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'"><span class="agenda-mobile-date calendar-'+e.kind+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy">'+(calendarNote(e)?'<small>'+esc(calendarNote(e))+'</small>':'')+'<b>'+esc(e.title)+'</b>'+(e.actionStart?'':'<span>'+esc(e.item.category)+'</span>')+'</span></button>';
     }).join("")||'<div class="empty">В этом месяце нет опубликованных событий с точной датой.</div>';
     const stages=calendarViewStages(calendarMonth);
     $("#calendarStageCount").textContent=stages.length;
-    $("#calendarStages").innerHTML=stages.map(({item,stage})=>'<button class="calendar-stage-row" data-open="'+esc(item.id)+'"><span><em class="calendar-stage-type">'+esc(calendarLabel(stage.title,stage.kind,{label:stage.label,type:item.type,stage:true}))+'</em><b>'+esc(stage.title)+'</b><small>'+esc(item.title)+'</small></span><span>'+esc(stagePeriod(stage))+(!futureStage(stage)?' · срок прошёл':'')+'</span></button>').join("")||'<div class="empty">Этапы с установленными сроками на этот месяц не указаны.</div>';
+    $("#calendarStages").innerHTML=stages.map(({item,stage})=>'<button class="calendar-stage-row" data-open="'+esc(item.id)+'"><span><em class="calendar-stage-type">'+esc(calendarLabel(stage.title,stage.kind,{label:stage.label,type:item.type,stage:true}))+'</em><b>'+esc(stage.title)+'</b><small>'+esc(item.title)+'</small></span><span>'+esc(stagePeriod(stage))+'</span></button>').join("")||'<div class="empty">Этапы с установленными сроками на этот месяц не указаны.</div>';
   }
 
   function renderDocs(){
