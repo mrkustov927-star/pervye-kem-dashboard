@@ -60,10 +60,21 @@
   const goHome=()=>location.assign('./');
   window.DASHBOARD_ACCESS={download,logout:goHome};
   async function open(){
-    const response=await request('/content');
-    const result=await response.json();
-    if(!result.ok)throw Error(result.error||'Ошибка загрузки.');
+    let result, snapshot=false;
+    try {
+      const response=await request('/content');
+      result=await response.json();
+      if(!result.ok||!Array.isArray(result.data?.items))throw Error('Ошибка загрузки.');
+    } catch {
+      const response=await fetch('./calendar-public.json?v='+encodeURIComponent(version),{credentials:'omit'});
+      if(!response.ok)throw Error('Открытый календарь недоступен.');
+      const data=await response.json();
+      if(!Array.isArray(data.items)||!data.items.length||!Array.isArray(data.documents))throw Error('Нет опубликованных материалов.');
+      result={data};snapshot=true;
+    }
     window.DASHBOARD_DATA=result.data;
+    const notice=document.querySelector('#calendarPublicNotice');
+    if(notice)notice.hidden=!snapshot;
     const script=document.createElement('script');script.src='./app.js?v='+encodeURIComponent(version);
     await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Не удалось открыть кабинет.'));document.body.append(script)});
     gate.hidden=true;

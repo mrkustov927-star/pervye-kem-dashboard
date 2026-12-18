@@ -80,6 +80,9 @@ jobs:
               assert.ok(!home.includes('href="./planner/monitor/"') && !home.includes('href="./planner/specialist/"'));
               assert.ok(home.includes('href="./calendar.html"'));
               const events = await read('calendar.html?check=' + revision);
+              const backup = JSON.parse(await read('calendar-public.json?check=' + revision));
+              assert.ok(backup.items.length && backup.documents.length);
+              assert.ok(backup.items.every(item => !('attachments' in item)));
               assert.ok(events.includes('calendar-compact.css') && events.includes('id="moreCurrent"'));
               assert.ok(monitor.includes('Мониторинг первичек'));
               assert.ok(monitor.includes('id="teamCards"'));
