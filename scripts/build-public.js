@@ -22,10 +22,10 @@ const version=process.env.GITHUB_SHA||process.env.VERCEL_GIT_COMMIT_SHA||'develo
 for(const file of ['index.html','calendar.html','admin/index.html']){
   const target=path.join(out,file);
   let html=fs.readFileSync(target,'utf8').replace(/((?:src|href)="(?:\.\/)?(?:styles\.css|calendar-compact\.css|curator-site\.css|connection\.js|access\.js|calendar-reminders\.js|app\.js|admin\.css|admin\.js|visual\.js|visual\.css))(?:\?[^"\s]*)?"/g,(_,prefix)=>prefix+'?v='+encodeURIComponent(version)+'"');
-  if(file==='calendar.html'){
+  if(file==='calendar.html'||file==='index.html'){
     const payload=JSON.stringify(JSON.parse(fs.readFileSync(path.join(root,'calendar-public.json'),'utf8'))).split('<').join('\\u003c');
     const embedded='<script type="application/json" id="calendarPublicData">'+payload+'</script>';
-    html=html.replace(/<script src="(?:\.\/)?access\.js\?v=[^"]+"><\/script>/,tag=>embedded+'\n'+tag);
+    html=file==='index.html'?html.replace('</head>',()=>embedded+'\n</head>'):html.replace(/<script src="(?:\.\/)?access\.js\?v=[^"]+"><\/script>/,tag=>embedded+'\n'+tag);
     if(!html.includes('id="calendarPublicData"'))throw new Error('Missing embedded calendar');
     html=html.replaceAll('href="./planner/"','href="./planner/?v='+encodeURIComponent(version)+'"');
   }

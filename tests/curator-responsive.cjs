@@ -35,6 +35,10 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    assert.ok(await page.locator('#curatorAccess').isHidden());
    assert.ok(await page.evaluate(()=>window.DASHBOARD_DATA.items.length>=39));
    assert.equal(errors.length,0,errors.join('\n'));
+   await page.clock.setFixedTime(new Date('2026-12-18T12:00:00+03:00'));
+   await page.goto(base+'/');
+   await page.locator('#dates a').first().waitFor({state:'visible'});
+   assert.ok(await page.locator('#dates a').count()>0);
    await page.goto(base+'/planner/guide/#assignments');
    await page.locator('#detail h2').waitFor();
    assert.equal(await page.locator('#sections a').count(),4);
