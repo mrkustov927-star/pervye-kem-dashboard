@@ -107,6 +107,10 @@
   function showLogin(message=""){
     window.KemVisualEditor?.close();
     $("#openVisual").hidden=true;
+    $("#openAnalyticsChoices").hidden=true;
+    if($("#analyticsChoices").open)$("#analyticsChoices").close();
+    $("#analyticsChoicesTable").hidden=true;
+    $("#analyticsChoicesTable tbody").replaceChildren();
     $("#loginCard").hidden=false;
     $("#workspace").hidden=true;
     $("#workspace").classList.remove("mobile-editing");
@@ -120,6 +124,7 @@
     $("#workspace").classList.remove("mobile-editing");
     $("#adminHeader").hidden=false;
     $("#logoutBtn").hidden=false;
+    $("#openAnalyticsChoices").hidden=false;
     renderCategoryOptions();
     renderList();
     if(window.KemVisualEditor) openVisual();
@@ -713,6 +718,28 @@
     }catch(err){
       $("#loginMessage").textContent=err.message;
     }
+  });
+  $("#openAnalyticsChoices").addEventListener("click",async ()=>{
+    if(!token)return;
+    const dialog=$("#analyticsChoices"), status=$("#analyticsChoicesStatus"), table=$("#analyticsChoicesTable");
+    const generation=token;
+    table.hidden=true;
+    table.tBodies[0].replaceChildren();
+    status.textContent="Загружаю…";
+    dialog.showModal();
+    try{
+      const {days}=await api({action:"analytics-choice-report"});
+      if(token!==generation || !dialog.open)return;
+      if(!Array.isArray(days))throw Error("Нет ответа счётчика.");
+      for(const day of days){
+        const tr=table.tBodies[0].insertRow();
+        for(const value of [day.day.split("-").reverse().join("."),day.accepts,day.declines]){
+          const cell=tr.insertCell();cell.textContent=String(value);
+        }
+      }
+      table.hidden=false;
+      status.textContent="";
+    }catch(err){if(dialog.open)status.textContent=err.message;}
   });
   $("#logoutBtn").addEventListener("click",()=>{
     token="";

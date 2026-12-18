@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const {cors}=require("../lib/viewer-access");
+const {analyticsChoice,acceptChoiceRequest}=require("../lib/analytics-choices");
 
 const OWNER = process.env.GITHUB_OWNER || "mrkustov927-star";
 const REPO = process.env.PRIVATE_GITHUB_REPO || process.env.GITHUB_REPO || "KPO2026-2027";
@@ -296,6 +297,13 @@ module.exports = async function handler(req,res) {
   if (!configured()) return json(res,503,{ok:false,code:"NOT_CONFIGURED",error:"Админ-панель ещё не настроена."});
 
   const body = req.body || {};
+  if(body.action==="count-analytics-choice"){
+    if(req.headers.origin!=="https://mrkustov927-star.github.io" || !["allow","deny"].includes(body.choice) ||
+       Object.keys(body).length!==2)return json(res,400,{ok:false});
+    if(!acceptChoiceRequest())return json(res,429,{ok:false});
+    try{await analyticsChoice(body.choice);res.status(204);return res.end();}
+    catch{return json(res,503,{ok:false});}
+  }
   if (body.action === "login") {
     const guard=loginGuard(req);
     if(!guard.ok){
@@ -315,6 +323,10 @@ module.exports = async function handler(req,res) {
   if (!validSession(token)) return json(res,401,{ok:false,error:"Сессия истекла. Войдите снова."});
 
   try {
+    if (body.action === "analytics-choice-report") {
+      try{return json(res,200,{ok:true,days:await analyticsChoice("report")});}
+      catch{return json(res,503,{ok:false,error:"Счётчик временно недоступен."});}
+    }
     if (body.action === "read-data") {const {data}=await loadData();return json(res,200,{ok:true,data});}
     if (body.action === "upload-file") {
       const file = body.file && typeof body.file === "object" ? body.file : {};
