@@ -44,7 +44,9 @@ const server=http.createServer((req,res)=>{
   });
   await page.route("**/kpo-gateway/content",r=>r.fulfill({headers,json:{ok:true,data:{...data,items:data.items.filter(i=>i.visible!==false)}}}));
   await page.goto(base+"/calendar.html?visualEditor=1");
-  await page.locator("#currentList").getByText("Тестовая акция",{exact:true}).waitFor();
+  await page.locator("#dashboard").waitFor({state:"visible"});
+  await page.locator("#calendarPublicNotice").waitFor({state:"visible"});
+  assert.ok(await page.evaluate(()=>window.DASHBOARD_DATA.items.some(i=>i.id==="dec-2026-new-year-each-home")));
   assert.equal(await page.locator("[data-kem-edit]").count(),0);
   await page.goto(base+"/admin/");
   assert.equal(await page.locator("#visualFrame").getAttribute("src"),null);
