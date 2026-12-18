@@ -1,10 +1,20 @@
 import {createDecemberNotice} from './december-guidance.js?v=compact2';
-import {mountRecommendedDays} from './recommended-days.js?v=compact2';
-import {mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, printContent} from './checklist-reader.js?v=compact2';
+import {mountRecommendedDays} from './recommended-days.js?v=kem18b';
+import {setupTransfer,mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, printContent} from './checklist-reader.js?v=kem18b';
 (()=>{
   const $=id=>document.getElementById(id);
   $('december-explanation').append(createDecemberNotice());
   let data, tasks;
+  const preference='kem.guide.league.26-27';
+  function remember(){try{localStorage.setItem(preference,$('league').value)}catch{}}
+  setupTransfer();
+  $('shareTask').onclick=async()=>{
+    const url=new URL(location.href);
+    url.search=new URLSearchParams({league:$('league').value,task:currentTask().number,variant:$('variant').value});
+    url.hash='assignments';
+    try{await navigator.clipboard.writeText(url.href);$('shareTask').textContent='Скопировано';setTimeout(()=>$('shareTask').textContent='Ссылка на вариант',2000)}
+    catch{prompt('Скопируйте ссылку',url.href)}
+  };
   function options(id,values){$(id).replaceChildren(...values.map(([value,label])=>new Option(label,value)));}
   function chooseLeague(){
     const league=$('league').value;
@@ -43,7 +53,8 @@ import {mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, prin
     }
     document.body.classList.toggle('monitor-view',active==='monitor');
     $('december-explanation').hidden=active!=='ded';
-    $('winterGuide').hidden=active!=='ded';
+    $('transfer').hidden=!data||!['assignments','checklists'].includes(active);
+    $('winterGuide').hidden=active!=='ded'||Date.now()>=Date.parse('2027-01-15T00:00:00+03:00');
     if(active==='monitor')openMonitor();
     $('pageTitle').textContent = titles[active];
     document.title = $('pageTitle').textContent + ' · Конкурс первичек';
@@ -81,10 +92,15 @@ import {mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, prin
       const response=await fetch('./catalog.json?v=compact2');
       if (!response.ok) throw new Error();
       data=await response.json();
-      const params=new URLSearchParams(location.search);if(['lv','pl','lo'].includes(params.get('league')))$('league').value=params.get('league');
+      const params=new URLSearchParams(location.search);
+      try{const saved=localStorage.getItem(preference);if(['lv','pl','lo'].includes(saved))$('league').value=saved}catch{}
+      if(['lv','pl','lo'].includes(params.get('league')))$('league').value=params.get('league');
       chooseLeague();
       const requestedTask=tasks.find(t=>t.number===Number(params.get('task')));if(requestedTask){$('task').value=requestedTask.key;chooseTask(params.get('variant')||'');}
-      mountChecklists($('checklists'),data,$('league').value);
+      mountChecklists($('checklists'),data,$('league').value,code=>{
+        if($('league').value===code)return;
+        $('league').value=code;chooseLeague();remember();
+      });
       switchSection();
     } catch {
       data=undefined;
@@ -96,6 +112,10 @@ import {mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, prin
   mountRecommendedDays($('ded'));
   $('retry').addEventListener('click',loadCatalog);
   loadCatalog();
-  $('league').onchange=chooseLeague;$('task').onchange=chooseTask;$('variant').onchange=render;
+  $('league').onchange=()=>{
+    if(!data)return;
+    chooseLeague();remember();
+    $('checklists').querySelector('.cl-'+$('league').value)?.click();
+  };$('task').onchange=chooseTask;$('variant').onchange=render;
   $('print').onclick=()=>printContent($('detail'));
 })();

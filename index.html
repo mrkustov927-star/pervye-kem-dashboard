@@ -35,7 +35,24 @@
     nav a:nth-child(3) svg {color:#087269;background:#e2f6f3}
     nav a:nth-child(4) svg {color:#7745ae;background:#f3ecfd}
     nav a:nth-child(5) svg {color:#985511;background:#fff1dc}
-  </style>
+  main.curator-home{width:min(100%,58rem);box-shadow:0 14px 48px #1636570c}
+    #home h1{font-size:1.25rem;margin:20px 0 12px}
+    .today,.links{display:grid;gap:10px}
+    .links a,.today a{padding:12px 14px;display:block;border-radius:12px;background:#eff5fc;color:#173c70;text-decoration:none;font-weight:650;overflow-wrap:anywhere}
+    .links a:first-child{background:#194780;color:white}
+    .links small,.today small{display:block;font-weight:450;margin-top:3px}
+    .today{margin:16px 0;gap:4px;border-left:4px solid #d2213b;padding-left:14px}
+    .today h2{margin:0;font-size:1rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .today h2 a{font-size:.87rem;color:#2759a5}
+    .today a{background:transparent;padding:6px 0}
+    .today time{display:inline-block;color:#ac2437;min-width:74px}
+    #dates{font-size:.93rem;color:#516379}
+    #dates a+a{border-top:1px solid #e0e9ef}
+    #home a:hover{text-decoration:underline}
+    #home a:focus-visible{outline:3px solid #2370bd;outline-offset:2px}
+    @media(min-width:740px){#home nav{grid-template-columns:1fr 1fr}.links{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:420px){body{padding:6px}main.curator-home{padding:14px}#home nav a{gap:7px;padding:9px}}
+    </style>
   <link rel="stylesheet" href="./curator-site.css?v=1">
 </head>
 <body>
@@ -69,8 +86,18 @@
       </nav>
     </section>
     <div id="home">
+    <h1 id="heading">Рабочий кабинет куратора</h1>
+    <div class="links">
+      <a href="./planner/curator-actions/">Мои задачи<small>Личный вход куратора</small></a>
+      <a href="./planner/teams.html">Рабочий план<small>Вход по паролю</small></a>
+      <a href="./planner/guide/#monitor">Мониторинг первичек<small>Открытая сводка</small></a>
+    </div>
+    <section class="today">
+      <h2>Ближайшие даты <a href="./calendar.html#week">Календарь на неделю →</a></h2>
+      <div id="dates" role="status">Все даты доступны в разделе «Акции и мероприятия».</div>
+    </section>
     <div class="winter-home"><a class="winter-link" href="./planner/winter-visits/"><span><small class="winter-label">Новогодняя акция · формат № 1</small>Выбор площадок для поздравлений<small>Посмотреть список и закрепить площадку</small></span><b aria-hidden="true">→</b></a></div>
-    <h1 id="heading">Выберите раздел</h1>
+    <h2 style="font-size:1.1rem">Разделы сайта</h2>
     <nav aria-label="Сайты Кемского округа">
       <a href="./calendar.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4h3"/></svg><span>Акции и мероприятия</span></a>
       <a href="./planner/guide/?v=open2"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/></svg><span>Конкурс первичных отделений</span></a>
@@ -97,5 +124,36 @@
     followBookmark();
     window.addEventListener('hashchange', followBookmark);
   </script>
-</body>
+<script type="module">
+(async()=>{
+ const box=document.getElementById('dates');
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
+ if(today>'2027-01-14')document.querySelector('.winter-home').remove();
+ box.textContent='Загружаем даты…';
+ try{
+  await import('./connection.js?v=kem18');
+  const response=await window.kpoConnection.request('/content');
+  if(!response.ok)throw Error();
+  const {data}=await response.json();
+  const rows=[];
+  for(const item of data.items){
+   if(item.visible===false||item.archived||['done','draft'].includes(item.status)||!item.id||!item.title)continue;
+   const seen=new Set();
+   for(const [field,label] of [['reportDeadline','Отчёт'],['taskDeadline','Задание'],['deadline','Срок'],['eventDate','Событие'],['start','Начало']]){
+    const date=item[field];
+    if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||seen.has(date))continue;
+    seen.add(date);rows.push({date,label,item});
+   }
+  }
+  rows.sort((a,b)=>a.date.localeCompare(b.date));
+  box.textContent=rows.length?'':'Ближайших дат пока нет.';
+  for(const {date,label,item} of rows.slice(0,4)){
+   const a=document.createElement('a'),time=document.createElement('time');
+   a.href='./calendar.html?card='+encodeURIComponent(item.id)+'#calendar';
+   time.dateTime=date;time.textContent=date===today?'Сегодня':new Date(date+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'});
+   a.append(time,label+' · '+item.title);box.append(a);
+  }
+ }catch{box.textContent='Не удалось обновить даты. Откройте календарь или повторите попытку.';const b=document.createElement('button');b.textContent='Обновить';b.onclick=()=>location.reload();box.append(' ',b)}
+})();
+</script></body>
 </html>

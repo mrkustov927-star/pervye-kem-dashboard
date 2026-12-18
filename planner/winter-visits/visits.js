@@ -74,6 +74,9 @@ function drawMarker(place,info){
  radio.checked=picked.has(radio.value)&&!radio.disabled;
  radio.addEventListener('change',()=>{
   if(radio.disabled||quickSaving){radio.checked=picked.has(radio.value);return;}
+  if(radio.checked && place.area==='Кемь' && /^(ПЧ|Пожарная часть)(?: \(|$)/i.test(place.name)){
+   if(!confirm('В Кеми указаны «ПЧ» и «Пожарная часть». Вы уточнили у координатора, какую площадку выбрать?')){radio.checked=false;return}
+  }
   if(radio.checked)picked.add(radio.value);else picked.delete(radio.value);
   $('quickNotice').textContent='';syncPanel();
  });

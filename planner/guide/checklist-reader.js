@@ -86,9 +86,47 @@ function materialBlock(node,r,v){
  }
  section.append(ul);node.append(section);
 }
+function persist(){
+ try{localStorage.setItem(storage,JSON.stringify([...marked]));return true}
+ catch{
+  document.querySelectorAll('.task-verification .task-caption').forEach(p=>p.textContent='Браузер не сохранил отметки. Скачайте копию до закрытия страницы.');
+  return false;
+ }
+}
+function refreshMarks(){
+ for(const box of document.querySelectorAll('input[data-check]'))box.checked=marked.has(box.dataset.check);
+ for(const group of document.querySelectorAll('.task-verification')){
+  const inputs=group.querySelectorAll('input');
+  group.querySelector('.task-progress').textContent=group.querySelectorAll('input:checked').length+' из '+inputs.length;
+ }
+}
+export function setupTransfer(){
+ const get=id=>document.getElementById(id),input=get('marksFile'),message=get('marksResult');
+ get('saveMarks').onclick=()=>{
+  const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:storage,checks:[...marked]})],{type:'application/json'}));
+  a.download='kem-checks-2026-27.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };
+ get('loadMarks').onclick=()=>input.click();
+ input.onchange=async()=>{
+  const file=input.files[0];if(!file)return;
+  try{
+   if(file.size>500000)throw Error();
+   const data=JSON.parse(await file.text());
+   if(data.format!==storage||!Array.isArray(data.checks)||!data.checks.every(x=>typeof x==='string'&&x.length<250&&/^(lv|pl|lo)\/.+\/.+\/\d+$/.test(x)))throw Error();
+   const before=marked.size;
+   data.checks.forEach(x=>marked.add(x));refreshMarks();
+   message.textContent=persist()?' Добавлено отметок: '+(marked.size-before):' Не удалось сохранить. Скачайте копию.';
+  }catch{message.textContent=' Выберите файл отметок конкурса сезона 2026–2027.'}
+  input.value='';
+ };
+ window.addEventListener('storage',e=>{
+  if(e.key!==storage)return;
+  try{const values=JSON.parse(e.newValue||'[]');if(Array.isArray(values)){marked=new Set(values);refreshMarks()}}catch{}
+ });
+}
 function saveChecks(id,checked){
  if(checked)marked.add(id);else marked.delete(id);
- try{localStorage.setItem(storage,JSON.stringify([...marked]));}catch{}
+ persist();
  for(const copy of document.querySelectorAll('[data-check]'))if(copy.dataset.check===id)copy.checked=checked;
  for(const group of document.querySelectorAll('.task-verification')){
   const boxes=[...group.querySelectorAll('input')];const progress=group.querySelector('.task-progress');
@@ -168,6 +206,14 @@ export function showVariant(node,league,t,v,r){
   l.append(input,el('span',label));const li=el('li');li.append(l);ul.append(li);
  }
  check.append(ul,el('p','Отметки сохраняются в этом браузере. Они не отправляют отчёт.','task-caption'));node.append(check);
+ const post=el('details','','publication-review');
+ post.append(el('summary','Если нужен пост · проверка перед публикацией'));
+ const checks=el('ul','','cl-checks');
+ for(const text of ['Указаны первичка, дата, место и участники.','Понятно, кто предложил идею и что сделали ребята.','Описаны результат и вклад партнёров, если они участвовали.','Фото и видео подтверждают работу команды. Проверены разрешения на публикацию.','Название акции и обязательные хештеги сверены с условиями выбранного формата.','Ссылка доступна проверяющему.']){
+  const li=el('li'),label=el('label'),box=el('input');box.type='checkbox';
+  label.append(box,el('span',text));li.append(label);checks.append(li);
+ }
+ post.append(checks,el('p','Для самопроверки. Эти отметки действуют до смены карточки и не входят в конкурсный зачёт.','task-caption'));node.append(post);
  contextCard(node,t,v);materialBlock(node,r,v);if(v.id!=='journal')appendTaskRecommendations(node,league,r.key,v.id);
  appendix(node,r,t,v,league);worksheet(node,r,t,v);
 }
@@ -177,12 +223,12 @@ export function printContent(node){
  function clear(){closed.forEach(d=>d.open=false);node.classList.remove('cl-print-target');document.body.classList.remove('cl-printing');}
  window.addEventListener('afterprint',clear,{once:true});try{window.print();}catch(error){clear();throw error;}
 }
-export function mountChecklists(root,data,initialLeague='lv'){
+export function mountChecklists(root,data,initialLeague='lv',onChange=()=>{}){
  const picker=el('div','','cl-leagues'),contents=el('section','','cl-contents'),buttons=new Map();
  picker.setAttribute('aria-label','Выбрать лигу');
  root.replaceChildren(picker,contents);
  for(const [key,league] of Object.entries(leagues)){
-  const b=btn('',()=>choose(key),'cl-league cl-'+key);
+  const b=btn('',()=>{choose(key);onChange(key)},'cl-league cl-'+key);
   b.append(el('strong',league),el('span',leagueTasks(data.tasks,key).length+' заданий'));
   const teams=el('span','','cl-teams');seasonTeams[key].forEach(team=>teams.append(el('span',team)));b.append(teams);
   buttons.set(key,b);picker.append(b);

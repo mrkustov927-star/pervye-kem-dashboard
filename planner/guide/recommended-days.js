@@ -94,6 +94,9 @@ export function mountRecommendedDays(root, dates = recommendations) {
       action.date.slice(0, 7) <= key && (action.endDate ?? action.date).slice(0, 7) >= key
     ).sort((a, b) => a.date.localeCompare(b.date));
 
+    const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
+    const ended=a=>(a.endDate||a.date)<day;
+    actions.sort((a,b)=>Number(ended(a))-Number(ended(b)));
     const grid=element('div','','ded-grid');results.append(grid);
     if (!actions.length) grid.append(element('p', 'Для этого месяца рекомендации пока не добавлены.'));
     for (const action of actions) {
@@ -101,7 +104,10 @@ export function mountRecommendedDays(root, dates = recommendations) {
       const date = element('time', action.period);
       date.dateTime = action.date;
       const status = element('span', action.matches ? action.status : action.confirmed ? 'Условия опубликованы' : 'Ориентир · условия ожидаются', 'ded-status');
-      if (action.confirmed) status.classList.add('confirmed');
+      if(ended(action))status.textContent='Срок прошёл';
+      else if(action.endDate===day)status.textContent='Последний день';
+      else if(action.endDate&&action.date<=day)status.textContent='Идёт сейчас';
+      if (!ended(action)&&action.confirmed) status.classList.add('confirmed');
       const meta = element('div', '', 'ded-meta');
       meta.append(date, status);
       if (/резерв/i.test(action.status)) meta.append(element('span', 'Резерв', 'ded-reserve'));

@@ -40,6 +40,7 @@
     send("kem-visual-ready");return;
   }
   if(followSection()) return;
+  if(Date.now()>=Date.parse('2027-01-15T00:00:00+03:00'))document.querySelector('.winter-header')?.remove();
   window.addEventListener('hashchange',followSection);
   async function request(path,options={}){
     const response=await window.kpoConnection.request(path,options);
@@ -72,7 +73,14 @@
   function loadContent(){
     recovery.hidden=true;
     message.textContent='Загружаем опубликованные материалы.';
-    return open().catch(()=>{message.textContent='Пока не удалось загрузить календарь и материалы.';recovery.hidden=false;});
+    const slow=setTimeout(()=>{
+      message.textContent='Ответ задерживается. Можно перейти к заданиям, пока загружается календарь.';
+    },6000);
+    return open().catch(()=>{
+      gate.hidden=false;
+      message.textContent=navigator.onLine?'Пока не удалось загрузить календарь и материалы.':'Нет соединения с интернетом. После подключения повторите загрузку.';
+      recovery.hidden=false;
+    }).finally(()=>clearTimeout(slow));
   }
   document.querySelector('#retryContent').addEventListener('click',loadContent);
   gate.hidden=false;
