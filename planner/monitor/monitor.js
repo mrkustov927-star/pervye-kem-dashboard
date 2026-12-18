@@ -141,4 +141,25 @@ async function load(){if(busy)return;busy=true;$('refresh').disabled=true;try{
  $('workspace').hidden=false;$('notice').textContent='';
  }catch{$('notice').textContent=snapshot?'Не удалось обновить сводку. Показаны данные предыдущей загрузки.':'Сводка временно недоступна. Нажмите «Обновить данные».'}finally{busy=false;$('refresh').disabled=false}
 }
+function exportSummary(){
+ const rows=[['Первичное отделение','Лига','Номер','Задание','Статус специалиста','Сведения','Следующий шаг','Дата сверки','Получено']];
+ for(const team of current()){
+  for(const task of team.tasks){
+   const status=taskState(team,task);
+   rows.push([team.name,names[team.league],task.number,taskTitle(team.league,task.number),
+     status.label,statusText(task.counts||{}),status.action,$('reviewDate').textContent,$('updated').textContent]);
+  }
+ }
+ const quote=value=>{
+  let s=String(value??'').replace(/[\r\n\t]+/g,' ');
+  if(/^\s*[=+\-@]/.test(s))s="'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+ };
+ const csv=rows.map(row=>row.map(quote).join(';')).join('\r\n');
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ link.download='kem-monitor-'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(receivedAt)+'.csv';
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+$('downloadSummary').addEventListener('click',exportSummary);
 $('league').addEventListener('change',()=>{populateTeams();render()});$('team').addEventListener('change',render);$('workFilter').addEventListener('change',()=>renderMobile(current()));$('refresh').addEventListener('click',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});document.addEventListener('kpo-monitor-refresh',load);window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden)load();});load();setInterval(()=>{if(!document.hidden)load()},60000);

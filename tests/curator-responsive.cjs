@@ -39,7 +39,9 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await page.locator('#league').selectOption('lo');
    assert.equal(await page.locator('#task option').count(),10);
    await page.locator('#sections a[href="#checklists"]').click();
+   assert.equal(await page.locator('.cl-league.cl-lo').getAttribute('aria-pressed'),'true');
    await page.locator('.cl-league').first().click();
+   assert.equal(await page.locator('#league').inputValue(),'lv');
    await page.locator('.cl-task summary').first().click();
    await page.locator('.cl-task[open] .cl-article').waitFor();
    await noOverflow();
@@ -62,6 +64,10 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    }
    await frame.locator('#league').selectOption('lo');
    assert.equal(await frame.locator('#matrix tbody tr').count(),1);
+   const exported=page.waitForEvent('download',{timeout:8000});
+   await frame.locator('#downloadSummary').click();
+   const csv=fs.readFileSync(await (await exported).path(),'utf8');
+   assert.ok(csv.includes('Детский сад — пример')&&!csv.includes('Кемская школа — пример'));
    await page.locator('#sections a[href="#assignments"]').click();
    currentFixture.teams[1].tasks[0].counts.verified=9;
    await page.locator('#sections a[href="#monitor"]').click();
