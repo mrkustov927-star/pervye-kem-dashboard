@@ -2,8 +2,8 @@
 <html lang="ru">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Выбор площадок для поздравлений · Кемский округ</title>
-<link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="./visits.css?v=9">
-<link rel="stylesheet" href="../../kem-workspace.css?v=20261218-frost"></head>
+<link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="../../kem-workspace.css?v=20261218-frost">
+<link rel="stylesheet" href="./visits.css?v=20261219-compact"></head>
 <body class="venue-page">
 <header class="venue-nav"><div class="brand"><a href="../../" aria-label="На главную"><img src="../../pervye-vertical.svg" alt="Движение Первых"></a><span>Кемский муниципальный округ</span></div><nav aria-label="Доступ к площадкам"><button type="button" id="showLogin" hidden>Управление</button><button type="button" id="logout" hidden>Выйти</button></nav></header>
 <main>
@@ -13,7 +13,7 @@
  <div class="venue-dates"><span>Заявки <strong>до 11 января</strong></span><span>Визиты <strong>до 14 января 2027 года</strong></span></div>
  <details class="venue-help"><summary>Условия и материалы</summary>
  <p>Поздравьте специалистов, которые работают в новогодние праздники. Выберите площадку, затем договоритесь с организацией и отметьте «Визит согласован». Дату можно указать позже. Если планы изменились, освободите площадку.</p>
- <nav aria-label="Материалы акции"><a href="../../?card=russian-kids-santa-2026-2027">Условия акции и хештеги</a><a download href="../../materials/winter-cards-2026.pdf">Карточки для печати (PDF)</a><a download href="../../materials/winter-cards-2026.zip">Карточки по одной (ZIP)</a></nav>
+ <nav aria-label="Материалы акции"><a href="../../calendar.html?card=russian-kids-santa-2026-2027#calendar">Условия акции и хештеги</a><a download href="../../materials/winter-cards-2026.pdf">Карточки для печати (PDF)</a><a download href="../../materials/winter-cards-2026.zip">Карточки по одной (ZIP)</a></nav>
  <p class="hint">«Памятники» оставлены в окружном плане, но не в списке коллективов. Перед выбором «ПЧ» или «Пожарной части» в Кеми уточните, разные ли это подразделения.</p></details>
 </section>
 <section id="quickBox" class="venue-toolbar quick-box" aria-labelledby="quickTitle" hidden>
@@ -38,6 +38,7 @@
   <label id="stateFilter">Показывать<select id="state" disabled><option value="">Все площадки</option><option value="free">Только свободные</option><option value="mine" hidden>Мои</option><option value="booked" hidden>Закреплённые</option></select></label>
  </div>
  <p class="hint" id="visibility">Свободную организацию можно закрепить без входа.</p>
+ <p id="availability" class="hint" role="status"></p>
  <p id="notice" role="status"></p>
 </div>
 <details class="venue-admin" id="admin" hidden><summary>Добавить площадку</summary><form id="addPlace"><label>Организация и площадка<input name="name" required minlength="3" maxlength="140" placeholder="Название (населённый пункт)"></label><button class="primary" type="submit">Добавить</button></form></details>
@@ -62,4 +63,4 @@
 <dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для управления записями</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
 <form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></dialog>
 <dialog id="edit" aria-labelledby="editTitle"><div class="dialog-head"><h2 id="editTitle"></h2><button data-close type="button" aria-label="Закрыть">×</button></div><div id="editor"></div><p id="editNotice" role="status"></p></dialog>
-<script defer src="./visits.js?v=12"></script></body></html>
+<script defer src="./visits.js?v=20261219-compact"></script></body></html>

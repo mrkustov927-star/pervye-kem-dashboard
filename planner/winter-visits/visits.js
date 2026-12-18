@@ -8,7 +8,7 @@ const tables={places:'/rest/v1/kpo_winter_places',visits:'/rest/v1/kpo_winter_bo
 const statuses={reserved:'Закреплено, визит не согласован',agreed:'Визит согласован'};
 const dates=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
 const from='2026-12-01',until='2027-01-14';
-let session='', role='', own='', teams=[], data=null, pending='', pendingTeam='', myTeam='', choices=null, choiceStamp=0, stamp=0, busy=false;
+let session='', role='', own='', teams=[], data=null, pending='', pendingTeam='', myTeam='', choices=null, choiceStamp=0, stamp=0, busy=false, availabilityFailed=false;
 const admin=()=>role==='municipal_specialist';
 const normalize=s=>String(s||'').toLocaleLowerCase('ru').replaceAll('ё','е').trim();
 const sample=[...document.querySelectorAll('#sourceList [data-area]')].flatMap(g=>[...g.querySelectorAll('li')].map(li=>({title:li.textContent,area:g.dataset.area,name:li.textContent+' ('+g.dataset.area+')'})));
@@ -44,7 +44,7 @@ function syncQuick(keepNotice=false){
 
 }
 function canPick(p){
- return !p.is_demo&&(session?Boolean(data&&!booking(p)):Boolean(choices&&!p.occupied));
+ return !p.is_demo&&(session?Boolean(data&&!booking(p)):Boolean(choices&&!availabilityFailed&&!p.occupied));
 }
 function syncPanel(){
  const count=picked.size, notice=$('quickNotice').textContent;
@@ -55,11 +55,11 @@ function syncPanel(){
  $('closeNotice').hidden=Boolean(count)||!notice||quickSaving;
  $('quickForm').hidden=!count;
  panel.hidden=!count&&!notice;
- $('quickNext').disabled=!count||quickSaving||!$('quickTeam').value;
+ $('quickNext').disabled=!count||quickSaving||(!session&&availabilityFailed)||!$('quickTeam').value;
 }
 function syncPicked(){
  const pool=session?(data||[]):publicSource();
- if(!quickSaving&&(session?Boolean(data):Boolean(choices))){
+ if(!quickSaving&&(session?Boolean(data):Boolean(choices&&!availabilityFailed))){
   const allowed=new Set(pool.filter(canPick).map(p=>p.name));
   for(const name of picked)if(!allowed.has(name))picked.delete(name);
  }
@@ -88,11 +88,11 @@ async function loadChoices(quiet=false){
   const result=await query('/rest/v1/rpc/kpo_winter_choices');
   if(id!==choiceStamp||token!==session)return false;
   if(!Array.isArray(result.places)||!Array.isArray(result.teams))throw Error('Bad availability result');
-  choices=result;myTeam=typeof result.my_team==='string'?result.my_team:'';
+  choices=result;availabilityFailed=false;myTeam=typeof result.my_team==='string'?result.my_team:'';
   syncControls();render();syncQuick(quiet);return true;
  }catch{
   if(id!==choiceStamp||token!==session)return false;
-  if(!quiet){syncQuick();$('quickNotice').textContent='Не удалось обновить занятость. Нажмите «Обновить».';}return false;
+  if(!session){availabilityFailed=true;syncControls();render();}return false;
  }
 }
 function syncControls(){
@@ -102,10 +102,14 @@ function syncControls(){
  $('area').replaceChildren(new Option('Все населённые пункты',''),...areas.map(a=>new Option(a,a)));
  if(areas.includes(oldArea))$('area').value=oldArea;
  $('stateFilter').hidden=false;$('refresh').hidden=false;
- $('state').disabled=session?!Array.isArray(data):!choices;
+ $('state').disabled=session?!Array.isArray(data):!choices||availabilityFailed;
+ if(!session&&availabilityFailed)$('state').value='';
+ const availability=$('availability');
+ availability.dataset.state=!session&&availabilityFailed?'error':'';
+ availability.textContent=session?'':availabilityFailed?(choices?'Не удалось обновить статусы. Показаны последние данные; выбор временно недоступен.':'Статусы пока недоступны. Этот список не означает, что площадки свободны. Нажмите «Обновить».'):!choices?'Проверяем, какие площадки уже заняты…':'';
  $('state').querySelector('[value="mine"]').hidden=!session||admin();
- $('state').querySelector('[value="booked"]').hidden=!admin();
- if(!session&&['mine','booked'].includes($('state').value))$('state').value='';
+ $('state').querySelector('[value="booked"]').hidden=Boolean(session&&!admin());
+ if(!session&&$('state').value==='mine')$('state').value='';
  $('admin').hidden=!admin();$('reviewPanel').hidden=!admin();$('logout').hidden=!session;$('showLogin').hidden=Boolean(session);
  $('visibility').textContent=session?'«Закреплено» означает, что площадку выбрали. Визит нужно согласовать отдельно.':'Свободную организацию можно закрепить без входа.';
 }
@@ -128,7 +132,8 @@ function render(){
   $('places').append(section);
  }
  if(!matched.length)$('places').append(el('p',session&&!data?'Площадки пока не загрузились.':'Ничего не найдено. Измените поиск или фильтры.','venue-empty'));
- $('matchCount').textContent='Найдено: '+matched.length;
+ const occupiedCount=matched.filter(p=>session?Boolean(booking(p)):p.occupied===true).length;
+ $('matchCount').textContent='Найдено: '+matched.length+((session&&data||!session&&choices&&!availabilityFailed)?' · Занято: '+occupiedCount:'');
  syncPicked();
  if(window.scrollY!==scrollTop)window.scrollTo({top:scrollTop,behavior:'instant'});
 }
@@ -136,14 +141,14 @@ function renderRow(place,b){
  const li=el('li','','venue-row'), info=el('div');
  info.append(el('div',place.title,'venue-name'));
  if(!session){
-  if(place.occupied===true)info.append(el('p','Занято','venue-meta venue-chip occupied'));
+  if(place.occupied===true){li.classList.add('venue-busy');info.append(el('p','Занято','venue-meta venue-chip occupied'));}
   li.append(drawMarker(place,info));
   return li;
  }
  const status=b?.status==='done'?'agreed':b?.status||'free';
  const meta=el('div','','venue-meta'), message=status==='agreed'?'Визит согласован':status==='reserved'?'Закреплено':'Свободно';
  meta.append(el('span',message,'venue-chip '+status));
- if(b)meta.append(el('span',[b.team_name,datesLabel(b.visit_on)||'Дата не указана'].filter(Boolean).join(' · ')));
+ if(b){li.classList.add('venue-busy');meta.append(el('span',[b.team_name,datesLabel(b.visit_on)||'Дата не указана'].filter(Boolean).join(' · ')));}
  info.append(meta);
  if(place.is_demo)li.append(info);
  else li.append(drawMarker(place,info));
