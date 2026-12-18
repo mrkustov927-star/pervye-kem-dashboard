@@ -94,3 +94,12 @@ body[data-monitor-view] #matrix td:first-child{min-width:115px;position:sticky;l
 .curator-home>header img,#dashboard .brand-logo,.kem-guide .guide-identity img,body[data-monitor-view] .brand img,.kem-character .head img,.venue-page .venue-nav img{width:auto;height:52px;object-fit:contain;max-width:none;flex:0 0 auto;padding:2px 3px}
 #dashboard .curator-access-card img,.kem-calendar .curator-access-card img{width:auto;height:61px;object-fit:contain}
 @media(max-width:760px){.curator-home>header img,#dashboard .brand-logo,.kem-guide .guide-identity img,body[data-monitor-view] .brand img,.kem-character .head img,.venue-page .venue-nav img{height:43px}}
+
+/* Keep the calendar scan-friendly. The day disclosure retains the full list. */
+#calendar .calendar-day{min-height:64px;padding:6px;min-width:0}
+#calendar .day-events{gap:4px;margin-top:4px}
+#calendar .day-event{padding:5px 6px;border-radius:8px}
+#calendar .calendar-event-title{font:inherit;color:inherit;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#calendar .day-more[open] .calendar-event-title{-webkit-line-clamp:unset}
+#calendar .day-more>summary{padding:4px 3px;min-height:25px}
+#calendar .day-more .day-event{margin-top:4px}

@@ -37,6 +37,12 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await p.goto(base+'/calendar.html?card=dec-2026-new-year-each-home#calendar');
    await p.locator('#detailModal').waitFor({state:'visible'});
    assert.ok(await p.locator('.modal-card').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2;}),'Modal exceeds viewport '+viewport.width);
+   if(viewport.width>820){
+    await p.keyboard.press('Escape');
+    const extra=p.locator('#calendarGrid .day-more').first();
+    await extra.locator('summary').click();
+    assert.ok(await extra.locator('button').first().isVisible(),'Additional events should open');
+   }
    await p.close();
   }
   for(const viewport of [{width:1600,height:1000},{width:390,height:844}]){

@@ -547,13 +547,13 @@
       if(!e.finished&&e.boundary)return e.title.replace(/ — (?:начало|завершение)$/,"");
       return e.item.type==="action"?(e.title.match(/^Всероссийская акция «(.+)»$/i)?.[1]||e.title):e.title;
     };
-    const eventButton=e=>'<button class="day-event calendar-'+e.kind+calendarRoleClass(e)+'" data-open="'+esc(e.item.id)+'"'+calendarSelectionAttrs(e)+' title="'+esc(e.title)+'">'+calendarLabelMarkup(e,"span")+calendarBoundaryMarkup(e)+esc(calendarTitle(e))+'</button>';
+    const eventButton=e=>'<button class="day-event calendar-'+e.kind+calendarRoleClass(e)+'" data-open="'+esc(e.item.id)+'"'+calendarSelectionAttrs(e)+' title="'+esc(e.title)+'">'+calendarLabelMarkup(e,"span")+calendarBoundaryMarkup(e)+'<strong class="calendar-event-title">'+esc(calendarTitle(e))+'</strong></button>';
     let markup=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(day=>'<div class="calendar-weekday">'+day+'</div>').join("");
     for(let z=0;z<42;z++){
       const date=new Date(y,m-1,z-start+1);
       const iso=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
       const dayEvents=allEvents.filter(e=>e.date===iso);
-      markup+='<div class="calendar-day '+(date.getMonth()!==m-1?'outside ':'')+(iso===todayMoscow?'today':'')+'"><span class="day-num">'+date.getDate()+'</span><div class="day-events">'+dayEvents.slice(0,3).map(eventButton).join("")+(dayEvents.length>3?'<details class="day-more"><summary>Ещё '+(dayEvents.length-3)+'</summary>'+dayEvents.slice(3).map(eventButton).join("")+'</details>':'')+'</div></div>';
+      markup+='<div class="calendar-day '+(date.getMonth()!==m-1?'outside ':'')+(iso===todayMoscow?'today':'')+'"><span class="day-num">'+date.getDate()+'</span><div class="day-events">'+dayEvents.slice(0,2).map(eventButton).join("")+(dayEvents.length>2?'<details class="day-more"><summary>Ещё '+(dayEvents.length-2)+'</summary>'+dayEvents.slice(2).map(eventButton).join("")+'</details>':'')+'</div></div>';
     }
     $("#calendarGrid").innerHTML=markup;
     const emptyDeadlines=$("#calendarNoDeadlines");if(emptyDeadlines)emptyDeadlines.hidden=!calendarDeadlineOnly||events.length>0;
