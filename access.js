@@ -62,9 +62,16 @@
   async function open(){
     let result, snapshot=false;
     try {
+      const embedded=document.querySelector('#calendarPublicData');
+      if(embedded){
+        const data=JSON.parse(embedded.textContent);
+        if(Array.isArray(data.items)&&data.items.length&&Array.isArray(data.documents)){result={data};snapshot=true;}
+      }
+      if(!result){
       const response=await request('/content');
       result=await response.json();
       if(!result.ok||!Array.isArray(result.data?.items))throw Error('Ошибка загрузки.');
+      }
     } catch {
       const response=await fetch('./calendar-public.json?v='+encodeURIComponent(version),{credentials:'omit'});
       if(!response.ok)throw Error('Открытый календарь недоступен.');

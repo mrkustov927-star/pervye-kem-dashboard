@@ -25,6 +25,16 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    let currentFixture=structuredClone(fixture);
    await page.route('**/kpo-public-monitor',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(currentFixture)}));
+   await page.route('**/kpo-gateway/content',route=>route.abort());
+   await page.route('**/calendar-public.json*',route=>route.abort());
+   await page.goto(base+'/calendar.html?card=dec-2026-new-year-each-home#calendar');
+   await page.locator('#dashboard').waitFor({state:'visible'});
+   await page.locator('#calendarPublicNotice').waitFor({state:'visible'});
+   await page.locator('#detailModal').waitFor({state:'visible'});
+   assert.match(await page.locator('#detailModal').innerText(),/Новый год в каждый дом/);
+   assert.ok(await page.locator('#curatorAccess').isHidden());
+   assert.ok(await page.evaluate(()=>window.DASHBOARD_DATA.items.length>=39));
+   assert.equal(errors.length,0,errors.join('\n'));
    await page.goto(base+'/planner/guide/#assignments');
    await page.locator('#detail h2').waitFor();
    assert.equal(await page.locator('#sections a').count(),4);
