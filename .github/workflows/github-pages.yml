@@ -14,11 +14,13 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Publish only a closed landing page
+      - name: Publish password sign-in only
         run: |
           mkdir public
           cat > public/index.html <<'HTML'
-          <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Доступ закрыт</title><body style="font:18px system-ui;text-align:center;margin:20vh auto;color:#183350"><h1>Доступ закрыт</h1></body></html>
+          <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Вход · Кураторы Кемского округа</title>
+          <style>*{box-sizing:border-box}body{margin:0;background:#eef3f9;display:grid;place-items:center;min-height:100svh;font:16px/1.45 system-ui;color:#142d4d;padding:16px}main{width:min(100%,420px);padding:clamp(22px,6vw,38px);background:white;border-radius:20px;box-shadow:0 16px 50px #21466a14;border-top:5px solid #db203b}small{color:#536780}h1{font-size:1.65rem;line-height:1.2;margin:10px 0 26px}input,button{display:block;width:100%;font:inherit;padding:13px;border-radius:10px;border:1px solid #879ab4;margin-top:7px}button{background:#173f77;color:white;font-weight:650;cursor:pointer;margin-top:18px}button:hover{background:#102e58}p{color:#ae1631}a{color:#2759a5}footer{margin-top:18px;font-size:.88rem}</style>
+          <main><small>Кемский муниципальный округ</small><h1>Кабинет куратора</h1><!--notice--><form method="post" action="https://pervye-kem-dashboard.vercel.app/kem-login"><label>Пароль<input type="password" name="password" autocomplete="current-password" required maxlength="128" autofocus></label><button>Войти</button></form><footer>На общем устройстве после работы нажмите «Выйти» на главной странице.</footer></main></html>
           HTML
           cp public/index.html public/404.html
           touch public/.nojekyll
