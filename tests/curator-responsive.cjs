@@ -20,6 +20,25 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
  let browser;
  try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  for(const viewport of [{width:1366,height:768},{width:360,height:740}]){
+   const p=await browser.newPage({viewport});
+   await p.route('**/kpo-gateway/content',r=>r.abort());
+   await p.route('**/calendar-public.json*',r=>r.abort());
+   await p.clock.setFixedTime(new Date('2026-12-18T12:00:00+03:00'));
+   const widthOK=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2);
+   await p.goto(base+'/');await p.locator('#dates a').first().waitFor();
+   assert.ok(await widthOK(),'Home overflow '+viewport.width);
+   assert.equal(await p.locator('.home-grid nav a').count(),4);
+   await p.goto(base+'/calendar.html?month=2027-01#calendar');
+   await p.locator('#dashboard').waitFor({state:'visible'});
+   assert.equal(await p.locator('[data-month][aria-pressed="true"]').getAttribute('data-month'),'2027-01');
+   assert.ok(await widthOK(),'Calendar overflow '+viewport.width);
+   assert.match(await p.locator('#siteUpdatedAt').textContent(),/Опубликовано/);
+   await p.goto(base+'/calendar.html?card=dec-2026-new-year-each-home#calendar');
+   await p.locator('#detailModal').waitFor({state:'visible'});
+   assert.ok(await p.locator('.modal-card').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2;}),'Modal exceeds viewport '+viewport.width);
+   await p.close();
+  }
   for(const viewport of [{width:1600,height:1000},{width:390,height:844}]){
    const mobile=viewport.width<760, page=await browser.newPage({viewport});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));

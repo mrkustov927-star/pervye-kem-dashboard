@@ -38,7 +38,8 @@
   let currentFilter="all";
   let showFullCurrent=false;
   let currentYm=todayMoscow.slice(0,7);
-  let calendarMonth=currentYm;
+  const requestedMonth=new URLSearchParams(location.search).get("month");
+  let calendarMonth=/^\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth||"")?requestedMonth:currentYm;
   let lastFocused=null;
 
   const parseDate=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))return null;const date=new Date(d+"T12:00:00");return Number.isNaN(date.getTime())?null:date};
@@ -328,11 +329,11 @@
   function renderFreshness(){
     const el=$("#siteUpdatedAt");
     if(!el) return;
-    const raw=D.meta&&D.meta.updatedAt;
+    const raw=D.meta?.publishedAt||D.meta?.updatedAt;
     if(!raw){el.textContent="";return}
     const d=new Date(raw);
     if(Number.isNaN(d.getTime())){el.textContent="";return}
-    el.textContent="Обновлено "+d.toLocaleDateString("ru-RU",{day:"numeric",month:"long",timeZone:"Europe/Moscow"})+" · "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Moscow"});
+    el.textContent=(D.meta?.publishedAt?"Опубликовано ":"Обновлено ")+d.toLocaleDateString("ru-RU",{day:"numeric",month:"long",timeZone:"Europe/Moscow"})+(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(raw)?"":" · "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Moscow"}));
   }
 
   function applySiteSettings(){
