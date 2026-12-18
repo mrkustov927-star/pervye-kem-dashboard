@@ -13,7 +13,7 @@
   const notify = document.createElement('section');
   notify.className = 'kem-analytics-note';
   notify.setAttribute('aria-label', 'Настройки статистики посещений');
-  notify.innerHTML = '<p><strong>Статистика посещений</strong></p><p>Если разрешить, Яндекс Метрика будет считать просмотры открытых разделов и определять примерный регион по сети. Для этого Яндекс получает технические данные посещения, в том числе IP и сведения о браузере, и может использовать cookies. Настройки счётчика не должны сохранять полный IP. Сайт прибавляет первый ответ к общему счётчику за день. В нём нет адресов IP, городов и истории посещений. При отказе Метрика не загружается, и сайт работает как обычно.</p><p><a href="https://yandex.ru/legal/confidential/ru/" target="_blank" rel="noopener noreferrer">Политика Яндекса</a></p><div class="kem-analytics-actions"><button type="button" data-metrika-allow>Разрешить</button><button type="button" data-metrika-deny>Нет, спасибо</button></div>';
+  notify.innerHTML = '<p><strong>Статистика посещений</strong></p><p>Если разрешить, Яндекс Метрика будет считать просмотры открытых разделов и определять примерный регион по сети. Для этого Яндекс получает технические данные посещения, в том числе IP и сведения о браузере, и может использовать cookies. Настройки счётчика не должны сохранять полный IP. Сайт прибавляет к общему счётчику за день не больше одного согласия и одного отказа из этого браузера. В нём нет адресов IP, городов и истории посещений. При отказе Метрика не загружается, и сайт работает как обычно.</p><p><a href="https://yandex.ru/legal/confidential/ru/" target="_blank" rel="noopener noreferrer">Политика Яндекса</a></p><div class="kem-analytics-actions"><button type="button" data-metrika-allow>Разрешить</button><button type="button" data-metrika-deny>Нет, спасибо</button></div>';
   const settings = document.createElement('button');
   settings.type = 'button';
   settings.className = 'kem-analytics-settings';
@@ -53,18 +53,24 @@
       webvisor:false, childIframe:false, accurateTrackBounce:false, ecommerce:false, sendTitle:false});
     hit();
   }
+  function countExplicitChoice(value) {
+    const key='pervye-kem-metrika-counted-v2-'+value;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key,'1');
+    } catch { return; }
+    const release=()=>{ try { localStorage.removeItem(key); } catch {} };
+    fetch("https://pervye-kem-dashboard.vercel.app/api/admin",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      credentials:"omit",referrerPolicy:"no-referrer",keepalive:true,
+      body:JSON.stringify({action:"count-analytics-choice",choice:value})
+    }).then(response=>{if(!response.ok)release();},release);
+  }
   function set(value) {
-    const first=!saved;
     saved = value;
     try { localStorage.setItem(preferenceKey, value); } catch {}
     hide();
-    if(first){
-      fetch("https://pervye-kem-dashboard.vercel.app/api/admin",{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        credentials:"omit",referrerPolicy:"no-referrer",keepalive:true,
-        body:JSON.stringify({action:"count-analytics-choice",choice:value})
-      }).catch(()=>{});
-    }
+    countExplicitChoice(value);
   }
   notify.querySelector('[data-metrika-allow]').onclick = () => { set('allow'); start(); settings.focus(); };
   notify.querySelector('[data-metrika-deny]').onclick = () => {
