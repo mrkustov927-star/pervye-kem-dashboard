@@ -1,0 +1,8 @@
+
+.kem-analytics-note[hidden]{display:none!important}
+.kem-analytics-note{position:fixed;right:16px;bottom:96px;z-index:52;box-sizing:border-box;width:min(420px,calc(100% - 24px));background:#fff;color:#182e4c;border:1px solid #c8d7ef;border-radius:14px;box-shadow:0 12px 32px #243c672c;padding:13px 15px;font:14px/1.4 system-ui,sans-serif}
+.kem-analytics-note p{margin:0 0 7px}.kem-analytics-note a{color:#194995;text-decoration:underline}.kem-analytics-actions{display:flex;flex-wrap:wrap;gap:7px}
+.kem-analytics-actions button,.kem-analytics-settings{border:1px solid #bfcfe9;border-radius:8px;color:#1d427e;font:650 13px/1.2 system-ui,sans-serif;background:#fff;cursor:pointer;min-height:42px;padding:6px 10px}
+.kem-analytics-settings{display:block;margin:10px auto 14px;font-size:12px}
+.kem-analytics-note :focus-visible,.kem-analytics-settings:focus-visible{outline:3px solid #3366cc;outline-offset:2px}
+@media print{.kem-analytics-note,.kem-analytics-settings{display:none!important}}
