@@ -106,3 +106,14 @@ test('published information pages contain no branded logo images or active analy
  for(const f of ['materials/winter-print.html','materials/rshv-print.html'])assert.ok(fs.existsSync(path.join(base,f)),f);
  for(const f of ['materials/rshv-2027/cards.pdf','materials/winter-cards-2026.pdf','materials/calendar-pervykh-2026-12-junior.pdf'])assert.equal(fs.existsSync(path.join(base,f)),false,f);
 });
+
+test('public release contains no active password forms or remote backend scripts',()=>{
+ const base=path.join(root,'public');
+ for(const f of ['admin/index.html','planner/teams.html','planner/connection.html','planner/curator-actions/index.html','planner/specialist/index.html','planner/winter-visits/index.html','planner/guide/index.html','index.html','calendar.html']){
+   const html=fs.readFileSync(path.join(base,f),'utf8');assert.doesNotMatch(html,/type=["']password|auth\/v1/i,f);
+ }
+ for(const f of ['admin/admin.js','planner/login.js','connection.js','planner/curator-actions/actions.js','planner/specialist/specialist.js','planner/planner.js'])assert.equal(fs.existsSync(path.join(base,f)),false,f);
+ for(const f of ['access.js','planner/monitor/monitor.js','planner/winter-visits/visits.js'])assert.doesNotMatch(fs.readFileSync(path.join(base,f),'utf8'),/supabase\.co|vercel\.app|auth\/v1/i,f);
+ const v=JSON.parse(fs.readFileSync(path.join(base,'planner/winter-visits/summary.json'),'utf8'));assert.ok(v.places.length>=49);assert.ok(v.places.every(p=>Object.keys(p).sort().join(',')==='name,occupied'));
+ const docs=JSON.parse(fs.readFileSync(path.join(base,'calendar-public.json'),'utf8')).documents;assert.ok(docs.filter(x=>x.url.startsWith('https://s3.будьвдвижении.рф/answers/')).length===3);
+});

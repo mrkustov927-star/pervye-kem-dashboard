@@ -1,6 +1,6 @@
 'use strict';
 if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embedded');
-const endpoints=['https://geiuieajngqmyrrlicwj.supabase.co/functions/v1/kpo-public-monitor','https://geiuieajngqmyrrlicwj.functions.supabase.co/kpo-public-monitor'];
+const endpoints=['./summary.json?v=20261223'];
 const names={pl:'Первая лига',lv:'Лига возможностей',lo:'Лига открытий'};
 const labels={draft:'Черновик',done:'Проведено',review:'На проверке',revise:'На доработку',verified:'Проверено',submitted:'Сдано'};
 const symbols={draft:'○',done:'●',review:'◐',revise:'!',verified:'✓',submitted:'↑'};
@@ -128,7 +128,7 @@ renderUpdated();
 }
 function renderUpdated(){
  const fmt=new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'});
- $('updated').textContent='Время получения данных: '+fmt.format(receivedAt||new Date(snapshot.asOf))+' мск';
+ $('updated').textContent='Сводка по состоянию на '+fmt.format(receivedAt||new Date(snapshot.asOf))+' мск';
  const review=$('reviewDate'), verified=typeof snapshot.verifiedAt==='string'?Date.parse(snapshot.verifiedAt):NaN;
  if(review)review.textContent=Number.isFinite(verified)?'Данные сверены '+fmt.format(verified)+' мск.':'Дата последней сверки не опубликована.';
 }
@@ -137,7 +137,7 @@ async function load(){if(busy)return;busy=true;$('refresh').disabled=true;try{
  const oldCatalog=catalog;
  const [next]=await Promise.all([fetchSnapshot(),catalog.length?null:fetch('../guide/catalog.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).then(data=>{if(Array.isArray(data?.tasks))catalog=data.tasks}).catch(()=>{})]);
  const changed=!snapshot||oldCatalog!==catalog||JSON.stringify(snapshot.teams)!==JSON.stringify(next.teams);
- snapshot=next;receivedAt=new Date();if(changed){populateTeams();render()}else renderUpdated();
+ snapshot=next;receivedAt=new Date(next.asOf);if(changed){populateTeams();render()}else renderUpdated();
  $('workspace').hidden=false;$('notice').textContent='';
  }catch{$('notice').textContent=snapshot?'Не удалось обновить сводку. Показаны данные предыдущей загрузки.':'Сводка временно недоступна. Нажмите «Обновить данные».'}finally{busy=false;$('refresh').disabled=false}
 }
@@ -162,4 +162,4 @@ function exportSummary(){
  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
 $('downloadSummary').addEventListener('click',exportSummary);
-$('league').addEventListener('change',()=>{populateTeams();render()});$('team').addEventListener('change',render);$('workFilter').addEventListener('change',()=>renderMobile(current()));$('refresh').addEventListener('click',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});document.addEventListener('kpo-monitor-refresh',load);window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden)load();});load();setInterval(()=>{if(!document.hidden)load()},60000);
+$('league').addEventListener('change',()=>{populateTeams();render()});$('team').addEventListener('change',render);$('workFilter').addEventListener('change',()=>renderMobile(current()));$('refresh').addEventListener('click',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});document.addEventListener('kpo-monitor-refresh',load);window.addEventListener('pageshow',event=>{if(event.persisted&&!document.hidden)load();});load();

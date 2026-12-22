@@ -21,14 +21,12 @@ jobs:
       - name: Check access controls
         run: node --test tests/access.test.cjs
       - name: Prepare public interface without data
-        run: node scripts/build-public.js && npm install --prefix planner --no-audit --no-fund && npm run build --prefix planner
+        run: node scripts/build-public.js
       - name: Test curator interface on desktop and mobile
         run: |
           npm install --prefix "$RUNNER_TEMP/curator-browser" --no-audit --no-fund --no-package-lock playwright@1.56.1
           "$RUNNER_TEMP/curator-browser/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/curator-browser/node_modules" node tests/curator-responsive.cjs
-          NODE_PATH="$RUNNER_TEMP/curator-browser/node_modules" node tests/specialist-responsive.cjs
-          NODE_PATH="$RUNNER_TEMP/curator-browser/node_modules" node tests/visual-admin.cjs
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -64,7 +62,7 @@ jobs:
               const guide = await read('planner/guide/?dashboard-check=' + revision);
               const oldLink = await read('planner/?shared=1&check=' + revision);
               for (const html of [guide, oldLink]) assert.doesNotMatch(html, /type=["']password|id=["']plannerLogin/i);
-              assert.ok(guide.includes('../teams.html'));
+              assert.ok(!guide.includes('../teams.html'));
               assert.ok(guide.includes('href="#monitor"'));
               assert.ok(!guide.includes('href="#dashboard"'));
               assert.ok(guide.includes('id="monitorFrame"'));
@@ -88,10 +86,15 @@ jobs:
               assert.ok(monitor.includes('id="teamCards"'));
               assert.ok(monitor.includes('id="workFilter"'));
               assert.doesNotMatch(monitor, /type=["']password/i);
-              assert.ok((await read('planner/monitor/monitor.js?v=5')).includes('kpo-public-monitor'));
-              const summaryResponse = await fetch('https://geiuieajngqmyrrlicwj.supabase.co/functions/v1/kpo-public-monitor', {signal: AbortSignal.timeout(20000)});
-              assert.equal(summaryResponse.status, 200, 'public monitoring endpoint');
-              const summary = await summaryResponse.json();
+              assert.ok(!(await read('planner/monitor/monitor.js?v=20261223')).includes('supabase.co'));
+              const summary = JSON.parse(await read('planner/monitor/summary.json'));
+              const venues = JSON.parse(await read('planner/winter-visits/summary.json'));
+              assert.ok(venues.places.length >= 49);
+              for (const path of ['admin/','planner/teams.html','planner/curator-actions/','planner/specialist/','planner/connection.html','planner/winter-visits/']) {
+                const view = await read(path);
+                assert.doesNotMatch(view, /type=["']password|auth\/v1/i);
+              }
+              assert.equal((events.match(/s3\.будьвдвижении\.рф\/answers\//g)||[]).length >= 3,true);
               assert.equal(summary.schema, 1);
               assert.ok(Array.isArray(summary.teams) && summary.teams.length > 0);
               for (const team of summary.teams) {

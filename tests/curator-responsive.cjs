@@ -19,14 +19,14 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
  const base='http://127.0.0.1:'+server.address().port;
  let browser;
  try{
-  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  browser=await chromium.launch({headless:true,...(process.env.CURATOR_CHROMIUM?{executablePath:process.env.CURATOR_CHROMIUM}:{}),args:['--no-sandbox']});
   for(const viewport of [{width:1366,height:768},{width:360,height:740}]){
    const p=await browser.newPage({viewport});
    await p.route('**/kpo-gateway/content',r=>r.abort());
    await p.route('**/calendar-public.json*',r=>r.abort());
    await p.clock.setFixedTime(new Date('2026-12-18T12:00:00+03:00'));
    const widthOK=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2);
-   await p.route('**/rpc/kpo_winter_choices',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({places:[{name:'Пример (Кемь)',occupied:true}],teams:[]})}));
+   await p.route('**/planner/winter-visits/summary.json*',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({places:[{name:'Пример (Кемь)',occupied:true}],asOf:'2026-12-23T00:00:00Z'})}));
    for(const route of ['/#media','/planner/guide/','/planner/monitor/','/planner/winter-visits/','/character-first/','/planner/teams.html','/planner/curator-actions/','/planner/specialist/']){
     await p.goto(base+route);
     const section=p.locator('.portal-masthead .portal-section-button:visible');
@@ -65,9 +65,9 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
   }
   for(const viewport of [{width:1600,height:1000},{width:390,height:844}]){
    const mobile=viewport.width<760, page=await browser.newPage({viewport});
-   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/supabase\.co|vercel\.app/.test(r.url()))errors.push('Unexpected remote backend request: '+r.url());});
    let currentFixture=structuredClone(fixture);
-   await page.route('**/kpo-public-monitor',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(currentFixture)}));
+   await page.route('**/planner/monitor/summary.json*',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(currentFixture)}));
    await page.route('**/kpo-gateway/content',route=>route.abort());
    await page.route('**/calendar-public.json*',route=>route.abort());
    await page.goto(base+'/calendar.html?card=dec-2026-new-year-each-home#calendar');
@@ -110,7 +110,7 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await page.locator('#sections a[href="#monitor"]').click();
    const frame=page.frameLocator('#monitorFrame');
    await frame.locator('#workspace').waitFor({state:'visible'});
-   assert.equal(await frame.locator('.update-note').innerText(),'Обновляется в конце каждой недели');
+   assert.equal(await frame.locator('.update-note').innerText(),'Опубликованная сводка · без подключения к рабочей базе');
    assert.ok(await frame.locator('#matrix').isVisible());
    assert.equal(await frame.locator('#matrix tbody tr').count(),2);
    assert.equal(await frame.locator('#matrix button.tile').count(),0);

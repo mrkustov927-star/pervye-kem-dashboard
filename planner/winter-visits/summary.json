@@ -1,0 +1,201 @@
+{
+  "asOf": "2026-12-22T23:26:24.138877+00:00",
+  "places": [
+    {
+      "name": "«Десяточка» (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Ozon (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Wildberries (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Администрация (Кемь)",
+      "occupied": true
+    },
+    {
+      "name": "Администрация ГЭС (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Администрация садика № 4 (Кемь)",
+      "occupied": true
+    },
+    {
+      "name": "Библиотека (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Библиотека (Рабочеостровск)",
+      "occupied": false
+    },
+    {
+      "name": "Водозабор (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Водоканал (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Вокзал (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Гараж (каменный карьер) (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Депо (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Детский сад (Рабочеостровск)",
+      "occupied": true
+    },
+    {
+      "name": "Ж/д поликлиника (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "ЖКХ (Рабочеостровск)",
+      "occupied": true
+    },
+    {
+      "name": "ЖЭО ЖКС № 4 (Подужемье)",
+      "occupied": true
+    },
+    {
+      "name": "Заправка (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Каскад (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Котельная (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Котельная (Подужемье)",
+      "occupied": true
+    },
+    {
+      "name": "Котельная (Рабочеостровск)",
+      "occupied": true
+    },
+    {
+      "name": "Котельная за прокуратурой (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Котельная на вокзале (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Котельная у больницы (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Кочегарка (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "ЛОВД (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "МЧС (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Пожарная часть (Кемь)",
+      "occupied": true
+    },
+    {
+      "name": "Пожарная часть (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Поликлиника (Рабочеостровск)",
+      "occupied": true
+    },
+    {
+      "name": "Полиция (город) (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Почта (Рабочеостровск)",
+      "occupied": true
+    },
+    {
+      "name": "Почта на вокзале (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Прокуратура (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "ПСК (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "ПЧ (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Росгвардия (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Россети (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Сельский дом культуры (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Скорая помощь (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Следственный комитет (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Суд (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Судебные приставы (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "Управление образования (Кемь)",
+      "occupied": true
+    },
+    {
+      "name": "ФАП (Кривой Порог)",
+      "occupied": true
+    },
+    {
+      "name": "Центр культуры (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "ЦРБ (Кемь)",
+      "occupied": false
+    },
+    {
+      "name": "ШЧ (Кемь)",
+      "occupied": false
+    }
+  ]
+}

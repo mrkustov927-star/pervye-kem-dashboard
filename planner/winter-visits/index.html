@@ -1,35 +1,22 @@
 <!doctype html>
 <html lang="ru">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Выбор площадок для поздравлений · Кемский округ</title>
+<title>Площадки для поздравлений · Кемский округ</title>
 <link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="../../kem-workspace.css?v=20261219-navigation">
 <link rel="stylesheet" href="./visits.css?v=20261219-compact">
 
 </head>
 <body class="venue-page">
-<header class="venue-nav portal-masthead"><div class="portal-topline"><a class="portal-brand" href="../../#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><button class="portal-secondary" type="button" id="showLogin" hidden>Управление</button><button class="portal-secondary" type="button" id="logout" hidden>Выйти</button><a class="portal-section-button" href="../../#home">Выбор раздела</a></nav></div></header>
+<header class="venue-nav portal-masthead"><div class="portal-topline"><a class="portal-brand" href="../../#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="../../#home">Выбор раздела</a></nav></div></header>
 <main>
 <section class="venue-hero" aria-labelledby="visitTitle">
  <p class="eyebrow">РОССИЙСКИЙ ДЕТСКИЙ ДЕД МОРОЗ · ФОРМАТ № 1</p>
- <h1 class="portal-page-title" id="visitTitle">Выбор площадок для поздравлений</h1>
+ <h1 class="portal-page-title" id="visitTitle">Площадки для поздравлений</h1>
  <div class="venue-dates"><span>Заявки <strong>до 11 января</strong></span><span>Визиты <strong>до 14 января 2027 года</strong></span></div>
  <details class="venue-help"><summary>Условия и материалы</summary>
- <p>Поздравьте специалистов, которые работают в новогодние праздники. Выберите площадку, затем договоритесь с организацией и отметьте «Визит согласован». Дату можно указать позже. Если планы изменились, освободите площадку.</p>
+ <p>Поздравьте специалистов, которые работают в новогодние праздники. Уточните наличие свободных площадок у координатора. Перед визитом договоритесь с организацией.</p>
  <nav aria-label="Материалы акции"><a href="../../calendar.html?card=russian-kids-santa-2026-2027#calendar">Условия акции и хештеги</a><a href="../../materials/winter-print.html" target="_blank" rel="noopener">Памятки по форматам · печать / PDF</a></nav>
  <p class="hint">«Памятники» оставлены в окружном плане, но не в списке коллективов. Перед выбором «ПЧ» или «Пожарной части» в Кеми уточните, разные ли это подразделения.</p></details>
-</section>
-<section id="quickBox" class="venue-toolbar quick-box" aria-labelledby="quickTitle" hidden>
- <div class="venue-heading"><h2 id="quickTitle">Как закрепить площадку</h2><button id="showProposal" type="button" hidden>Предложить организацию</button></div>
- <p class="hint">Отметьте одну или несколько свободных организаций. Панель закрепления появится внизу и не сдвинет список.</p>
- <div id="quickPanel" class="quick-panel" aria-label="Закрепление выбранных площадок" hidden>
- <div class="quick-summary"><strong id="chosenCount"></strong><button id="clearPicked" type="button">Снять отметки</button><button id="closeNotice" type="button" aria-label="Закрыть сообщение" hidden>×</button></div>
- <form id="quickForm" hidden class="quick-form">
-  <label>Первичка<select id="quickTeam" required><option value="">Выберите первичку</option></select></label>
-  <label>Общая дата (необязательно)<input id="quickDate" type="date" min="2026-12-01" max="2027-01-14"></label>
-  <button id="quickNext" type="submit" class="primary" disabled>Закрепить</button>
- </form>
- <p id="quickNotice" class="hint" role="status" tabindex="-1"></p>
- </div>
 </section>
 <section id="venueCatalogue" aria-labelledby="venueCatalogueTitle">
 <div class="venue-toolbar">
@@ -37,15 +24,12 @@
  <div id="filters" class="venue-filters" hidden>
   <label>Поиск по названию<input id="search" type="search" placeholder="Например, библиотека" autocomplete="off"></label>
   <label>Населённый пункт<select id="area"><option value="">Все населённые пункты</option></select></label>
-  <label id="stateFilter">Показывать<select id="state" disabled><option value="">Все площадки</option><option value="free">Только свободные</option><option value="mine" hidden>Мои</option><option value="booked" hidden>Закреплённые</option></select></label>
+  <label id="stateFilter">Показывать<select id="state" disabled><option value="">Все площадки</option><option value="free">Свободные на дату сводки</option><option value="booked">Закреплённые</option></select></label>
  </div>
- <p class="hint" id="visibility">Свободную организацию можно закрепить без входа. Указывайте только учреждение из списка и дату. Не передавайте ФИО, контакты или данные детей.</p>
+ <p class="hint" id="visibility">Опубликованный список: только просмотр. Новые закрепления через сайт временно недоступны. Согласуйте визит с координатором.</p>
  <p id="availability" class="hint" role="status"></p>
  <p id="notice" role="status"></p>
 </div>
-<details class="venue-admin" id="admin" hidden><summary>Добавить площадку</summary><form id="addPlace"><label>Организация и площадка<input name="name" required minlength="3" maxlength="140" placeholder="Название (населённый пункт)"></label><button class="primary" type="submit">Добавить</button></form></details>
-<details class="venue-admin" id="reviewPanel" hidden><summary>Предложения на проверку <span id="proposalCount"></span></summary>
-<p id="reviewNotice" class="hint" role="status"></p><ul id="proposalRows" class="proposal-rows"></ul></details>
 <div id="places" class="venue-list" hidden></div>
 <div id="sourceList" class="venue-list"><section class="venue-group" data-area="Кемь"><h3>Кемь</h3><ul><li>Заправка</li><li>ЛОВД</li><li>Депо</li><li>Ж/д поликлиника</li><li>Вокзал</li><li>Почта на вокзале</li><li>Полиция (город)</li><li>Росгвардия</li><li>ПЧ</li><li>ШЧ</li><li>Котельная на вокзале</li><li>Россети</li><li>Каскад</li><li>ПСК</li><li>Скорая помощь</li><li>ЦРБ</li><li>Пожарная часть</li><li>Суд</li><li>Прокуратура</li><li>Следственный комитет</li><li>Судебные приставы</li><li>Администрация</li><li>Управление образования</li><li>Администрация садика № 4</li><li>Котельная у больницы</li><li>Котельная за прокуратурой</li><li>Водоканал</li><li>Центр культуры</li></ul></section>
 <section class="venue-group" data-area="Рабочеостровск"><h3>Рабочеостровск</h3><ul><li>Почта</li><li>Котельная</li><li>Детский сад</li><li>Библиотека</li><li>ЖКХ</li><li>Поликлиника</li></ul></section>
@@ -53,16 +37,4 @@
 <section class="venue-group" data-area="Кривой Порог"><h3>Кривой Порог</h3><ul><li>Ozon</li><li>Wildberries</li><li>«Десяточка»</li><li>Администрация ГЭС</li><li>Сельский дом культуры</li><li>ФАП</li><li>Кочегарка</li><li>Котельная</li><li>Водозабор</li><li>МЧС</li><li>Пожарная часть</li><li>Библиотека</li><li>Гараж (каменный карьер)</li></ul></section></div>
 </section>
 </main>
-<dialog id="proposal" aria-labelledby="proposalTitle">
-<div class="dialog-head"><h2 id="proposalTitle">Предложить организацию</h2><button data-close type="button" aria-label="Закрыть">×</button></div>
-<p class="hint">После одобрения специалистом площадка появится в списке. Это ещё не закрепление. Имена сотрудников и контакты не нужны.</p>
-<form id="proposePlace"><label>Название организации или подразделения<input id="proposedName" name="name" required minlength="3" maxlength="88" placeholder="Например, Дом культуры"></label>
-<label>Населённый пункт<select id="proposedArea" required><option value="">Выберите населённый пункт</option><option>Кемь</option><option>Рабочеостровск</option><option>Подужемье</option><option>Кривой Порог</option><option value="other">Другой</option></select></label>
-<label id="proposalOtherLabel" hidden>Название населённого пункта<input id="proposalOther" minlength="2" maxlength="48"></label>
-<button type="submit" class="primary">Отправить на проверку</button></form>
-<p id="proposalNotice" role="status"></p>
-</dialog>
-<dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для управления записями</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
-<form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></dialog>
-<dialog id="edit" aria-labelledby="editTitle"><div class="dialog-head"><h2 id="editTitle"></h2><button data-close type="button" aria-label="Закрыть">×</button></div><div id="editor"></div><p id="editNotice" role="status"></p></dialog>
-<script defer src="./visits.js?v=20261219-compact"></script><div class="legal-site-footer"><a href="../../legal.html">О сайте · контакты и обработка данных</a><span>Авторский информационный ресурс</span></div></body></html>
+<script defer src="./visits.js?v=20261223"></script><div class="legal-site-footer"><a href="../../legal.html">О сайте · контакты и обработка данных</a><span>Авторский информационный ресурс</span></div></body></html>
