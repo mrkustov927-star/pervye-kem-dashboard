@@ -5,9 +5,9 @@
 <link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="../../kem-workspace.css?v=20261219-navigation">
 <link rel="stylesheet" href="./visits.css?v=20261219-compact">
 
-<link rel="stylesheet" href="../../metrika-optin.css?v=1"><script defer src="../../metrika-optin.js?v=20261219-choices2"></script></head>
+</head>
 <body class="venue-page">
-<header class="venue-nav portal-masthead"><div class="portal-topline"><a class="portal-brand" href="../../#home" aria-label="Главная страница сайта кураторов"><img src="../../pervye-vertical.svg" width="26" height="46" alt=""><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><button class="portal-secondary" type="button" id="showLogin" hidden>Управление</button><button class="portal-secondary" type="button" id="logout" hidden>Выйти</button><a class="portal-section-button" href="../../#home">Выбор раздела</a></nav></div></header>
+<header class="venue-nav portal-masthead"><div class="portal-topline"><a class="portal-brand" href="../../#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><button class="portal-secondary" type="button" id="showLogin" hidden>Управление</button><button class="portal-secondary" type="button" id="logout" hidden>Выйти</button><a class="portal-section-button" href="../../#home">Выбор раздела</a></nav></div></header>
 <main>
 <section class="venue-hero" aria-labelledby="visitTitle">
  <p class="eyebrow">РОССИЙСКИЙ ДЕТСКИЙ ДЕД МОРОЗ · ФОРМАТ № 1</p>
@@ -15,11 +15,11 @@
  <div class="venue-dates"><span>Заявки <strong>до 11 января</strong></span><span>Визиты <strong>до 14 января 2027 года</strong></span></div>
  <details class="venue-help"><summary>Условия и материалы</summary>
  <p>Поздравьте специалистов, которые работают в новогодние праздники. Выберите площадку, затем договоритесь с организацией и отметьте «Визит согласован». Дату можно указать позже. Если планы изменились, освободите площадку.</p>
- <nav aria-label="Материалы акции"><a href="../../calendar.html?card=russian-kids-santa-2026-2027#calendar">Условия акции и хештеги</a><a download href="../../materials/winter-cards-2026.pdf">Карточки для печати (PDF)</a><a download href="../../materials/winter-cards-2026.zip">Карточки по одной (ZIP)</a></nav>
+ <nav aria-label="Материалы акции"><a href="../../calendar.html?card=russian-kids-santa-2026-2027#calendar">Условия акции и хештеги</a><a href="../../materials/winter-print.html" target="_blank" rel="noopener">Памятки по форматам · печать / PDF</a></nav>
  <p class="hint">«Памятники» оставлены в окружном плане, но не в списке коллективов. Перед выбором «ПЧ» или «Пожарной части» в Кеми уточните, разные ли это подразделения.</p></details>
 </section>
 <section id="quickBox" class="venue-toolbar quick-box" aria-labelledby="quickTitle" hidden>
- <div class="venue-heading"><h2 id="quickTitle">Как закрепить площадку</h2><button id="showProposal" type="button">Предложить организацию</button></div>
+ <div class="venue-heading"><h2 id="quickTitle">Как закрепить площадку</h2><button id="showProposal" type="button" hidden>Предложить организацию</button></div>
  <p class="hint">Отметьте одну или несколько свободных организаций. Панель закрепления появится внизу и не сдвинет список.</p>
  <div id="quickPanel" class="quick-panel" aria-label="Закрепление выбранных площадок" hidden>
  <div class="quick-summary"><strong id="chosenCount"></strong><button id="clearPicked" type="button">Снять отметки</button><button id="closeNotice" type="button" aria-label="Закрыть сообщение" hidden>×</button></div>
@@ -39,7 +39,7 @@
   <label>Населённый пункт<select id="area"><option value="">Все населённые пункты</option></select></label>
   <label id="stateFilter">Показывать<select id="state" disabled><option value="">Все площадки</option><option value="free">Только свободные</option><option value="mine" hidden>Мои</option><option value="booked" hidden>Закреплённые</option></select></label>
  </div>
- <p class="hint" id="visibility">Свободную организацию можно закрепить без входа.</p>
+ <p class="hint" id="visibility">Свободную организацию можно закрепить без входа. Указывайте только учреждение из списка и дату. Не передавайте ФИО, контакты или данные детей.</p>
  <p id="availability" class="hint" role="status"></p>
  <p id="notice" role="status"></p>
 </div>
@@ -65,4 +65,4 @@
 <dialog id="login" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">Вход для управления записями</h2><button data-close type="button" aria-label="Закрыть">×</button></div><p id="selectionNote" class="hint" hidden></p>
 <form id="signin"><label>Электронная почта<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button></form><p id="loginNotice" role="status"></p></dialog>
 <dialog id="edit" aria-labelledby="editTitle"><div class="dialog-head"><h2 id="editTitle"></h2><button data-close type="button" aria-label="Закрыть">×</button></div><div id="editor"></div><p id="editNotice" role="status"></p></dialog>
-<script defer src="./visits.js?v=20261219-compact"></script></body></html>
+<script defer src="./visits.js?v=20261219-compact"></script><div class="legal-site-footer"><a href="../../legal.html">О сайте · контакты и обработка данных</a><span>Авторский информационный ресурс</span></div></body></html>

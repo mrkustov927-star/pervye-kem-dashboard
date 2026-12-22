@@ -238,3 +238,7 @@ html.embedded [data-monitor-view]{background:transparent}
   .portal-calendar-nav a{font-size:.8rem;font-weight:720;color:#284e93;padding:6px 8px;border-radius:7px;text-decoration:none}
   .portal-calendar-nav a:hover,.portal-calendar-nav a[aria-current="location"]{background:#e6eeff}
 }
+
+/* Independent information resource; no brand marks. */
+.legal-site-footer{display:flex;align-items:center;justify-content:center;gap:8px 18px;flex-wrap:wrap;padding:14px var(--kem-gutter);font:12px/1.45 system-ui,sans-serif;color:#53657a;text-align:center}.legal-site-footer a{color:#264c76;text-decoration:underline;text-underline-offset:2px}.portal-brand-name{border-left:0!important;padding-left:0!important}.portal-brand{gap:0}.portal-brand-name span{border-left:0!important;padding-left:0!important}.curator-home .legal-site-footer{padding-bottom:0}
+@media print{.legal-site-footer{display:none}}

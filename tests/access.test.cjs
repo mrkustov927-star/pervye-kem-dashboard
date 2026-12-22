@@ -88,3 +88,21 @@ test('the public build contains no data file, attachments, or server implementat
  assert.doesNotMatch(home,/href="\.\/planner\/(?:monitor|specialist)\/"/);
  const html=fs.readFileSync(path.join(root,'public/calendar.html'),'utf8');assert.match(html,/calendar-compact\.css/);assert.ok(fs.existsSync(path.join(root,'public/calendar-compact.css')));assert.doesNotMatch(html,/<script[^>]+src=["'][^"']*data\.js/);assert.match(html,/access\.js/);assert.match(html,/id="dashboard" hidden/);
 });
+test('analytics requests are disabled, including cached old page requests',async()=>{
+ const response=res();await admin(req('POST',{action:'count-analytics-choice',choice:'allow'}),response);
+ assert.equal(response.statusCode,410);
+});
+test('published information pages contain no branded logo images or active analytics and include the owner notice',()=>{
+ const base=path.join(root,'public');
+ for(const f of ['index.html','calendar.html','character-first/index.html','district-demo.html','admin/index.html']){
+  const html=fs.readFileSync(path.join(base,f),'utf8');
+  assert.doesNotMatch(html,/<img[^>]+(?:pervye-(?:vertical|logo)|logo-pervye|data:image\/png;base64)/i,f);
+  assert.doesNotMatch(html,/<script[^>]+metrika-optin\.js/i,f);
+  assert.match(html,/legal\.html/,f);
+ }
+ const policy=fs.readFileSync(path.join(base,'legal.html'),'utf8');
+ assert.match(policy,/ekustov@pervye\.ru/);
+ assert.match(policy,/не является официальным сайтом/);
+ for(const f of ['materials/winter-print.html','materials/rshv-print.html'])assert.ok(fs.existsSync(path.join(base,f)),f);
+ for(const f of ['materials/rshv-2027/cards.pdf','materials/winter-cards-2026.pdf','materials/calendar-pervykh-2026-12-junior.pdf'])assert.equal(fs.existsSync(path.join(base,f)),false,f);
+});

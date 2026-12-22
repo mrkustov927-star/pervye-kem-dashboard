@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./curator-site.css?v=1">
 <link rel="stylesheet" href="./kem-workspace.css?v=20261219-navigation">
 <style>#kindnessBanner[hidden], #kindnessBanner:has(#announcementTitle:empty):has(#announcementText:empty){display:none}</style>
-<link rel="stylesheet" href="./metrika-optin.css?v=1"><script defer src="./metrika-optin.js?v=20261219-choices2"></script><style>
+<style>
 #dashboard .season-access{margin-top:10px;margin-bottom:15px;scroll-margin-top:105px}
 #dashboard .season-access-heading{display:flex;align-items:baseline;justify-content:space-between;gap:7px;flex-wrap:wrap;margin:0 0 9px}
 #dashboard .season-access-heading h2{margin:0;font-size:clamp(18px,2vw,23px);line-height:1.2}
@@ -36,9 +36,9 @@
 @media(max-width:460px){#dashboard .season-projects-grid{grid-template-columns:minmax(0,1fr);gap:7px}#dashboard .season-projects-grid>a,#dashboard .season-project-combo{padding:10px 12px;gap:4px}#dashboard .season-access{margin-top:8px}}
 </style></head>
 <body class="kem-calendar">
-  <section class="curator-access" id="curatorAccess" hidden aria-labelledby="curatorTitle"><div class="curator-access-card"><img src="pervye-vertical.svg" alt="Первые" width="156" height="64" /><p class="curator-kicker">Кемский муниципальный округ</p><h1 class="portal-page-title" id="curatorTitle">Открываем материалы…</h1><p id="curatorMessage" role="status" aria-live="polite">Загружаем опубликованные материалы.</p><p><a class="workspace-home" href="./planner/guide/?v=open2">Перейти к заданиям первичек</a> · <a class="workspace-home" href="./">Выбор раздела</a></p><div id="loadRecovery" hidden><button class="workspace-home" id="retryContent" type="button">Повторить загрузку</button> <a class="workspace-home" href="./planner/connection.html">Проверить соединение</a></div></div></section>
+  <section class="curator-access" id="curatorAccess" hidden aria-labelledby="curatorTitle"><div class="curator-access-card"><p class="curator-kicker">Кемский муниципальный округ</p><h1 class="portal-page-title" id="curatorTitle">Открываем материалы…</h1><p id="curatorMessage" role="status" aria-live="polite">Загружаем опубликованные материалы.</p><p><a class="workspace-home" href="./planner/guide/?v=open2">Перейти к заданиям первичек</a> · <a class="workspace-home" href="./">Выбор раздела</a></p><div id="loadRecovery" hidden><button class="workspace-home" id="retryContent" type="button">Повторить загрузку</button> <a class="workspace-home" href="./planner/connection.html">Проверить соединение</a></div></div></section>
   <div id="dashboard" hidden>
-  <header class="site-header portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><img src="./pervye-vertical.svg" width="26" height="46" alt=""><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-calendar-nav" aria-label="Разделы календаря"><a href="#season-projects">Проекты сезона</a><a href="#now">Актуальное</a><a href="#calendar">Календарь</a><a href="#docs">Документы</a></nav><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
+  <header class="site-header portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-calendar-nav" aria-label="Разделы календаря"><a href="#season-projects">Проекты сезона</a><a href="#now">Актуальное</a><a href="#calendar">Календарь</a><a href="#docs">Документы</a></nav><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
 
   <nav class="desktop-sidebar" aria-label="Разделы рабочего кабинета">
     <span class="sidebar-caption">Рабочий кабинет</span>
@@ -107,13 +107,9 @@
       <div class="calendar-downloads">
         <div class="calendar-downloads-heading">
           <h2 id="calendar-pervykh-title">Календарь Первых</h2>
-          <p>Декабрь 2026 · Задания в PDF</p>
+          <p>Декабрь 2026 · Материалы организаторов</p>
         </div>
-        <ul class="calendar-download-list">
-          <li><a href="./materials/calendar-pervykh-2026-12-junior.pdf" download aria-label="Скачать PDF: детские сады и 1–4 классы">Детсады и 1–4 классы <span aria-hidden="true">↓</span></a></li>
-          <li><a href="./materials/calendar-pervykh-2026-12-middle.pdf" download aria-label="Скачать PDF: 5–8 классы">5–8 классы <span aria-hidden="true">↓</span></a></li>
-          <li><a href="./materials/calendar-pervykh-2026-12-senior.pdf" download aria-label="Скачать PDF: 9–11 классы, СПО и вузы">9–11 классы, СПО и вузы <span aria-hidden="true">↓</span></a></li>
-        </ul>
+        <ul class="calendar-download-list"><li><a href="https://будьвдвижении.рф/" target="_blank" rel="noopener noreferrer">Официальная платформа ↗</a></li><li>Выпуск для нужного возраста уточните у организатора или куратора.</li></ul>
       </div>
     </section>
 
@@ -255,7 +251,7 @@
   </div>
 
   <div id="primaryWorkspace" hidden>
-    <header class="site-header portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><img src="./pervye-vertical.svg" width="26" height="46" alt=""><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
+    <header class="site-header portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
     <main class="primary-workspace-main">
       <div class="wrap" id="primaryContent"></div>
     </main>
@@ -276,5 +272,5 @@
   <script src="connection.js"></script>
   <script src="calendar-reminders.js?v=20261209-audit-fixes-1"></script>
   <script src="access.js?v=20261209-audit-fixes-1"></script>
-</body>
+<div class="legal-site-footer"><a href="legal.html">О сайте · контакты и обработка данных</a><span>Авторский информационный ресурс</span></div></body>
 </html>

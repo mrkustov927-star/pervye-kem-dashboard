@@ -55,7 +55,7 @@
     </style>
   <link rel="stylesheet" href="./curator-site.css?v=1">
 <link rel="stylesheet" href="./kem-workspace.css?v=20261219-navigation"><style>body.kem-home:not(:has(#media:target)) .portal-masthead .portal-top-actions{display:none}</style>
-<link rel="stylesheet" href="./metrika-optin.css?v=1"><script defer src="./metrika-optin.js?v=20261219-choices2"></script><style>
+<style>
 /* Homepage: three primary destinations, a short outlook, and service shortcuts. */
 .kem-home #home .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,22px)}
 .kem-home #home .section-entry{min-width:0}
@@ -81,7 +81,7 @@
 @media(max-width:860px){.kem-home #home .section-entry nav>a{min-height:99px;grid-template-columns:32px minmax(0,1fr) 8px;padding:12px;gap:8px}.kem-home #home .section-entry nav>a svg{width:32px;height:32px;padding:5px}}
 @media(max-width:660px){.kem-home #home .section-entry nav,.kem-home .home-overview,.kem-home #home .home-service .links{grid-template-columns:minmax(0,1fr)}.kem-home #home .section-entry nav>a{min-height:68px;padding:10px 12px;font-size:16px}.kem-home .district-demo-entry{padding:14px;gap:6px}.kem-home .home-overview .today{padding:12px}.kem-home .home-service{margin-top:16px}}
 </style></head>
-<body class="kem-home"><header class="portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><img src="./pervye-vertical.svg" width="26" height="46" alt=""><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
+<body class="kem-home"><header class="portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
   <main class="curator-home" aria-label="Кабинет куратора">
     
     <section id="media" aria-labelledby="media-title">
@@ -117,6 +117,7 @@
     </section>
     <div id="home">
       <div class="home-heading"><h1 id="heading">Рабочий кабинет куратора</h1><span class="home-season">Сезон 2026–2027</span></div>
+      <p style="margin:0 0 14px;color:#52657a;font-size:13px">Авторский информационный ресурс · не официальный сайт Движения Первых</p>
       <div class="home-grid">
         <section class="section-entry" aria-label="Основные разделы">
           <nav aria-label="Разделы сайта">
@@ -136,8 +137,8 @@
       <section class="home-service" aria-labelledby="home-service-heading">
         <h2 id="home-service-heading">Быстрый доступ</h2>
         <div class="links">
-      <a href="./planner/curator-actions/">Мои задачи<small>Личный вход куратора</small></a>
-      <a href="./planner/teams.html">Рабочий план<small>Вход по паролю</small></a>
+      <a href="./planner/curator-actions/">Мои задачи<small>Только владелец</small></a>
+      <a href="./planner/teams.html">Рабочий план<small>Служебный вход владельца</small></a>
       <a href="./planner/guide/#monitor">Мониторинг первичек<small>Открытая сводка</small></a>
     </div>
       </section>
@@ -199,5 +200,5 @@
   }
  }catch{box.textContent='Не удалось обновить даты. Откройте календарь или повторите попытку.';const b=document.createElement('button');b.textContent='Обновить';b.onclick=()=>location.reload();box.append(' ',b)}
 })();
-</script></body>
+</script><div class="legal-site-footer"><a href="legal.html">О сайте · контакты и обработка данных</a><span>Авторский информационный ресурс</span></div></body>
 </html>

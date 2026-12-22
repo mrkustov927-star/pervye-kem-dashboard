@@ -297,13 +297,7 @@ module.exports = async function handler(req,res) {
   if (!configured()) return json(res,503,{ok:false,code:"NOT_CONFIGURED",error:"Админ-панель ещё не настроена."});
 
   const body = req.body || {};
-  if(body.action==="count-analytics-choice"){
-    if(req.headers.origin!=="https://mrkustov927-star.github.io" || !["allow","deny"].includes(body.choice) ||
-       Object.keys(body).length!==2)return json(res,400,{ok:false});
-    if(!acceptChoiceRequest())return json(res,429,{ok:false});
-    try{await analyticsChoice(body.choice);res.status(204);return res.end();}
-    catch{return json(res,503,{ok:false});}
-  }
+  if(body.action==="count-analytics-choice") return json(res,410,{ok:false,error:"Аналитика отключена."});
   if (body.action === "login") {
     const guard=loginGuard(req);
     if(!guard.ok){

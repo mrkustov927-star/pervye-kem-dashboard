@@ -110,8 +110,8 @@ function syncControls(){
  $('state').querySelector('[value="mine"]').hidden=!session||admin();
  $('state').querySelector('[value="booked"]').hidden=Boolean(session&&!admin());
  if(!session&&$('state').value==='mine')$('state').value='';
- $('admin').hidden=!admin();$('reviewPanel').hidden=!admin();$('logout').hidden=!session;$('showLogin').hidden=Boolean(session);
- $('visibility').textContent=session?'«Закреплено» означает, что площадку выбрали. Визит нужно согласовать отдельно.':'Свободную организацию можно закрепить без входа.';
+ $('admin').hidden=!admin();$('reviewPanel').hidden=!admin();$('showProposal').hidden=!admin();$('logout').hidden=!session;$('showLogin').hidden=Boolean(session);
+ $('visibility').textContent=session?'«Закреплено» означает, что площадку выбрали. Визит нужно согласовать отдельно.':'Свободную организацию можно закрепить без входа: только учреждение из списка и дата. Не передавайте персональные данные.';
 }
 function render(){
  const area=$('area').value, state=$('state').value, terms=normalize($('search').value).split(/\s+/).filter(Boolean);
@@ -156,7 +156,7 @@ function renderRow(place,b){
  return li;
 }
 function showLogin(name='',team=''){
- pending=name;pendingTeam=team;$('selectionNote').textContent=name?'Вы выбрали: '+(team?team+' · ':'')+name:'Войдите как куратор или специалист округа.';
+ pending=name;pendingTeam=team;$('selectionNote').textContent=name?'Вы выбрали: '+(team?team+' · ':'')+name:'Служебный вход только для владельца сайта.';
  $('selectionNote').hidden=false;$('loginNotice').textContent='';
  if(!$('login').open)$('login').showModal();$('email').focus();
 }
@@ -303,10 +303,11 @@ function syncProposalArea(){
 }
 $('proposedArea').onchange=syncProposalArea;
 $('showProposal').onclick=()=>{
+ if(!admin())return;
  $('proposalNotice').textContent='';if(!$('proposal').open)$('proposal').showModal();$('proposedName').focus();
 };
 $('proposePlace').onsubmit=async e=>{
- e.preventDefault();const button=e.submitter, n=$('proposedName').value.trim();
+ e.preventDefault();if(!admin())return;const button=e.submitter, n=$('proposedName').value.trim();
  const locality=$('proposedArea').value==='other'?$('proposalOther').value.trim():$('proposedArea').value;
  button.disabled=true;$('proposalNotice').textContent='Отправляем предложение…';
  try{

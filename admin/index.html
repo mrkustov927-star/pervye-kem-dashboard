@@ -8,22 +8,23 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./admin.css">
   <link rel="stylesheet" href="./visual.css">
-<link rel="stylesheet" href="../kem-workspace.css?v=20261219-navigation"></head>
+<link rel="stylesheet" href="../kem-workspace.css?v=20261219-navigation"><meta name="referrer" content="no-referrer"></head>
 <body class="kem-admin">
   <div class="admin-shell">
-    <header class="admin-header portal-masthead" id="adminHeader" hidden><div class="portal-topline"><a class="portal-brand" href="../#home" aria-label="Главная страница сайта кураторов"><img src="../pervye-vertical.svg" width="26" height="46" alt=""><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><button class="portal-secondary" type="button" id="openVisual" hidden>Вид сайта</button><button class="portal-secondary" type="button" id="openAnalyticsChoices" hidden>Статистика согласий</button><button class="portal-secondary" type="button" id="logoutBtn" hidden>Выйти</button><a class="portal-section-button" href="../#home">Выбор раздела</a></nav></div></header>
+    <header class="admin-header portal-masthead" id="adminHeader" hidden><div class="portal-topline"><a class="portal-brand" href="../#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><button class="portal-secondary" type="button" id="openVisual" hidden>Вид сайта</button><button class="portal-secondary" type="button" id="openAnalyticsChoices" hidden>Статистика согласий</button><button class="portal-secondary" type="button" id="logoutBtn" hidden>Выйти</button><a class="portal-section-button" href="../#home">Выбор раздела</a></nav></div></header>
 
     <dialog class="analytics-choices-dialog" id="analyticsChoices" aria-labelledby="analyticsChoicesTitle">
       <form method="dialog"><button class="secondary-btn" type="submit">Закрыть</button></form>
       <h2 id="analyticsChoicesTitle">Статистика согласий</h2>
-      <p>Явные ответы за 7 дней по московскому времени. Из одного браузера учитывается до одного согласия и одного отказа. Это число ответов, а не людей или визитов.</p>
+      <p>История явных ответов: аналитика отключена, новые ответы не собираются. Из одного браузера учитывается до одного согласия и одного отказа. Это число ответов, а не людей или визитов.</p>
       <p id="analyticsChoicesStatus" role="status"></p>
       <table id="analyticsChoicesTable" hidden><thead><tr><th scope="col">День</th><th scope="col">Согласились</th><th scope="col">Отказались</th></tr></thead><tbody></tbody></table>
     </dialog>
     <main>
       <section class="login-card login-minimal" id="loginCard">
-        <img class="login-logo" src="../pervye-logo.svg" alt="Первые">
-        <h1>Вход</h1>
+
+        <h1>Вход владельца</h1>
+        <p style="font-size:13px;color:#53657a">Служебный доступ только владельцу сайта. Регистрация других пользователей не предусмотрена. Не вводите персональные данные третьих лиц.</p>
         <form id="loginForm">
           <label class="sr-only" for="passwordInput">Пароль администратора</label>
           <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Пароль" required autofocus>
@@ -510,5 +511,5 @@
 
   <script src="./visual.js"></script>
   <script src="./admin.js?v=20261122-private"></script>
-</body>
+<div class="legal-site-footer"><a href="../legal.html">О сайте · контакты и обработка данных</a><span>Авторский информационный ресурс</span></div></body>
 </html>
