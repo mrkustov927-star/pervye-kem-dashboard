@@ -24,14 +24,6 @@
     nav a::after {content:'';width:7px;height:7px;border-top:2px solid #596d80;border-right:2px solid #596d80;transform:rotate(45deg)}
     svg {width:32px;height:32px;padding:5px;border-radius:8px;background:#edf3fc;color:#2759a5;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     nav a:nth-child(2) svg {background:#fff0f1;color:#b32135}
-    #media, #media:target + #home {display:none}
-    #media:target {display:block}
-    #media, #home {scroll-margin-top:120px}
-    .media-back {display:inline-block;color:#2759a5;padding:8px 0;margin-bottom:8px;font-weight:600}
-    #media p {margin:-4px 0 16px;color:#485c71;font-size:.9rem}
-    #media small {display:block;font-weight:450;color:#485c71;font-size:.83rem;margin-top:3px}
-    #media nav a {grid-template-columns:32px minmax(0,1fr) 14px;gap:10px;padding:11px;overflow-wrap:anywhere}
-    #media nav a::after {content:"↗";border:none;transform:none;width:auto;height:auto}
     nav a:nth-child(3) svg {color:#087269;background:#e2f6f3}
     nav a:nth-child(4) svg {color:#7745ae;background:#f3ecfd}
     nav a:nth-child(5) svg {color:#985511;background:#fff1dc}
@@ -54,15 +46,14 @@
     @media(max-width:420px){body{padding:6px}main.curator-home{padding:14px}#home nav a{gap:7px;padding:9px}}
     </style>
   <link rel="stylesheet" href="./curator-site.css?v=1">
-<link rel="stylesheet" href="./kem-workspace.css?v=20261219-navigation"><style>body.kem-home:not(:has(#media:target)) .portal-masthead .portal-top-actions{display:none}</style>
+<link rel="stylesheet" href="./kem-workspace.css?v=20261219-navigation"><style>body.kem-home .portal-masthead .portal-top-actions{display:none}</style>
 <style>
-/* Homepage: three primary destinations, a short outlook, and service shortcuts. */
+/* Homepage: two primary destinations, a short outlook, and monitoring. */
 .kem-home #home .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,22px)}
 .kem-home #home .section-entry{min-width:0}
-.kem-home #home .section-entry nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kem-home #home .section-entry nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .kem-home #home .section-entry nav>a{min-height:112px;padding:16px 15px;grid-template-columns:42px minmax(0,1fr) 10px;gap:12px;font-size:clamp(15px,1.35vw,20px);border-inline-start:4px solid var(--kem-blue);background:linear-gradient(130deg,#fff 0%,#f2f6ff 100%);}
 .kem-home #home .section-entry nav>a:nth-child(2){border-inline-start-color:var(--kem-red);background:linear-gradient(130deg,#fff,#fff3f4)}
-.kem-home #home .section-entry nav>a:nth-child(3){border-inline-start-color:#247d72;background:linear-gradient(130deg,#fff,#edf8f5)}
 .kem-home #home .section-entry nav>a svg{width:42px;height:42px;padding:8px}
 .kem-home #home .section-entry nav>a small{font-size:13px;line-height:1.4;margin-top:5px}
 .kem-home #home .section-entry nav>a:hover{background:#eaf1ff;border-color:#93b3ea;text-decoration:none}
@@ -76,7 +67,7 @@
 .kem-home .demo-arrow{margin-top:6px;font-size:13px;font-weight:700;color:#2859a2}
 .kem-home .home-service{margin-top:clamp(16px,2vw,25px);padding-top:14px;border-top:1px solid var(--kem-line)}
 .kem-home .home-service h2{font-size:14px;color:#50617b;margin:0 0 8px}
-.kem-home #home .home-service .links{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kem-home #home .home-service .links{grid-template-columns:minmax(0,1fr)}
 .kem-home #home .home-service .links>a{grid-column:auto;min-height:48px;font-size:14px;background:#f5f8ff}
 @media(max-width:860px){.kem-home #home .section-entry nav>a{min-height:99px;grid-template-columns:32px minmax(0,1fr) 8px;padding:12px;gap:8px}.kem-home #home .section-entry nav>a svg{width:32px;height:32px;padding:5px}}
 @media(max-width:660px){.kem-home #home .section-entry nav,.kem-home .home-overview,.kem-home #home .home-service .links{grid-template-columns:minmax(0,1fr)}.kem-home #home .section-entry nav>a{min-height:68px;padding:10px 12px;font-size:16px}.kem-home .district-demo-entry{padding:14px;gap:6px}.kem-home .home-overview .today{padding:12px}.kem-home .home-service{margin-top:16px}}
@@ -84,15 +75,7 @@
 <body class="kem-home"><header class="portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
   <main class="curator-home" aria-label="Кабинет куратора">
     
-    <section id="media" aria-labelledby="media-title">
-      
-      <p class="portal-kicker">МАТЕРИАЛЫ ДЛЯ МЕРОПРИЯТИЙ</p><h1 class="portal-page-title" id="media-title">Медиатека Первых</h1>
-      <p>Ссылки на официальные материалы. Другие подборки временно недоступны до проверки оснований публикации.</p>
-      <nav aria-label="Материалы для мероприятий">
-        <a href="https://будьвдвижении.рф/" target="_blank" rel="noopener noreferrer"><span>Официальная платформа Движения Первых<small>Актуальные материалы и документы организатора</small></span></a>
-        <a href="./calendar.html#calendar-pervykh"><span>Календарь Первых<small>Оригиналы декабрьских материалов по возрастам</small></span></a>
-      </nav>
-    </section>
+    
     <div id="home">
       <div class="home-heading"><h1 id="heading">Рабочий кабинет куратора</h1><span class="home-season">Сезон 2026–2027</span></div>
       <p style="margin:0 0 14px;color:#52657a;font-size:13px">Авторский информационный ресурс · не официальный сайт Движения Первых</p>
@@ -101,7 +84,6 @@
           <nav aria-label="Разделы сайта">
       <a href="./calendar.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4h3"/></svg><span>Акции и мероприятия<small>Календарь, сроки и документы</small></span></a>
       <a href="./planner/guide/?v=open2"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/></svg><span>Конкурс первичных отделений<small>Задания, чек-листы и рекомендуемые акции</small></span></a>
-      <a href="#media"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7V4h6l3 3h9v13H3V7h9M10 11l5 3-5 3z"/></svg><span>Медиатека Первых<small>Брендбуки, презентации, видео, таймеры и музыка</small></span></a>
     </nav>
         </section>
         <div class="home-overview">
@@ -128,6 +110,7 @@
     function followBookmark() {
       const query = new URLSearchParams(location.search);
       const hash = location.hash;
+      if (hash === '#media') { history.replaceState(null, '', location.pathname + location.search + '#home'); return; }
       if (hash === '#home') return;
       if (hash === '#primary' || query.get('card') === 'primary-contest') {
         location.replace('./planner/guide/?v=open2');

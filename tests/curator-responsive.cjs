@@ -27,19 +27,21 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await p.clock.setFixedTime(new Date('2026-12-18T12:00:00+03:00'));
    const widthOK=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2);
    await p.route('**/planner/winter-visits/summary.json*',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({places:[{name:'Пример (Кемь)',occupied:true}],asOf:'2026-12-23T00:00:00Z'})}));
-   for(const route of ['/#media','/planner/guide/','/planner/monitor/','/planner/winter-visits/','/character-first/','/planner/teams.html','/planner/curator-actions/','/planner/specialist/']){
+   for(const route of ['/planner/guide/','/planner/monitor/','/planner/winter-visits/','/character-first/','/planner/teams.html','/planner/curator-actions/','/planner/specialist/']){
     await p.goto(base+route);
     const section=p.locator('.portal-masthead .portal-section-button:visible');
     await section.waitFor();
     assert.equal(await section.textContent(),'Выбор раздела',route);
     assert.equal(await section.evaluate(el=>new URL(el.href).pathname+new URL(el.href).hash),'/#home',route);
     assert.ok(await section.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.height>=42;}),route+' '+viewport.width);
-    if(route==='/#media'){await section.click();await p.locator('#home').waitFor({state:'visible'});}
+
    }
 
    await p.goto(base+'/');await p.locator('#dates a').first().waitFor();
    assert.ok(await widthOK(),'Home overflow '+viewport.width);
-   assert.equal(await p.locator('.home-grid nav a').count(),3);
+   assert.equal(await p.locator('.home-grid nav a').count(),2);
+   assert.equal(await p.locator('#media, a[href="#media"]').count(),0);
+   await p.goto(base+'/#media'); await p.locator('#home').waitFor({state:'visible'}); assert.ok(p.url().endsWith('#home'));
    assert.equal(await p.locator('#home a[href*="winter-visits"]').count(),0);
    assert.equal(await p.locator('#home .section-entry a[href*="?card="]').count(),0);
    assert.match(await p.locator('.district-demo-entry').innerText(),/ДЕМОНСТРАЦИОННАЯ ВЕРСИЯ/);
