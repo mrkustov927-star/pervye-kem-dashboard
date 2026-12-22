@@ -14,14 +14,35 @@
   <link rel="stylesheet" href="./curator-site.css?v=1">
 <link rel="stylesheet" href="./kem-workspace.css?v=20261219-navigation">
 <style>#kindnessBanner[hidden], #kindnessBanner:has(#announcementTitle:empty):has(#announcementText:empty){display:none}</style>
-<link rel="stylesheet" href="./metrika-optin.css?v=1"><script defer src="./metrika-optin.js?v=20261219-choices2"></script></head>
+<link rel="stylesheet" href="./metrika-optin.css?v=1"><script defer src="./metrika-optin.js?v=20261219-choices2"></script><style>
+#dashboard .season-access{margin-top:10px;margin-bottom:15px;scroll-margin-top:105px}
+#dashboard .season-access-heading{display:flex;align-items:baseline;justify-content:space-between;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+#dashboard .season-access-heading h2{margin:0;font-size:clamp(18px,2vw,23px);line-height:1.2}
+#dashboard .season-access-heading>span{font-size:12px;color:#4a607c}
+#dashboard .season-projects-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#dashboard .season-projects-grid>a,#dashboard .season-project-combo{display:flex;flex-direction:column;min-width:0;gap:6px;padding:13px 14px;border:1px solid #d7e2f4;border-top:3px solid #3366cc;border-radius:13px;background:linear-gradient(145deg,#fff,#f2f6ff);text-decoration:none;color:#172a43;box-shadow:0 2px 9px #17365b0a}
+#dashboard .season-projects-grid>a:nth-child(2){border-top-color:#d90912}
+#dashboard .season-projects-grid>a:nth-child(3){border-top-color:#268174}
+#dashboard .season-project-combo{border-top-color:#7254bb}
+#dashboard .season-project-combo>a:first-child{display:flex;flex-direction:column;gap:6px;color:inherit;text-decoration:none}
+#dashboard .season-projects-grid strong{font-size:15px;line-height:1.26}
+#dashboard .season-projects-grid small{display:block;line-height:1.35;color:#4a607c;font-size:12px;font-weight:500}
+#dashboard .season-projects-grid a>span{color:#2859a2;font-size:12px;font-weight:700;margin-top:auto}
+#dashboard .season-projects-grid>a:hover,#dashboard .season-project-combo:hover{border-color:#96b0df;background:#edf4ff}
+#dashboard .season-control{display:block;border-top:1px solid #d7e2f4;padding-top:7px;margin-top:auto;color:#2859a2;font-size:12px;font-weight:650;text-decoration:none}
+#dashboard .season-winter{width:100%;margin:10px 0 0;scroll-margin-top:105px}
+#dashboard .season-winter .winter-link{min-height:58px}
+@media(max-width:920px){#dashboard .season-projects-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){#dashboard .season-projects-grid{grid-template-columns:minmax(0,1fr);gap:7px}#dashboard .season-projects-grid>a,#dashboard .season-project-combo{padding:10px 12px;gap:4px}#dashboard .season-access{margin-top:8px}}
+</style></head>
 <body class="kem-calendar">
   <section class="curator-access" id="curatorAccess" hidden aria-labelledby="curatorTitle"><div class="curator-access-card"><img src="pervye-vertical.svg" alt="Первые" width="156" height="64" /><p class="curator-kicker">Кемский муниципальный округ</p><h1 class="portal-page-title" id="curatorTitle">Открываем материалы…</h1><p id="curatorMessage" role="status" aria-live="polite">Загружаем опубликованные материалы.</p><p><a class="workspace-home" href="./planner/guide/?v=open2">Перейти к заданиям первичек</a> · <a class="workspace-home" href="./">Выбор раздела</a></p><div id="loadRecovery" hidden><button class="workspace-home" id="retryContent" type="button">Повторить загрузку</button> <a class="workspace-home" href="./planner/connection.html">Проверить соединение</a></div></div></section>
   <div id="dashboard" hidden>
-  <header class="site-header portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><img src="./pervye-vertical.svg" width="26" height="46" alt=""><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-calendar-nav" aria-label="Разделы календаря"><a href="#now">Актуальное</a><a href="#calendar">Календарь</a><a href="#docs">Документы</a></nav><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div><div class="wrap winter-header"><a class="winter-link" href="./planner/winter-visits/"><span>Выбор площадок для поздравлений</span><b aria-hidden="true">→</b></a></div></header>
+  <header class="site-header portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><img src="./pervye-vertical.svg" width="26" height="46" alt=""><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-calendar-nav" aria-label="Разделы календаря"><a href="#season-projects">Проекты сезона</a><a href="#now">Актуальное</a><a href="#calendar">Календарь</a><a href="#docs">Документы</a></nav><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
 
   <nav class="desktop-sidebar" aria-label="Разделы рабочего кабинета">
     <span class="sidebar-caption">Рабочий кабинет</span>
+    <a href="#season-projects">Проекты сезона</a>
     <a href="#now">Актуальное <span data-nav-count="now"></span></a>
     <a href="#calendar">Календарь <span data-nav-count="calendar"></span></a>
     <a href="#docs">Документы <span data-nav-count="docs"></span></a>
@@ -69,6 +90,17 @@
           <a class="overview-calendar" href="#calendar">Все даты в календаре →</a>
         </aside>
       </div>
+    </section>
+
+    <section class="wrap season-access" id="season-projects" aria-labelledby="season-projects-title">
+      <div class="season-access-heading"><h2 id="season-projects-title">Проекты сезона 2026–2027</h2><span>Инструкции, условия и сроки</span></div>
+      <div class="season-projects-grid">
+        <a href="./calendar.html?card=rshv-2026-2027#calendar"><strong>Российская школьная весна</strong><small>Заявки до 18 января · спецконкурсы до 29 января</small><span>Открыть →</span></a>
+        <a href="./calendar.html?card=zarnitsa-iv-2027#calendar"><strong>Зарница 2.0</strong><small>IV сезон · заявки отрядов до 1 марта</small><span>Открыть →</span></a>
+        <a href="./calendar.html?card=science-clubs-2027#calendar"><strong>Научные клубы Первых</strong><small>Занятия до 20 июня · итоговое задание до 31 июля</small><span>Открыть →</span></a>
+        <div class="season-project-combo"><a href="./calendar.html?card=character-first-karelia-2026-2027#calendar"><strong>Характер Первых</strong><small>Заявки до 1 марта · условия и награды</small><span>Открыть →</span></a><a class="season-control" href="./character-first/">Контроль сроков и отчётов →</a></div>
+      </div>
+      <div class="winter-header season-winter" id="venues"><a class="winter-link" href="./planner/winter-visits/"><span><small class="winter-label">Новогодняя акция · формат № 1</small>Выбор площадок для поздравлений<small>Посмотреть список и закрепить площадку</small></span><b aria-hidden="true">→</b></a></div>
     </section>
 
     <section class="wrap" id="calendar-pervykh" aria-labelledby="calendar-pervykh-title">

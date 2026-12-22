@@ -39,12 +39,19 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
 
    await p.goto(base+'/');await p.locator('#dates a').first().waitFor();
    assert.ok(await widthOK(),'Home overflow '+viewport.width);
-   assert.equal(await p.locator('.home-grid nav a').count(),4);
+   assert.equal(await p.locator('.home-grid nav a').count(),3);
+   assert.equal(await p.locator('#home a[href*="winter-visits"]').count(),0);
+   assert.equal(await p.locator('#home .section-entry a[href*="?card="]').count(),0);
+   assert.match(await p.locator('.district-demo-entry').innerText(),/ДЕМОНСТРАЦИОННАЯ ВЕРСИЯ/);
+   assert.ok(await p.locator('.home-service').evaluate(el=>el.getBoundingClientRect().top>document.querySelector('.home-overview').getBoundingClientRect().bottom));
    await p.goto(base+'/calendar.html?month=2027-01#calendar');
    await p.locator('#dashboard').waitFor({state:'visible'});
    assert.equal(await p.locator('[data-month][aria-pressed="true"]').getAttribute('data-month'),'2027-01');
    assert.ok(await widthOK(),'Calendar overflow '+viewport.width);
    assert.match(await p.locator('#siteUpdatedAt').textContent(),/Опубликовано/);
+   assert.equal(await p.locator('.season-projects-grid a[href*="?card="]').count(),4);
+   assert.equal(await p.locator('#venues a[href*="winter-visits"]').count(),1);
+   assert.ok(await p.locator('#venues').isVisible());
    await p.goto(base+'/calendar.html?card=dec-2026-new-year-each-home#calendar');
    await p.locator('#detailModal').waitFor({state:'visible'});
    assert.ok(await p.locator('.modal-card').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2;}),'Modal exceeds viewport '+viewport.width);

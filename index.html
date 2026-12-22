@@ -56,13 +56,30 @@
   <link rel="stylesheet" href="./curator-site.css?v=1">
 <link rel="stylesheet" href="./kem-workspace.css?v=20261219-navigation"><style>body.kem-home:not(:has(#media:target)) .portal-masthead .portal-top-actions{display:none}</style>
 <link rel="stylesheet" href="./metrika-optin.css?v=1"><script defer src="./metrika-optin.js?v=20261219-choices2"></script><style>
-.season-projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.home-main .district-link,.season-projects a{display:block;padding:14px 16px;border-radius:15px;font-size:17px;font-weight:750;line-height:1.25;text-decoration:none;background:#fff;color:#142849;border:1px solid #d6e1ef}
-.home-main .district-link{background:#174582;color:white;border-color:#174582}
-.season-projects small,.home-main .district-link small{display:block;margin-top:5px;font-size:13px;font-weight:500;line-height:1.4;color:#48607d}
-.home-main .district-link small{color:#f0f5ff}
-.season-projects a:hover,.home-main .district-link:hover{border-color:#cf1832;box-shadow:0 2px 9px #19386320}
-@media(max-width:550px){.season-projects{grid-template-columns:1fr}}
+/* Homepage: three primary destinations, a short outlook, and service shortcuts. */
+.kem-home #home .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,22px)}
+.kem-home #home .section-entry{min-width:0}
+.kem-home #home .section-entry nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kem-home #home .section-entry nav>a{min-height:112px;padding:16px 15px;grid-template-columns:42px minmax(0,1fr) 10px;gap:12px;font-size:clamp(15px,1.35vw,20px);border-inline-start:4px solid var(--kem-blue);background:linear-gradient(130deg,#fff 0%,#f2f6ff 100%);}
+.kem-home #home .section-entry nav>a:nth-child(2){border-inline-start-color:var(--kem-red);background:linear-gradient(130deg,#fff,#fff3f4)}
+.kem-home #home .section-entry nav>a:nth-child(3){border-inline-start-color:#247d72;background:linear-gradient(130deg,#fff,#edf8f5)}
+.kem-home #home .section-entry nav>a svg{width:42px;height:42px;padding:8px}
+.kem-home #home .section-entry nav>a small{font-size:13px;line-height:1.4;margin-top:5px}
+.kem-home #home .section-entry nav>a:hover{background:#eaf1ff;border-color:#93b3ea;text-decoration:none}
+.kem-home .home-overview{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.kem-home .home-overview .today{margin:0;padding:16px;min-width:0}
+.kem-home .district-demo-entry{display:flex;flex-direction:column;justify-content:center;gap:9px;align-items:flex-start;padding:19px;border:1px solid var(--kem-line);border-radius:var(--kem-radius);color:#173961;background:linear-gradient(145deg,#f2f6ff,#fff);text-decoration:none;min-width:0}
+.kem-home .district-demo-entry:hover{border-color:#86a9e5;background:#edf4ff;text-decoration:none!important}
+.kem-home .district-demo-entry strong{font-size:clamp(19px,2vw,24px);line-height:1.2}
+.kem-home .district-demo-entry small{font-size:13px;color:#4a607c;line-height:1.4}
+.kem-home .demo-tag{font-size:10px;font-weight:750;letter-spacing:.045em;color:#2b5194;background:#e2ecff;border-radius:6px;padding:5px 7px}
+.kem-home .demo-arrow{margin-top:6px;font-size:13px;font-weight:700;color:#2859a2}
+.kem-home .home-service{margin-top:clamp(16px,2vw,25px);padding-top:14px;border-top:1px solid var(--kem-line)}
+.kem-home .home-service h2{font-size:14px;color:#50617b;margin:0 0 8px}
+.kem-home #home .home-service .links{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kem-home #home .home-service .links>a{grid-column:auto;min-height:48px;font-size:14px;background:#f5f8ff}
+@media(max-width:860px){.kem-home #home .section-entry nav>a{min-height:99px;grid-template-columns:32px minmax(0,1fr) 8px;padding:12px;gap:8px}.kem-home #home .section-entry nav>a svg{width:32px;height:32px;padding:5px}}
+@media(max-width:660px){.kem-home #home .section-entry nav,.kem-home .home-overview,.kem-home #home .home-service .links{grid-template-columns:minmax(0,1fr)}.kem-home #home .section-entry nav>a{min-height:68px;padding:10px 12px;font-size:16px}.kem-home .district-demo-entry{padding:14px;gap:6px}.kem-home .home-overview .today{padding:12px}.kem-home .home-service{margin-top:16px}}
 </style></head>
 <body class="kem-home"><header class="portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><img src="./pervye-vertical.svg" width="26" height="46" alt=""><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
   <main class="curator-home" aria-label="Кабинет куратора">
@@ -101,27 +118,29 @@
     <div id="home">
       <div class="home-heading"><h1 id="heading">Рабочий кабинет куратора</h1><span class="home-season">Сезон 2026–2027</span></div>
       <div class="home-grid">
-        <aside class="home-side" aria-label="Ближайшие даты и сезонная акция"><section class="today">
+        <section class="section-entry" aria-label="Основные разделы">
+          <nav aria-label="Разделы сайта">
+      <a href="./calendar.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4h3"/></svg><span>Акции и мероприятия<small>Календарь, сроки и документы</small></span></a>
+      <a href="./planner/guide/?v=open2"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/></svg><span>Конкурс первичных отделений<small>Задания, чек-листы и рекомендуемые акции</small></span></a>
+      <a href="#media"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7V4h6l3 3h9v13H3V7h9M10 11l5 3-5 3z"/></svg><span>Медиатека Первых<small>Брендбуки, презентации, видео, таймеры и музыка</small></span></a>
+    </nav>
+        </section>
+        <div class="home-overview">
+          <section class="today">
       <h2>Ближайшие даты <a href="./calendar.html#week">Календарь на неделю →</a></h2>
       <div id="dates" role="status">Все даты доступны в разделе «Акции и мероприятия».</div>
-    </section><div class="winter-home"><a class="winter-link" href="./planner/winter-visits/"><span><small class="winter-label">Новогодняя акция · формат № 1</small>Выбор площадок для поздравлений<small>Посмотреть список и закрепить площадку</small></span><b aria-hidden="true">→</b></a></div></aside>
-        <div class="home-main"><h2 class="section-title">Быстрый доступ</h2><div class="links">
+    </section>
+          <a class="district-demo-entry" href="./district-demo.html" target="_blank" rel="noopener"><span class="demo-tag">ДЕМОНСТРАЦИОННАЯ ВЕРСИЯ</span><strong>Календарь событий округа</strong><small>Общие культурные и воспитательные мероприятия</small><span class="demo-arrow" aria-hidden="true">Открыть ↗</span></a>
+        </div>
+      </div>
+      <section class="home-service" aria-labelledby="home-service-heading">
+        <h2 id="home-service-heading">Быстрый доступ</h2>
+        <div class="links">
       <a href="./planner/curator-actions/">Мои задачи<small>Личный вход куратора</small></a>
       <a href="./planner/teams.html">Рабочий план<small>Вход по паролю</small></a>
       <a href="./planner/guide/#monitor">Мониторинг первичек<small>Открытая сводка</small></a>
-    </div><a class="district-link" href="./district-demo.html" target="_blank" rel="noopener">Календарь событий округа ↗<small>Культурные и воспитательные события • Демоверсия</small></a>
-<h2 class="section-title">Проекты сезона 2026/27</h2>
-<div class="season-projects"><a href="./calendar.html?card=rshv-2026-2027#calendar">Российская школьная весна<small>Заявки до 18 января, спецконкурсы до 29 января</small></a>
-<a href="./calendar.html?card=zarnitsa-iv-2027#calendar">Зарница 2.0<small>IV сезон • Заявки отрядов до 1 марта</small></a>
-<a href="./calendar.html?card=science-clubs-2027#calendar">Научные клубы Первых<small>Занятия до 20 июня, итоговое задание до 31 июля</small></a>
-<a href="./calendar.html?card=character-first-karelia-2026-2027#calendar">Характер Первых<small>Заявки до 1 марта • Задания и награды</small></a></div>
-<h2 class="section-title">Разделы сайта</h2><nav aria-label="Разделы сайта">
-      <a href="./calendar.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4h3"/></svg><span>Акции и мероприятия<small>Календарь, сроки и документы</small></span></a>
-      <a href="./planner/guide/?v=open2"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/></svg><span>Конкурс первичных отделений<small>Задания, чек-листы и рекомендуемые акции</small></span></a>
-      <a href="./character-first/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M5 16V9m7 7V4m7 12V7"/><path d="M3 19h18"/></svg><span>Характер Первых · контроль сроков<small>Регистрация, активности и отчёты</small></span></a>
-      <a href="#media"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7V4h6l3 3h9v13H3V7h9M10 11l5 3-5 3z"/></svg><span>Медиатека Первых<small>Брендбуки, презентации, видео, таймеры и музыка</small></span></a>
-    </nav></div>
-      </div>
+    </div>
+      </section>
     </div>
     <small class="curator-site-credit">Авторская разработка Кустова Е. В., специалиста Движения Первых по организации работы в Кемском муниципальном округе.</small>
   </main>
@@ -146,7 +165,6 @@
 (async()=>{
  const box=document.getElementById('dates');
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
- if(today>'2027-01-14')document.querySelector('.winter-home')?.remove();
  box.textContent='Загружаем даты…';
  try{
   const embedded=document.querySelector('#calendarPublicData');
@@ -159,17 +177,25 @@
    const candidates=entries.flatMap(([field,label,kind],rank)=>{
     const date=item[field];if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||seen.has(date))return [];
     seen.add(date);return [{date,label,kind,rank,item}];
-   }).sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);
+   });
+   // Include upcoming stage deadlines even after the parent project's application closed.
+   for(const stage of item.stages||[]){
+    for(const [field,suffix,kind,rank] of [['end','Срок этапа','deadline',0],['start','Начало этапа','start',4]]){
+     const date=stage[field];if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||seen.has(date))continue;
+     seen.add(date);candidates.push({date,label:stage.kind==='event'?'Событие':suffix,kind:stage.kind==='event'?'event':kind,rank,item,title:stage.title||item.title});
+    }
+   }
+   candidates.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);
    if(candidates.length)rows.push(candidates[0]);
   }
   rows.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);
   box.textContent=rows.length?'':'Ближайших дат пока нет.';
-  for(const {date,label,kind,item} of rows.slice(0,4)){
+  for(const {date,label,kind,item,title} of rows.slice(0,4)){
    const a=document.createElement('a'),time=document.createElement('time');
    a.dataset.kind=kind;
    a.href='./calendar.html?card='+encodeURIComponent(item.id)+'#calendar';
    time.dateTime=date;time.textContent=date===today?'Сегодня':new Date(date+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'});
-   a.append(time,label+' · '+item.title);box.append(a);
+   a.append(time,label+' · '+(title||item.title));box.append(a);
   }
  }catch{box.textContent='Не удалось обновить даты. Откройте календарь или повторите попытку.';const b=document.createElement('button');b.textContent='Обновить';b.onclick=()=>location.reload();box.append(' ',b)}
 })();
