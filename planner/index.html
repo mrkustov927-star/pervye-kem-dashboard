@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Конкурс первичных отделений</title>
   <script>
-    const tab = ['#assignments', '#checklists', '#ded', '#dashboard', '#monitor'].includes(location.hash) ? (location.hash==='#dashboard'?'#monitor':location.hash) : '';
+    const tab = ['#assignments', '#checklists', '#ded', '#dashboard', '#monitor'].includes(location.hash) ? (['#dashboard','#monitor'].includes(location.hash)?'#assignments':location.hash) : '';
     const target = 'guide/?v=open2' + tab;
     const directory = location.pathname.replace(/(?:\/index\.html)?\/?$/, '/');
     location.replace(directory + target);

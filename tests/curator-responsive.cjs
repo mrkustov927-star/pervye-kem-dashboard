@@ -45,7 +45,7 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    assert.equal(await p.locator('#home a[href*="winter-visits"]').count(),0);
    assert.equal(await p.locator('#home .section-entry a[href*="?card="]').count(),0);
    assert.match(await p.locator('.district-demo-entry').innerText(),/ДЕМОНСТРАЦИОННАЯ ВЕРСИЯ/);
-   assert.ok(await p.locator('.home-service').evaluate(el=>el.getBoundingClientRect().top>document.querySelector('.home-overview').getBoundingClientRect().bottom));
+   assert.equal(await p.locator('.home-service').count(),0);
    await p.goto(base+'/calendar.html?month=2027-01#calendar');
    await p.locator('#dashboard').waitFor({state:'visible'});
    assert.equal(await p.locator('[data-month][aria-pressed="true"]').getAttribute('data-month'),'2027-01');
@@ -87,7 +87,7 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    assert.ok(await page.locator('#dates a').count()>0);
    await page.goto(base+'/planner/guide/#assignments');
    await page.locator('#detail h2').waitFor();
-   assert.equal(await page.locator('#sections a').count(),4);
+   assert.equal(await page.locator('#sections a').count(),3);
    assert.equal(await page.locator('#sections a[href="#dashboard"]').count(),0);
    const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'Page overflow at '+viewport.width+' / '+page.url());
    await noOverflow();
@@ -109,30 +109,7 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await page.locator('.ded-months button').nth(1).click();
    await page.locator('.ded-card').first().waitFor();
    await noOverflow();
-   await page.locator('#sections a[href="#monitor"]').click();
-   const frame=page.frameLocator('#monitorFrame');
-   await frame.locator('#workspace').waitFor({state:'visible'});
-   assert.equal(await frame.locator('.update-note').innerText(),'Опубликованная сводка · без подключения к рабочей базе');
-   assert.ok(await frame.locator('#matrix').isVisible());
-   assert.equal(await frame.locator('#matrix tbody tr').count(),2);
-   assert.equal(await frame.locator('#matrix button.tile').count(),0);
-   assert.ok(!(await frame.locator('#workPanel').isVisible()));
-   assert.ok(!(await frame.locator('#journalPanel').isVisible()));
-   if(mobile){
-    assert.ok(await frame.locator('.summary-mobile-hint').isVisible());
-    assert.ok(await frame.locator('.desktop-matrix').evaluate(el=>el.scrollWidth>el.clientWidth));
-   }
-   await frame.locator('#league').selectOption('lo');
-   assert.equal(await frame.locator('#matrix tbody tr').count(),1);
-   const exported=page.waitForEvent('download',{timeout:8000});
-   await frame.locator('#downloadSummary').click();
-   const csv=fs.readFileSync(await (await exported).path(),'utf8');
-   assert.ok(csv.includes('Детский сад — пример')&&!csv.includes('Кемская школа — пример'));
-   await page.locator('#sections a[href="#assignments"]').click();
-   currentFixture.teams[1].tasks[0].counts.verified=9;
-   await page.locator('#sections a[href="#monitor"]').click();
-   await frame.locator('#matrix tbody tr td.task').first().locator('strong').filter({hasText:'✓ 9'}).waitFor();
-   assert.equal(await frame.locator('#league').inputValue(),'lo');
+   assert.equal(await page.locator('#monitorFrame, #sections a[href="#monitor"]').count(),0);
    await noOverflow();
    await page.goto(base+'/planner/guide/?league=lo&task=2#assignments');
    await page.locator('#detail h2').waitFor();
@@ -176,8 +153,8 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    assert.deepEqual(coverage,{lv:25,pl:26,lo:16});
    await noOverflow();
    await page.goto(base+'/planner/guide/#dashboard');
-   await page.locator('#monitor').waitFor({state:'visible'});
-   assert.ok(page.url().endsWith('#monitor'));
+   await page.locator('#assignments').waitFor({state:'visible'});
+   assert.ok(page.url().endsWith('#assignments'));
    assert.deepEqual(errors,[],'Browser errors at '+viewport.width);
    await page.close();
    console.log('Curator responsive browser test passed:',viewport.width+'×'+viewport.height);

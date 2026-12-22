@@ -113,7 +113,9 @@ test('public release contains no active password forms or remote backend scripts
    const html=fs.readFileSync(path.join(base,f),'utf8');assert.doesNotMatch(html,/type=["']password|auth\/v1/i,f);
  }
  for(const f of ['admin/admin.js','planner/login.js','connection.js','planner/curator-actions/actions.js','planner/specialist/specialist.js','planner/planner.js'])assert.equal(fs.existsSync(path.join(base,f)),false,f);
- for(const f of ['access.js','planner/monitor/monitor.js','planner/winter-visits/visits.js'])assert.doesNotMatch(fs.readFileSync(path.join(base,f),'utf8'),/supabase\.co|vercel\.app|auth\/v1/i,f);
+ for(const f of ['access.js','planner/winter-visits/visits.js'])assert.doesNotMatch(fs.readFileSync(path.join(base,f),'utf8'),/supabase\.co|vercel\.app|auth\/v1/i,f);
  const v=JSON.parse(fs.readFileSync(path.join(base,'planner/winter-visits/summary.json'),'utf8'));assert.ok(v.places.length>=49);assert.ok(v.places.every(p=>Object.keys(p).sort().join(',')==='name,occupied'));
  const docs=JSON.parse(fs.readFileSync(path.join(base,'calendar-public.json'),'utf8')).documents;assert.ok(docs.filter(x=>x.url.startsWith('https://s3.будьвдвижении.рф/answers/')).length===3);
 });
+
+test('monitor snapshot is not present in the public output',()=>{const base=path.join(root,'public');assert.equal(fs.existsSync(path.join(base,'planner/monitor/summary.json')),false);assert.equal(fs.existsSync(path.join(base,'planner/monitor/monitor.js')),false);assert.doesNotMatch(fs.readFileSync(path.join(base,'planner/guide/index.html'),'utf8'),/monitorFrame|href="\#monitor"/);});

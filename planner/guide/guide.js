@@ -41,48 +41,23 @@ import {setupTransfer,mountChecklists, showVariant, leagueTasks, taskVariants, r
     showVariant($('detail'), $('league').value, t, v, r);
   }
   function switchSection() {
-    const titles = {assignments:'Задания общего зачёта', checklists:'Чек-листы', ded:'Рекомендованные ДЕД', monitor:'Мониторинг первичек'};
-    if(location.hash==='#dashboard')history.replaceState(null,'','#monitor');
+    const titles = {assignments:'Задания общего зачёта', checklists:'Чек-листы', ded:'Рекомендованные ДЕД'};
+    if(['#dashboard','#monitor'].includes(location.hash))history.replaceState(null,'','#assignments');
     const requested = location.hash.slice(1);
     const active = Object.hasOwn(titles, requested) ? requested : 'assignments';
-    for (const id of Object.keys(titles)) $(id).hidden = id !== active || (!['ded','monitor'].includes(id) && !data);
-    $('loading').hidden = Boolean(data) || ['ded','monitor'].includes(active);
+    for (const id of Object.keys(titles)) $(id).hidden = id !== active || (!['ded'].includes(id) && !data);
+    $('loading').hidden = Boolean(data) || ['ded'].includes(active);
     for (const link of $('sections').querySelectorAll('a')) {
       if (link.hash === '#' + active) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
-    document.body.classList.toggle('monitor-view',active==='monitor');
     $('december-explanation').hidden=active!=='ded';
     $('transfer').hidden=!data||!['assignments','checklists'].includes(active);
     $('winterGuide').hidden=active!=='ded'||Date.now()>=Date.parse('2027-01-15T00:00:00+03:00');
-    if(active==='monitor')openMonitor();
     $('pageTitle').textContent = titles[active];
     document.title = $('pageTitle').textContent + ' · Конкурс первичек';
   }
-  let monitorObserver;
-  function resizeMonitor(){
-    const frame=$('monitorFrame');
-    try {const main=frame.contentDocument?.querySelector('main');
-      if(main && !$('monitor').hidden){const height=Math.max(250,Math.ceil(main.getBoundingClientRect().height)+12)+'px';if(frame.style.height!==height)frame.style.height=height;}
-    } catch {}
-  }
-  function openMonitor(){
-    const frame=$('monitorFrame');
-    if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;
-    else {
-      frame.contentDocument?.dispatchEvent(new Event('kpo-monitor-refresh'));
-      requestAnimationFrame(resizeMonitor);
-    }
-  }
-  $('monitorFrame').addEventListener('load',()=>{
-    monitorObserver?.disconnect();
-    try {const main=$('monitorFrame').contentDocument?.querySelector('main');
-      if(main){monitorObserver=new ResizeObserver(resizeMonitor);monitorObserver.observe(main);resizeMonitor();}
-    } catch {}
-  });
-  window.addEventListener('resize',resizeMonitor);
-  window.addEventListener('pageshow',event=>{if(event.persisted&&!$('monitor').hidden)openMonitor();});
-  if(location.hash==='#dashboard')history.replaceState(null,'','#monitor');
+  if(['#dashboard','#monitor'].includes(location.hash))history.replaceState(null,'','#assignments');
   window.addEventListener('hashchange', switchSection);
   switchSection();
   async function loadCatalog() {

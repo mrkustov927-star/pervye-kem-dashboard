@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="./curator-site.css?v=1">
 <link rel="stylesheet" href="./kem-workspace.css?v=20261219-navigation"><style>body.kem-home .portal-masthead .portal-top-actions{display:none}</style>
 <style>
-/* Homepage: two primary destinations, a short outlook, and monitoring. */
+/* Homepage: two primary destinations and a short outlook. */
 .kem-home #home .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,22px)}
 .kem-home #home .section-entry{min-width:0}
 .kem-home #home .section-entry nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -94,14 +94,7 @@
           <a class="district-demo-entry" href="./district-demo.html" target="_blank" rel="noopener"><span class="demo-tag">ДЕМОНСТРАЦИОННАЯ ВЕРСИЯ</span><strong>Календарь событий округа</strong><small>Общие культурные и воспитательные мероприятия</small><span class="demo-arrow" aria-hidden="true">Открыть ↗</span></a>
         </div>
       </div>
-      <section class="home-service" aria-labelledby="home-service-heading">
-        <h2 id="home-service-heading">Быстрый доступ</h2>
-        <div class="links">
-
-
-      <a href="./planner/guide/#monitor">Мониторинг первичек<small>Открытая сводка</small></a>
-    </div>
-      </section>
+      
     </div>
     <small class="curator-site-credit">Авторская разработка Кустова Е. В., специалиста Движения Первых по организации работы в Кемском муниципальном округе.</small>
   </main>
@@ -115,7 +108,7 @@
       if (hash === '#primary' || query.get('card') === 'primary-contest') {
         location.replace('./planner/guide/?v=open2');
       } else if (['#assignments', '#checklists', '#ded', '#dashboard', '#monitor'].includes(hash)) {
-        location.replace('./planner/guide/?v=open2' + (hash==='#dashboard'?'#monitor':hash));
+        location.replace('./planner/guide/?v=open2' + (['#dashboard','#monitor'].includes(hash)?'#assignments':hash));
       } else if (query.has('card') || query.has('month') || ['#top','#calendar','#week','#now','#docs','#archive','#projects','#favorites','#updates'].includes(hash)) {
         location.replace('./calendar.html' + location.search + hash);
       }

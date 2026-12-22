@@ -63,13 +63,13 @@ jobs:
               const oldLink = await read('planner/?shared=1&check=' + revision);
               for (const html of [guide, oldLink]) assert.doesNotMatch(html, /type=["']password|id=["']plannerLogin/i);
               assert.ok(!guide.includes('../teams.html'));
-              assert.ok(guide.includes('href="#monitor"'));
+              assert.ok(!guide.includes('href="#monitor"'));
               assert.ok(!guide.includes('href="#dashboard"'));
-              assert.ok(guide.includes('id="monitorFrame"'));
+              assert.ok(!guide.includes('id="monitorFrame"'));
               assert.ok(guide.includes('assignment-layout'));
-              assert.ok(guide.includes('guide.css?v=responsive1'));
+              assert.ok(guide.includes('guide.css?v=responsive2'));
               const guideScript = await read('planner/guide/guide.js?v=workplan1');
-              assert.ok(guideScript.includes('openMonitor'));
+              assert.ok(!guideScript.includes('openMonitor'));
               assert.ok(!guideScript.includes('mountDashboard'));
               assert.ok(oldLink.includes('guide/?v=open2'));
               const catalog = JSON.parse(await read('planner/guide/catalog.json'));
@@ -82,12 +82,9 @@ jobs:
               assert.ok(backup.items.length && backup.documents.length);
               assert.ok(backup.items.every(item => !('attachments' in item)));
               assert.ok(events.includes('calendar-compact.css') && events.includes('id="moreCurrent"'));
-              assert.ok(monitor.includes('Мониторинг первичек'));
-              assert.ok(monitor.includes('id="teamCards"'));
-              assert.ok(monitor.includes('id="workFilter"'));
-              assert.doesNotMatch(monitor, /type=["']password/i);
-              assert.ok(!(await read('planner/monitor/monitor.js?v=20261223')).includes('supabase.co'));
-              const summary = JSON.parse(await read('planner/monitor/summary.json'));
+              assert.ok(monitor.includes('Служебный раздел временно недоступен'));
+              const inaccessible = await fetch(new URL('planner/monitor/summary.json?check='+revision,base));
+              assert.equal(inaccessible.status,404);
               const venues = JSON.parse(await read('planner/winter-visits/summary.json'));
               assert.ok(venues.places.length >= 49);
               for (const path of ['admin/','planner/teams.html','planner/curator-actions/','planner/specialist/','planner/connection.html','planner/winter-visits/']) {
@@ -95,13 +92,7 @@ jobs:
                 assert.doesNotMatch(view, /type=["']password|auth\/v1/i);
               }
               assert.equal((events.match(/s3\.будьвдвижении\.рф\/answers\//g)||[]).length >= 3,true);
-              assert.equal(summary.schema, 1);
-              assert.ok(Array.isArray(summary.teams) && summary.teams.length > 0);
-              for (const team of summary.teams) {
-                assert.deepEqual(Object.keys(team).sort(), ['journal','league','name','tasks']);
-                assert.ok(team.tasks.every(task => Object.keys(task).sort().join(',') === 'counts,number'));
-              }
-              console.log('Live Pages returned the public selector, contest catalog and password-free monitoring with public aggregates.');
+              console.log('Live Pages returned the public selector, contest catalog and no public monitor snapshot.');
               break;
             } catch (error) {
               if (attempt === 8) throw error;

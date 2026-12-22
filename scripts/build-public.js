@@ -18,10 +18,10 @@ for(const file of ['index.html','calendar.html']){
   fs.writeFileSync(target,html);
 }
 // Public release contains only the information part. Retain legacy URLs, but never publish their forms or scripts.
-for(const dir of ['guide','monitor','winter-visits'])fs.cpSync(path.join(root,'planner',dir),path.join(out,'planner',dir),{recursive:true});
+for(const dir of ['guide','winter-visits'])fs.cpSync(path.join(root,'planner',dir),path.join(out,'planner',dir),{recursive:true});
 fs.mkdirSync(path.join(out,'planner/specialist'),{recursive:true});
 fs.copyFileSync(path.join(root,'planner/specialist/specialist.css'),path.join(out,'planner/specialist/specialist.css'));
-for(const file of ['admin/index.html','planner/teams.html','planner/connection.html','planner/curator-actions/index.html','planner/specialist/index.html']){
+for(const file of ['admin/index.html','planner/teams.html','planner/connection.html','planner/curator-actions/index.html','planner/specialist/index.html','planner/monitor/index.html']){
   const dest=path.join(out,file),prefix='../'.repeat(file.split('/').length-1);
   fs.mkdirSync(path.dirname(dest),{recursive:true});
   fs.writeFileSync(dest,`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Служебный раздел временно недоступен</title><link rel="stylesheet" href="${prefix}kem-workspace.css"></head><body><header class="portal-masthead"><div class="portal-topline"><a class="portal-brand" href="${prefix}#home"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions"><a class="portal-section-button" href="${prefix}#home">Выбор раздела</a></nav></div></header><main style="max-width:720px;margin:32px auto;padding:24px"><h1 class="portal-page-title">Служебный раздел временно недоступен</h1><p>Сайт работает в информационном режиме. Вход и изменение записей отключены; рабочие данные сохранены.</p><p><a href="${prefix}">На главную</a> · <a href="${prefix}legal.html">О сайте и контакты</a></p></main></body></html>`);
