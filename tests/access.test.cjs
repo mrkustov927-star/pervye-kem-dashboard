@@ -94,7 +94,7 @@ test('analytics requests are disabled, including cached old page requests',async
 });
 test('published information pages contain no branded logo images or active analytics and include the owner notice',()=>{
  const base=path.join(root,'public');
- for(const f of ['index.html','calendar.html','character-first/index.html','district-demo.html','admin/index.html']){
+ for(const f of ['index.html','calendar.html','character-first/index.html','admin/index.html']){
   const html=fs.readFileSync(path.join(base,f),'utf8');
   assert.doesNotMatch(html,/<img[^>]+(?:pervye-(?:vertical|logo)|logo-pervye|data:image\/png;base64)/i,f);
   assert.doesNotMatch(html,/<script[^>]+metrika-optin\.js/i,f);
@@ -119,3 +119,5 @@ test('public release contains no active password forms or remote backend scripts
 });
 
 test('monitor snapshot is not present in the public output',()=>{const base=path.join(root,'public');assert.equal(fs.existsSync(path.join(base,'planner/monitor/summary.json')),false);assert.equal(fs.existsSync(path.join(base,'planner/monitor/monitor.js')),false);assert.doesNotMatch(fs.readFileSync(path.join(base,'planner/guide/index.html'),'utf8'),/monitorFrame|href="\#monitor"/);});
+
+test('district demo is not published',()=>{const base=path.join(root,'public');assert.equal(fs.existsSync(path.join(base,'district-demo.html')),false);assert.doesNotMatch(fs.readFileSync(path.join(base,'index.html'),'utf8'),/href="[^"]*district-demo\.html/);});

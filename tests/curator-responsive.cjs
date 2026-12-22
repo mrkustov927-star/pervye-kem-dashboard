@@ -44,7 +44,8 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await p.goto(base+'/#media'); await p.locator('#home').waitFor({state:'visible'}); assert.ok(p.url().endsWith('#home'));
    assert.equal(await p.locator('#home a[href*="winter-visits"]').count(),0);
    assert.equal(await p.locator('#home .section-entry a[href*="?card="]').count(),0);
-   assert.match(await p.locator('.district-demo-entry').innerText(),/ДЕМОНСТРАЦИОННАЯ ВЕРСИЯ/);
+   assert.equal(await p.locator('.district-demo-entry, a[href*="district-demo.html"]').count(),0);
+   assert.match(await p.locator('#home').innerText(),/Демонстрационная версия авторского/);
    assert.equal(await p.locator('.home-service').count(),0);
    await p.goto(base+'/calendar.html?month=2027-01#calendar');
    await p.locator('#dashboard').waitFor({state:'visible'});

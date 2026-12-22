@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'public');
-const files=['legal.html','district-demo.html','metrika-optin.js','metrika-optin.css','index.html','kem-workspace.css','calendar-public.json','character-first/index.html','calendar.html','styles.css','calendar-compact.css','curator-site.css','winter-link.css','app.js','access.js','calendar-reminders.js','calendar-reminders-sw.js','favicon.svg','pervye-logo.svg','pervye-vertical.svg','materials/winter-print.html','materials/rshv-print.html','planner/index.html'];
+const files=['legal.html','metrika-optin.js','metrika-optin.css','index.html','kem-workspace.css','calendar-public.json','character-first/index.html','calendar.html','styles.css','calendar-compact.css','curator-site.css','winter-link.css','app.js','access.js','calendar-reminders.js','calendar-reminders-sw.js','favicon.svg','pervye-logo.svg','pervye-vertical.svg','materials/winter-print.html','materials/rshv-print.html','planner/index.html'];
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 for(const file of files){const dest=path.join(out,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,file),dest);}
 const version=process.env.GITHUB_SHA||process.env.VERCEL_GIT_COMMIT_SHA||'development';

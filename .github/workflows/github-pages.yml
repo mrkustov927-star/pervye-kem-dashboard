@@ -77,6 +77,8 @@ jobs:
               const monitor = await read('planner/monitor/?check=' + revision);
               assert.ok(!home.includes('href="./planner/monitor/"') && !home.includes('href="./planner/specialist/"'));
               assert.ok(home.includes('href="./calendar.html"'));
+              assert.ok(!home.includes('href="./district-demo.html"'));
+              assert.equal((await fetch(new URL('district-demo.html?check='+revision,base))).status,404);
               const events = await read('calendar.html?check=' + revision);
               const backup = JSON.parse(await read('calendar-public.json?check=' + revision));
               assert.ok(backup.items.length && backup.documents.length);
