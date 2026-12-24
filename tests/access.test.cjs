@@ -121,3 +121,12 @@ test('public release contains no active password forms or remote backend scripts
 test('monitor snapshot is not present in the public output',()=>{const base=path.join(root,'public');assert.equal(fs.existsSync(path.join(base,'planner/monitor/summary.json')),false);assert.equal(fs.existsSync(path.join(base,'planner/monitor/monitor.js')),false);assert.doesNotMatch(fs.readFileSync(path.join(base,'planner/guide/index.html'),'utf8'),/monitorFrame|href="\#monitor"/);});
 
 test('district demo is not published',()=>{const base=path.join(root,'public');assert.equal(fs.existsSync(path.join(base,'district-demo.html')),false);assert.doesNotMatch(fs.readFileSync(path.join(base,'index.html'),'utf8'),/href="[^"]*district-demo\.html/);});
+
+
+test('district calendar contains only approved public event fields',()=>{
+ const base=path.join(root,'public'),h=fs.readFileSync(path.join(base,'district-calendar.html'),'utf8'),d=JSON.parse(fs.readFileSync(path.join(base,'district-calendar-data.json'),'utf8'));
+ assert.ok(fs.readFileSync(path.join(base,'index.html'),'utf8').includes('href="./district-calendar.html"'));
+ assert.ok(d.length>=320);assert.equal(new Set(d.map(e=>e.id)).size,d.length);
+ for(const e of d){assert.deepEqual(Object.keys(e).sort(),['date','dateEnd','id','months','orgs','period','source','title']);assert.ok(e.title&&e.orgs.length&&e.source);assert.ok(!e.date||e.date.startsWith('2027-'));}
+ assert.ok(!h.includes('<form')&&!h.includes('supabase.co')&&!h.includes('metrika'));assert.ok(h.includes('legal.html')&&h.includes('Не официальный календарь округа'));
+});
