@@ -123,10 +123,4 @@ test('monitor snapshot is not present in the public output',()=>{const base=path
 test('district demo is not published',()=>{const base=path.join(root,'public');assert.equal(fs.existsSync(path.join(base,'district-demo.html')),false);assert.doesNotMatch(fs.readFileSync(path.join(base,'index.html'),'utf8'),/href="[^"]*district-demo\.html/);});
 
 
-test('district calendar contains only approved public event fields',()=>{
- const base=path.join(root,'public'),h=fs.readFileSync(path.join(base,'district-calendar.html'),'utf8'),d=JSON.parse(fs.readFileSync(path.join(base,'district-calendar-data.json'),'utf8'));
- assert.ok(fs.readFileSync(path.join(base,'index.html'),'utf8').includes('href="./district-calendar.html"'));
- assert.ok(d.length>=320);assert.equal(new Set(d.map(e=>e.id)).size,d.length);
- for(const e of d){assert.deepEqual(Object.keys(e).sort(),['date','dateEnd','id','months','orgs','period','source','title']);assert.ok(e.title&&e.orgs.length&&e.source);assert.ok(!e.date||e.date.startsWith('2027-'));}
- assert.ok(!h.includes('<form')&&!h.includes('supabase.co')&&!h.includes('metrika'));assert.ok(h.includes('legal.html')&&h.includes('Не официальный календарь округа'));
-});
+test('district calendar is temporarily not published',()=>{const base=path.join(root,'public');assert.ok(!fs.readFileSync(path.join(base,'index.html'),'utf8').includes('district-calendar.html'));for(const file of ['district-calendar.html','district-calendar.js','district-calendar-data.json'])assert.equal(fs.existsSync(path.join(base,file)),false,file);});

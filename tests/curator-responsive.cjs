@@ -39,8 +39,7 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
 
    await p.goto(base+'/');await p.locator('#dates a').first().waitFor();
    assert.ok(await widthOK(),'Home overflow '+viewport.width);
-   assert.equal(await p.locator('.home-grid nav a').count(),3);
-   assert.equal(await p.locator('.home-grid nav a[href="./district-calendar.html"]').count(),1);
+   assert.equal(await p.locator('.home-grid nav a').count(),2);
    assert.equal(await p.locator('#media, a[href="#media"]').count(),0);
    await p.goto(base+'/#media'); await p.locator('#home').waitFor({state:'visible'}); assert.ok(p.url().endsWith('#home'));
    assert.equal(await p.locator('#home a[href*="winter-visits"]').count(),0);
@@ -48,16 +47,6 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    assert.equal(await p.locator('.district-demo-entry, a[href*="district-demo.html"]').count(),0);
    assert.match(await p.locator('#home').innerText(),/Демонстрационная версия авторского/);
    assert.equal(await p.locator('.home-service').count(),0);
-   await p.goto(base+'/district-calendar.html');
-   await p.waitForFunction(()=>document.getElementById('total').textContent!=='—');
-   assert.ok(Number(await p.locator('#total').textContent())>=320);
-   assert.ok(await widthOK(),'District calendar overflow '+viewport.width);
-   await p.locator('#source').selectOption('Управление образования');
-   assert.equal(await p.locator('#total').textContent(),'142');
-   await p.locator('#q').fill('Пушкинский бал');
-   await p.locator('#listmode').click();
-   assert.match(await p.locator('#datedList').innerText(),/Пушкинский бал/);
-   assert.ok(await widthOK(),'District calendar list overflow '+viewport.width);
    await p.goto(base+'/calendar.html?month=2027-01#calendar');
    await p.locator('#dashboard').waitFor({state:'visible'});
    assert.equal(await p.locator('[data-month][aria-pressed="true"]').getAttribute('data-month'),'2027-01');
