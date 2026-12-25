@@ -39,11 +39,18 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
 
    await p.goto(base+'/');await p.locator('#dates a').first().waitFor();
    assert.ok(await widthOK(),'Home overflow '+viewport.width);
-   assert.equal(await p.locator('.home-grid nav a').count(),2);
+   assert.equal(await p.locator('.atlas-main-action, .atlas-contest-action').count(),2);
+   assert.ok(await p.locator('.atlas-main-action').isVisible());
+   assert.equal(await p.locator('#weekStrip button').count(),7);
+   assert.match(await p.locator('.atlas-main-action').innerText(),/Перейти к акциям и календарю/);
+   await p.locator('#weekStrip button').first().click();
+   assert.equal(await p.locator('#weekStrip button[aria-pressed="true"]').count(),1);
+   await p.locator('#datesReset').click();
+   assert.equal(await p.locator('#weekStrip button[aria-pressed="true"]').count(),0);
    assert.equal(await p.locator('#media, a[href="#media"]').count(),0);
    await p.goto(base+'/#media'); await p.locator('#home').waitFor({state:'visible'}); assert.ok(p.url().endsWith('#home'));
    assert.equal(await p.locator('#home a[href*="winter-visits"]').count(),0);
-   assert.equal(await p.locator('#home .section-entry a[href*="?card="]').count(),0);
+   assert.equal(await p.locator('#home .atlas-calendar a[href*="?card="]').count(),0);
    assert.equal(await p.locator('.district-demo-entry, a[href*="district-demo.html"]').count(),0);
    assert.match(await p.locator('#home').innerText(),/Демонстрационная версия авторского/);
    assert.equal(await p.locator('.home-service').count(),0);
@@ -99,6 +106,10 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    }else assert.ok(!(await page.locator('.task-quick').isVisible()));
    await page.locator('#league').selectOption('lo');
    assert.equal(await page.locator('#task option').count(),10);
+   assert.match(await page.locator('#task option[value="lo-5"]').textContent(),/Создай свой музыкальный клип Движения Первых.*Играй по-нашему/);
+   await page.locator('#task').selectOption('lo-5');
+   assert.match(await page.locator('#taskFullName').textContent(),/Играй по-нашему/);
+   assert.ok(await page.locator('#task').isVisible());
    await page.locator('#sections a[href="#checklists"]').click();
    assert.equal(await page.locator('.cl-league.cl-lo').getAttribute('aria-pressed'),'true');
    await page.locator('.cl-league').first().click();

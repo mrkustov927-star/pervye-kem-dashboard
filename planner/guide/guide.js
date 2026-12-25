@@ -1,6 +1,6 @@
 import {createDecemberNotice} from './december-guidance.js?v=compact2';
 import {mountRecommendedDays} from './recommended-days.js?v=kem18b';
-import {setupTransfer,mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, printContent} from './checklist-reader.js?v=kem18b';
+import {setupTransfer,mountChecklists, showVariant, leagueTasks, taskVariants, recordFor, printContent} from './checklist-reader.js?v=20261225-exact';
 (()=>{
   const $=id=>document.getElementById(id);
   $('december-explanation').append(createDecemberNotice());
@@ -19,25 +19,27 @@ import {setupTransfer,mountChecklists, showVariant, leagueTasks, taskVariants, r
   function chooseLeague(){
     const league=$('league').value;
     tasks=leagueTasks(data.tasks,league);
-    options('task',tasks.map(t=>[t.key,'№ '+t.number+' · '+t.title+(league==='pl'&&t.key==='lv-15'?' (замена по п. 16.4)':'')]));
+    options('task',tasks.map(t=>[t.key,'№ '+t.number+' · '+t.title]));
     chooseTask();
   }
   function currentTask(){return tasks.find(t=>t.key===$('task').value);}
   function chooseTask(requested=''){
     const variants=taskVariants(data,$('league').value,currentTask());
-    options('variant',variants.map((v,i)=>[v.id,(i+1)+'. '+(v.optionLabel||v.title)]));
+    options('variant',variants.map((v,i)=>[v.id,v.sourceKey?'Замена по п. 16.4 · '+v.title:(currentTask().key==='pl-15'?v.title:'Вариант № '+(i+1)+' · '+v.title)]));
+    $('taskFullName').textContent='№ '+currentTask().number+' · '+currentTask().title;
     $('variantChoice').hidden=variants.length<2;
     if(typeof requested==='string'&&variants.some(v=>v.id===requested))$('variant').value=requested;
     const quick=$('taskQuick');quick.replaceChildren();
     for(const task of tasks){const b=document.createElement('button');b.type='button';b.className='quick-task';b.setAttribute('aria-pressed',String(task.key===$('task').value));
       const n=document.createElement('span');n.className='quick-number';n.textContent='№ '+task.number;
-      const name=document.createElement('span');name.textContent=task.title+(task.key==='lv-15'&&$('league').value==='pl'?' (замена)':'');
+      const name=document.createElement('span');name.textContent=task.title;
       const points=document.createElement('small');points.textContent=task.points+' б.';
       b.append(n,name,points);b.addEventListener('click',()=>{$('task').value=task.key;chooseTask();$('detail').focus({preventScroll:true});});quick.append(b);}
     render();
   }
   function render(){
     const t=currentTask(),v=taskVariants(data,$('league').value,t).find(v=>v.id===$('variant').value),r=recordFor(data,t,v);
+    $('variantFullName').textContent=v.sourceKey?'Замена по п. 16.4: '+v.title:(t.key==='pl-15'?v.title:'Вариант № '+(taskVariants(data,$('league').value,t).findIndex(x=>x.id===v.id)+1)+' · '+v.title);
     showVariant($('detail'), $('league').value, t, v, r);
   }
   function switchSection() {
@@ -64,7 +66,7 @@ import {setupTransfer,mountChecklists, showVariant, leagueTasks, taskVariants, r
     $('retry').hidden=true;
     $('status').textContent='Загружаем задания…';
     try {
-      const response=await fetch('./catalog.json?v=compact2');
+      const response=await fetch('./catalog.json?v=20261225-exact');
       if (!response.ok) throw new Error();
       data=await response.json();
       const params=new URLSearchParams(location.search);

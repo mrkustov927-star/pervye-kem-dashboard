@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300">
+<defs>
+ <linearGradient id="sky" x1="0" x2="1" y2="1"><stop stop-color="#244d54"/><stop offset=".6" stop-color="#426d69"/><stop offset="1" stop-color="#cf976c"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ffe1a0" stop-opacity=".82"/><stop offset="1" stop-color="#ffc778" stop-opacity="0"/></radialGradient>
+ <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fff6e5"/><stop offset="1" stop-color="#bdc9bf"/></linearGradient>
+ <linearGradient id="tree" x1="0" x2="1"><stop stop-color="#164e45"/><stop offset="1" stop-color="#40806b"/></linearGradient>
+ <pattern id="grain" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="5" r=".6" fill="#fff" opacity=".20"/><circle cx="13" cy="14" r=".5" fill="#183e3c" opacity=".13"/></pattern>
+ <g id="pine"><path d="M0 0-19 35h9l-21 29h14l-23 29H40L17 64h14L10 35h9Z" fill="url(#tree)"/><path d="M0 0-19 35h9L-25 56l22-7 13-14h9ZM-31 64h14l-18 22 36-12 21 5 18 14H-40Z" fill="#e8ede2" opacity=".7"/><path d="M-3 92h7v12h-7z" fill="#684939"/></g>
+ <g id="house"><path d="M0 29 45 0 91 29v65H0Z" fill="#a95b42"/><path d="M-7 30 45-8 99 30 90 34 45 3 2 34Z" fill="#fcf0d9"/><path d="M10 44h20v26H10zm49 0h20v26H59z" fill="#ffd994" stroke="#714a39" stroke-width="3"/><path d="M20 44v26M10 57h20M69 44v26M59 57h20" stroke="#714a39" stroke-width="2"/><path d="M37 60h19v34H37Z" fill="#613b34"/><path d="M65 6v-17h13v28" fill="#8c5246"/><path d="M63-13h17v6H63Z" fill="#eee8d6"/><path d="M0 91q25-4 45 0t46-2v9H0Z" fill="#f8ecd9"/></g>
+</defs>
+<rect width="760" height="300" fill="url(#sky)"/>
+<circle cx="572" cy="82" r="120" fill="url(#halo)"/>
+<circle cx="578" cy="72" r="33" fill="#ffe8b9" opacity=".95"/>
+<path d="M0 140Q120 80 216 113T404 116Q550 48 760 101V277H0Z" fill="#78948a"/>
+<path d="M0 163Q114 122 274 146T515 132Q675 105 760 156V280H0Z" fill="#adc0b3"/>
+<g opacity=".87"><use href="#pine" transform="translate(39 94) scale(.9)"/><use href="#pine" transform="translate(112 126) scale(.65)"/><use href="#pine" transform="translate(183 100) scale(.85)"/><use href="#pine" transform="translate(462 105) scale(.8)"/><use href="#pine" transform="translate(734 70) scale(1.2)"/></g>
+<path d="M0 219Q159 166 300 210T533 193Q648 167 760 203V300H0Z" fill="url(#snow)"/>
+<g transform="translate(226 135) scale(.79)"><circle cx="46" cy="56" r="74" fill="url(#halo)"/><use href="#house"/></g>
+<g transform="translate(515 120) scale(.87)"><circle cx="45" cy="55" r="77" fill="url(#halo)"/><use href="#house"/></g>
+<g transform="translate(631 159) scale(.66)"><use href="#house"/></g>
+<path d="M0 250Q150 223 288 247T542 249Q658 223 760 250V300H0Z" fill="#eae8d7"/>
+<g transform="translate(402 50) scale(1.85)">
+<circle cx="0" cy="50" r="55" fill="url(#halo)" opacity=".45"/>
+<path d="M-3 92h6v13h-6z" fill="#936351"/>
+<path d="M0 0-21 36h10L-32 65h15L-43 94H43L17 65h15L11 36h10Z" fill="#214c40" stroke="#568674" stroke-width=".8"/>
+<path d="M0 0-21 36h10l-14 20 21-8 13 6 9-18h3ZM-29 66l13 0-18 21 27-7 23 4 22 9H-42Z" fill="#d7e1d3" opacity=".82"/>
+<path d="M-15 33Q0 45 15 33M-25 59Q0 77 25 59M-34 83Q0 100 34 83" fill="none" stroke="#e1b96a" stroke-width="1.2"/>
+<g fill="#ffdf93"><circle cx="-14" cy="34" r="2.2"/><circle cx="1" cy="39" r="2.3"/><circle cx="15" cy="34" r="2"/><circle cx="-23" cy="60" r="2.4"/><circle cx="-9" cy="67" r="2"/><circle cx="10" cy="67" r="2.2"/><circle cx="24" cy="60" r="2"/><circle cx="-33" cy="84" r="2.4"/><circle cx="-14" cy="90" r="2"/><circle cx="6" cy="92" r="2.3"/><circle cx="30" cy="86" r="2.2"/></g>
+<path d="M0-12 2.7-4 11-4 4.2 1 7 9 0 4-7 9-4.2 1-11-4-2.7-4Z" fill="#ffe4aa"/>
+<g fill="#bd7154"><circle cx="-11" cy="48" r="2.3"/><circle cx="10" cy="76" r="2.6"/><circle cx="-18" cy="77" r="2.1"/></g>
+</g>
+<g fill="#fff1d4"><circle cx="180" cy="33" r="2"/><circle cx="267" cy="60" r="1.6"/><circle cx="472" cy="22" r="2"/><circle cx="665" cy="51" r="2.1"/><circle cx="702" cy="91" r="1.2"/><circle cx="327" cy="20" r="1.5"/><circle cx="506" cy="58" r="1.3"/><circle cx="72" cy="70" r="1.8"/><path d="M318 59v14m-7-7h14M701 25v18m-9-9h18" stroke="#ffe1a0" stroke-width="1.8"/></g>
+<g><use href="#pine" transform="translate(720 136) scale(1.38)"/><use href="#pine" transform="translate(93 174) scale(1.1)"/></g>
+<rect width="760" height="300" fill="url(#grain)"/>
+</svg>

@@ -67,29 +67,24 @@
 .kem-home #home .home-service .links>a{grid-column:auto;min-height:48px;font-size:14px;background:#f5f8ff}
 @media(max-width:860px){.kem-home #home .section-entry nav>a{min-height:99px;grid-template-columns:32px minmax(0,1fr) 8px;padding:12px;gap:8px}.kem-home #home .section-entry nav>a svg{width:32px;height:32px;padding:5px}}
 @media(max-width:660px){.kem-home #home .section-entry nav,.kem-home .home-overview,.kem-home #home .home-service .links{grid-template-columns:minmax(0,1fr)}.kem-home #home .section-entry nav>a{min-height:68px;padding:10px 12px;font-size:16px}.kem-home .district-demo-entry{padding:14px;gap:6px}.kem-home .home-overview .today{padding:12px}.kem-home .home-service{margin-top:16px}}
-</style></head>
-<body class="kem-home"><header class="portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
-  <main class="curator-home" aria-label="Кабинет куратора">
-    
-    
+</style><link rel="stylesheet" href="portal-next.css?v=20261225-v4"></head>
+<body class="kem-home kem-redesign atlas"><header class="portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
+  <main class="curator-home atlas-home" aria-label="Кабинет куратора">
     <div id="home">
-      <div class="home-heading"><h1 id="heading">Рабочий кабинет куратора</h1><span class="home-season">Сезон 2026–2027</span></div>
-      <p style="margin:0 0 14px;color:#52657a;font-size:13px">Демонстрационная версия авторского информационно-методического ресурса · не официальный сайт Движения Первых</p>
-      <div class="home-grid">
-        <section class="section-entry" aria-label="Основные разделы">
-          <nav aria-label="Разделы сайта">
-      <a href="./calendar.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4h3"/></svg><span>Акции и мероприятия<small>Календарь, сроки и документы</small></span></a>
-      <a href="./planner/guide/?v=open2"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/></svg><span>Конкурс первичных отделений<small>Задания, чек-листы и рекомендуемые акции</small></span></a>
-    </nav>
+      <div class="atlas-intro winter-hero"><div><div class="atlas-season"><span class="atlas-dot" aria-hidden="true"></span> Сезон 2026–2027 <span class="winter-greeting">· С наступающим Новым годом!</span></div><h1 id="heading">Рабочий кабинет куратора</h1><p class="home-description">Демонстрационная версия авторского информационно-методического ресурса · не официальный сайт Движения Первых</p></div><div class="atlas-date" aria-label="Текущая дата по Москве"><span>Сегодня</span><b id="mastDay">—</b><small id="mastMonth"></small></div></div>
+      <div class="atlas-grid">
+        <section class="atlas-calendar" aria-labelledby="feature-calendar-heading">
+          <div class="atlas-calendar-inner"><div class="atlas-feature-title"><div><h2 id="feature-calendar-heading">Акции и мероприятия</h2><p>Календарь, сроки, проекты и документы</p></div><svg class="atlas-calendar-mark" aria-hidden="true" viewBox="0 0 120 120"><rect x="12" y="27" width="96" height="83" rx="15"/><path d="M12 49h96M36 16v25M84 16v25M29 65h15m17 0h15m17 0h2M29 81h15m17 0h15m17 0h2M29 96h15m17 0h15"/><rect x="87" y="88" width="11" height="11" rx="4" fill="currentColor" stroke="none"/></svg></div>
+          <a class="atlas-main-action" href="./calendar.html"><span class="atlas-action-copy"><strong>Перейти к акциям и календарю</strong><small>Все проекты, события, сроки и документы</small></span><span class="atlas-action-arrow" aria-hidden="true">→</span></a><div class="atlas-week"><div class="atlas-week-head"><span>Неделя вперёд</span><span id="weekMonth"></span></div><div id="weekStrip" role="group" aria-label="Фильтр ближайших дат по дням"></div><div class="atlas-week-foot"><span id="weekSummary" role="status">Загружаем календарь…</span><button type="button" id="resetWeek" hidden>Все даты</button></div></div>
+          </div>
         </section>
-        <div class="home-overview">
-          <section class="today">
-      <h2>Ближайшие даты <a href="./calendar.html#week">Календарь на неделю →</a></h2>
-      <div id="dates" role="status">Все даты доступны в разделе «Акции и мероприятия».</div>
-    </section>
-        </div>
+        <section class="atlas-contest" aria-labelledby="feature-contest-heading"><div class="atlas-contest-top"><div><h2 id="feature-contest-heading">Конкурс первичных отделений</h2><p>Условия, варианты, подготовка к сдаче.</p></div><span class="atlas-paper" aria-hidden="true"><svg viewBox="0 0 80 80"><rect x="16" y="11" width="50" height="61" rx="8"/><path d="M30 11V7h22v4M25 30l4 4 7-9m7 6h12m-30 14 4 4 7-9m7 6h12m-30 14 4 4 7-9m7 6h12"/></svg></span></div>
+          <div class="atlas-contest-deadline"><span>Общий зачёт</span><strong>28 февраля · 23:59 мск</strong></div>
+          <a class="atlas-contest-action" href="./planner/guide/?v=open2"><span class="atlas-action-copy"><strong>Перейти к конкурсу</strong></span><span class="atlas-action-arrow" aria-hidden="true">→</span></a><nav class="atlas-task-links" aria-label="Разделы конкурса"><a href="./planner/guide/?v=open2#assignments"><span><strong>Задания</strong><small>Условия и варианты</small></span><span aria-hidden="true">↗</span></a><a href="./planner/guide/?v=open2#checklists"><span><strong>Чек-листы</strong><small>Пошаговая подготовка</small></span><span aria-hidden="true">↗</span></a><a href="./planner/guide/?v=open2#ded"><span><strong>Рекомендованные ДЕД</strong><small>Акции и сроки</small></span><span aria-hidden="true">↗</span></a></nav>
+          
+        </section>
+        <section class="atlas-dates" aria-labelledby="dates-title"><div class="atlas-dates-head"><div><h2 id="dates-title">Ближайшие даты</h2><p id="datesCaption">Сроки и события из опубликованного календаря</p></div><div class="atlas-date-actions"><button type="button" id="datesReset" hidden>Все даты</button><a class="atlas-all" href="./calendar.html#week">Весь календарь <span aria-hidden="true">↗</span></a></div></div><div id="dates" role="status">Все даты доступны в разделе «Акции и мероприятия».</div></section>
       </div>
-      
     </div>
     <small class="curator-site-credit">Авторская разработка Кустова Е. В., специалиста Движения Первых по организации работы в Кемском муниципальном округе.</small>
   </main>
@@ -113,41 +108,47 @@
   </script>
 <script type="module">
 (async()=>{
- const box=document.getElementById('dates');
+ const box=document.getElementById('dates'), strip=document.getElementById('weekStrip'), reset=document.getElementById('resetWeek'), datesReset=document.getElementById('datesReset');
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
+ const dateObj=d=>new Date(d+'T12:00:00Z');
+ const fmt=(d,o)=>dateObj(d).toLocaleDateString('ru-RU',{...o,timeZone:'Europe/Moscow'});
+ document.getElementById('mastDay').textContent=fmt(today,{day:'numeric'});
+ document.getElementById('mastMonth').textContent=fmt(today,{day:'numeric',month:'long'}).replace(/^\d+\s*/, '')+', '+fmt(today,{weekday:'long'});
+ const days=Array.from({length:7},(_,i)=>{const d=dateObj(today);d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)});
+ document.getElementById('weekMonth').textContent=today.slice(0,7)===days[6].slice(0,7)?fmt(today,{month:'long',year:'numeric'}):fmt(today,{month:'short'})+' – '+fmt(days[6],{month:'short',year:'numeric'});
+ let selected=null,rows=[],allRows=[];
+ function render(){
+  const shown=selected?allRows.filter(r=>r.date===selected):rows.slice(0,4);
+  document.querySelector('#dates-title').textContent=selected?'Даты · '+fmt(selected,{day:'numeric',month:'long'}):'Ближайшие даты';
+  document.querySelector('#datesCaption').textContent=selected?(shown.length?'Выбрано в календаре недели':'В этот день опубликованных дат нет'):'Сроки и события из опубликованного календаря';
+  box.replaceChildren();
+  if(!shown.length){const p=document.createElement('p');p.className='atlas-empty';p.textContent=selected?'На этот день событий нет. Выберите другую дату или вернитесь ко всем предстоящим.':'Ближайших дат пока нет.';box.append(p)}
+  for(const {date,label,kind,item,title} of shown){
+   const a=document.createElement('a'),t=document.createElement('time'),head=document.createElement('span'),meta=document.createElement('span'),h=document.createElement('strong'),foot=document.createElement('span');
+   a.className='atlas-event';a.dataset.kind=kind;a.href='./calendar.html?card='+encodeURIComponent(item.id)+'#calendar';
+   t.dateTime=date;t.textContent=fmt(date,{day:'numeric',month:'short'});meta.className='atlas-event-type';meta.textContent=label;head.className='atlas-event-head';head.append(t,meta);
+   h.textContent=title||item.title;foot.className='atlas-event-open';foot.textContent='Открыть карточку';a.append(head,h,foot);box.append(a);
+  }
+  for(const b of strip.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.date===selected));
+  reset.hidden=!selected;datesReset.hidden=!selected;
+ }
  box.textContent='Загружаем даты…';
  try{
   const embedded=document.querySelector('#calendarPublicData');
   const data=embedded?JSON.parse(embedded.textContent):await fetch('./calendar-public.json',{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()});
-  const rows=[];
   for(const item of data.items){
    if(item.visible===false||item.archived||['done','draft'].includes(item.status)||!item.id||!item.title)continue;
    const seen=new Set();
    const entries=[['reportDeadline','Отчёт','report'],['taskDeadline','Задание','deadline'],['deadline',item.type==='task'?'Задание':'Срок','deadline'],['eventDate','Событие','event'],['start','Начало','start']];
-   const candidates=entries.flatMap(([field,label,kind],rank)=>{
-    const date=item[field];if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||seen.has(date))return [];
-    seen.add(date);return [{date,label,kind,rank,item}];
-   });
-   // Include upcoming stage deadlines even after the parent project's application closed.
-   for(const stage of item.stages||[]){
-    for(const [field,suffix,kind,rank] of [['end','Срок этапа','deadline',0],['start','Начало этапа','start',4]]){
-     const date=stage[field];if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||seen.has(date))continue;
-     seen.add(date);candidates.push({date,label:stage.kind==='event'?'Событие':suffix,kind:stage.kind==='event'?'event':kind,rank,item,title:stage.title||item.title});
-    }
-   }
-   candidates.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);
-   if(candidates.length)rows.push(candidates[0]);
+   const candidates=entries.flatMap(([field,label,kind],rank)=>{const date=item[field];if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||seen.has(date))return [];seen.add(date);return [{date,label,kind,rank,item}]});
+   for(const stage of item.stages||[])for(const [field,suffix,kind,rank] of [['end','Срок этапа','deadline',0],['start','Начало этапа','start',4]]){const date=stage[field];if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||seen.has(date))continue;seen.add(date);candidates.push({date,label:stage.kind==='event'?'Событие':suffix,kind:stage.kind==='event'?'event':kind,rank,item,title:stage.title||item.title})}
+   candidates.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);if(candidates.length)rows.push(candidates[0]);allRows.push(...candidates);
   }
-  rows.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);
-  box.textContent=rows.length?'':'Ближайших дат пока нет.';
-  for(const {date,label,kind,item,title} of rows.slice(0,4)){
-   const a=document.createElement('a'),time=document.createElement('time');
-   a.dataset.kind=kind;
-   a.href='./calendar.html?card='+encodeURIComponent(item.id)+'#calendar';
-   time.dateTime=date;time.textContent=date===today?'Сегодня':new Date(date+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'});
-   a.append(time,label+' · '+(title||item.title));box.append(a);
-  }
- }catch{box.textContent='Не удалось обновить даты. Откройте календарь или повторите попытку.';const b=document.createElement('button');b.textContent='Обновить';b.onclick=()=>location.reload();box.append(' ',b)}
+  rows.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);allRows.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);
+  for(const day of days){const candidates=allRows.filter(r=>r.date===day),b=document.createElement('button'),weekday=document.createElement('small'),num=document.createElement('b'),indicator=document.createElement('span');b.type='button';b.dataset.date=day;b.className='atlas-day';b.setAttribute('aria-label',fmt(day,{day:'numeric',month:'long',weekday:'long'})+': записей — '+candidates.length);b.setAttribute('aria-pressed','false');if(day===today)b.dataset.today='true';weekday.textContent=fmt(day,{weekday:'short'});num.textContent=fmt(day,{day:'numeric'});indicator.className='atlas-day-indicator';indicator.textContent=candidates.length?String(candidates.length):'·';b.append(weekday,num,indicator);b.addEventListener('click',()=>{selected=selected===day?null:day;render();if(selected&&matchMedia('(max-width:850px)').matches)document.querySelector('.atlas-dates').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});strip.append(b)}
+  document.getElementById('weekSummary').textContent='Записей на 7 дней: '+allRows.filter(r=>days.includes(r.date)).length+' · выберите день';
+  reset.addEventListener('click',()=>{selected=null;render()});datesReset.addEventListener('click',()=>{selected=null;render()});render();
+ }catch{document.getElementById('weekSummary').textContent='Календарь пока недоступен';box.textContent='Не удалось обновить даты. Откройте календарь или повторите попытку.';const b=document.createElement('button');b.textContent='Обновить';b.onclick=()=>location.reload();box.append(' ',b)}
 })();
 </script><div class="legal-site-footer"><a href="legal.html">О сайте · контакты и обработка данных</a><span>Авторский информационный ресурс</span></div></body>
 </html>
