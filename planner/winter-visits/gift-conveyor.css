@@ -1,0 +1,73 @@
+/* The wrapping workshop: a festive, read-only presentation of the venue snapshot. */
+body.gift-workshop{background:radial-gradient(ellipse at 8% 0%,#f8e4c3 0,transparent 42%),radial-gradient(ellipse at 95% 22%,#d5e8d6 0,transparent 50%),#f4efe4!important;color:#274137}
+.gift-workshop main{width:min(100%,1370px);max-width:1370px;padding:22px clamp(12px,3vw,30px) 40px;box-sizing:border-box}
+.gift-workshop .venue-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(125deg,#183d35,#356252 74%,#547b63)!important;border:1px solid #77947b!important;border-radius:24px!important;padding:clamp(22px,3.2vw,40px)!important;box-shadow:0 16px 35px #243a322b;margin-bottom:16px;color:#fff8e2}
+.gift-hero-art{position:absolute;inset:0 0 0 auto;width:50%;z-index:-1;background:url('./gift-conveyor.svg') right 18px center/contain no-repeat;pointer-events:none}
+.gift-hero-copy{max-width:58ch;position:relative;z-index:1;width:58%}
+.gift-workshop .venue-hero .eyebrow{font-size:11px;color:#f6d894;font-weight:780;letter-spacing:.07em;line-height:1.5;margin-bottom:10px}
+.gift-kicker{margin:0 0 5px;color:#f1d8a1;font-weight:650;font-size:clamp(15px,1.5vw,21px)}
+.gift-workshop .venue-hero h1{color:#fff8e5!important;line-height:1.05;font-size:clamp(30px,4vw,48px)!important;letter-spacing:-.035em;font-weight:800;margin:0 0 12px}
+.gift-intro{font-size:15px;line-height:1.5;max-width:44ch;color:#e8f1e8;margin:0 0 15px}
+.gift-workshop .venue-dates{gap:8px;color:#343f2d;font-size:13px}
+.gift-workshop .venue-dates span{padding:8px 11px;background:#ffe8b2;border-radius:8px;border:1px solid #e2be7e}
+.gift-workshop .venue-help{position:relative;z-index:2;margin-top:15px;max-width:66ch;color:#fff7df}
+.gift-workshop .venue-help summary{display:inline-block;padding:9px 13px;min-height:0;border:1px solid #e2c99180;background:#f5ecc91c;border-radius:8px;color:#fff4d6!important;font-weight:750;cursor:pointer}
+.gift-workshop .venue-help summary::before{content:"＋ ";font-size:15px}
+.gift-workshop .venue-help[open] summary::before{content:"− "}
+.gift-workshop .venue-help[open]{max-width:100%;padding:0;background:#183e36f0;border:1px solid #ffffff35;border-radius:12px}
+.gift-workshop .venue-help[open] summary{display:block;border:0;background:none}
+.gift-workshop .venue-help[open] p,.gift-workshop .venue-help[open] nav{margin:8px 12px 12px;color:#e9f1e7}
+.gift-workshop .venue-help a{color:#ffe2a3;text-decoration:underline;font-weight:700}
+.gift-snapshot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.gift-metric{background:#fffdf4d9;border:1px solid #e6d7b9;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;color:#5f4c30;box-shadow:0 5px 15px #5d4b3010}
+.gift-metric span{font-weight:700;font-size:14px;line-height:1.3}
+.gift-metric strong{font-size:32px;line-height:1;color:#315749;font-variant-numeric:tabular-nums}
+.gift-metric-free{background:#e6f1df;border-color:#b9d3ad}
+.gift-metric-booked{background:#fae8df;border-color:#e4bcaa}
+.gift-metric-booked strong{color:#994c3a}
+.gift-workshop .venue-toolbar{padding:17px 19px;background:#fffcf5!important;border:1px solid #ddceb1!important;border-radius:16px;box-shadow:0 8px 20px #63533512}
+.gift-workshop .venue-heading h2{font-size:25px;letter-spacing:-.025em;color:#294c3d}
+.gift-workshop #matchCount{font-size:13px;color:#567065;font-weight:650}
+.gift-workshop #refresh{background:#e7eee1;border:1px solid #b4c9ae;color:#315747;border-radius:8px;font-weight:750;padding:8px 12px}
+.gift-workshop .venue-page .hint,.gift-workshop .hint{color:#53685a}
+.gift-workshop .venue-filters{gap:10px;margin:14px 0 10px}
+.gift-workshop .venue-filters label{font-size:13px;color:#435d4f;font-weight:700}
+.gift-workshop .venue-filters :is(input,select){background:#fffefa;border:1px solid #d6d5bc;border-radius:9px;padding:9px 10px;min-height:46px;color:#2a463a}
+.gift-workshop #visibility{font-weight:650;color:#6b513b}
+.gift-workshop #availability{font-size:12px;color:#4d6255}
+.gift-workshop .venue-list{margin-top:22px}
+.gift-workshop .venue-group{margin:0 0 22px}
+.gift-workshop .venue-group h3{color:#284c3d;display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;margin:0 0 9px}
+.gift-group-count{display:inline-grid;place-content:center;font-variant-numeric:tabular-nums;font-size:12px;color:#3a5644;background:#e3ebd5;padding:4px 8px;border:1px solid #c0d0b3;border-radius:999px;min-width:24px}
+.gift-workshop :is(#places,#sourceList) .venue-group ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;background:linear-gradient(#c9bda436 1px,transparent 1px)!important;background-size:100% 12px!important;padding:0;border:0}
+.gift-workshop .venue-group li{position:relative;display:flex;align-items:center;flex-wrap:nowrap;gap:13px;overflow:hidden;min-height:100px;padding:13px 13px 20px!important;background:linear-gradient(150deg,#fffdf5,#fbf1dc)!important;border:1px solid #dfceb0!important;border-radius:12px;box-shadow:0 4px 10px #473c2310;box-sizing:border-box}
+.gift-workshop .venue-group li::after{content:"";position:absolute;inset:auto 0 0;height:8px;background:repeating-linear-gradient(90deg,#4c6a5c 0 9px,#97aa94 9px 11px);border-top:1px solid #b4bfa3;opacity:.77}
+.gift-workshop .venue-group li.venue-busy{background:linear-gradient(150deg,#fff9f3,#f4e1d8)!important;border-color:#dec0ad!important}
+.gift-workshop .venue-group li.venue-busy::after{background:repeating-linear-gradient(90deg,#916a5c 0 9px,#d8b5a3 9px 11px)}
+.gift-parcel{width:43px;height:39px;background:linear-gradient(90deg,transparent 42%,#ffe0a0 42% 58%,transparent 58%),radial-gradient(circle at 25% 15%,#7aa88b,#3b725b);border:1px solid #315a49;border-radius:4px;position:relative;flex:none;box-shadow:3px 5px 0 #34433319;margin-top:7px}
+.gift-parcel::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:11px;border-radius:3px;background:linear-gradient(90deg,#79a887 0 42%,#ffe0a0 42% 58%,#79a887 58%);border:1px solid #446f55}
+.gift-parcel::after{content:"";position:absolute;left:50%;top:-14px;width:24px;height:13px;transform:translateX(-50%);background:radial-gradient(ellipse at 27% 65%,transparent 34%,#f6ca78 35% 59%,transparent 60%),radial-gradient(ellipse at 73% 65%,transparent 34%,#f6ca78 35% 59%,transparent 60%);filter:drop-shadow(0 1px 0 #8a6b3d)}
+.venue-busy .gift-parcel{background:linear-gradient(90deg,transparent 42%,#ffdda0 42% 58%,transparent 58%),radial-gradient(circle at 25% 15%,#d19980,#a65c48);border-color:#955141}
+.venue-busy .gift-parcel::before{background:linear-gradient(90deg,#d4977e 0 42%,#ffdda0 42% 58%,#d4977e 58%);border-color:#955141}
+.gift-tag{min-width:0;flex:1;display:grid;gap:6px}
+.gift-workshop .venue-name{color:#263e34;font-size:15px;line-height:1.25;font-weight:750}
+.gift-workshop .venue-chip{margin:0!important;justify-self:start;padding:5px 7px;border-radius:6px;font-size:11px;line-height:1.25;white-space:normal}
+.gift-workshop .venue-chip.free{background:#dfecda;color:#285b3c}
+.gift-workshop .venue-chip.occupied{background:#f1dacf;color:#873e2d}
+.gift-workshop #sourceList li{min-height:67px;padding:12px 12px 19px!important}
+.gift-workshop .venue-empty{padding:24px;background:#fffdf5;border:1px dashed #d7c8a6;border-radius:12px;text-align:center;color:#50675a}
+.gift-workshop :is(a,button,input,select,summary):focus-visible{outline:3px solid #c29036;outline-offset:3px}
+@media(max-width:1000px){.gift-workshop :is(#places,#sourceList) .venue-group ul{grid-template-columns:repeat(2,minmax(0,1fr))}.gift-hero-copy{width:58%}.gift-hero-art{width:48%;background-position:right center}}
+@media(max-width:640px){.gift-workshop main{padding:12px 10px 24px}.gift-workshop .venue-hero{padding:18px!important;border-radius:18px!important}.gift-hero-copy{width:100%}.gift-hero-art{position:relative;width:100%;height:122px;background-position:center;background-size:auto 100%;margin:-8px 0 6px;z-index:0}.gift-workshop .venue-hero h1{font-size:32px!important}.gift-kicker{font-size:15px}.gift-intro{font-size:14px}.gift-snapshot{gap:6px}.gift-metric{display:grid;gap:8px;justify-content:start;padding:10px 8px;border-radius:10px}.gift-metric span{font-size:11px;min-height:28px}.gift-metric strong{font-size:26px}.gift-workshop .venue-toolbar{padding:12px}.gift-workshop .venue-heading h2{font-size:22px}.gift-workshop :is(#places,#sourceList) .venue-group ul{grid-template-columns:1fr;gap:7px}.gift-workshop .venue-group li{min-height:80px;gap:12px}.gift-parcel{width:36px;height:33px}.gift-workshop .venue-filters{grid-template-columns:minmax(0,1fr);gap:8px}.gift-workshop .venue-filters label{grid-column:1/-1}.gift-workshop .venue-group{margin-bottom:18px}.gift-workshop .venue-group h3{font-size:18px}.gift-workshop .venue-list{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){.gift-workshop *{scroll-behavior:auto!important}}
+/* Keep the actual catalogue within easy reach on a laptop. */
+@media(min-width:641px){
+  .gift-workshop .venue-hero{padding:clamp(22px,2.5vw,32px)!important}
+  .gift-workshop .venue-hero h1{font-size:clamp(30px,3.4vw,44px)!important;margin-bottom:10px}
+  .gift-workshop .venue-group li{min-height:88px}
+}
+@media(min-width:1180px){
+  .gift-workshop :is(#places,#sourceList) .venue-group ul{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .gift-workshop .venue-group li{gap:10px;padding:11px 11px 18px!important}
+  .gift-workshop .venue-name{font-size:14px}
+}

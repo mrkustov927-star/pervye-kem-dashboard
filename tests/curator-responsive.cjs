@@ -26,7 +26,7 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await p.route('**/calendar-public.json*',r=>r.abort());
    await p.clock.setFixedTime(new Date('2026-12-18T12:00:00+03:00'));
    const widthOK=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2);
-   await p.route('**/planner/winter-visits/summary.json*',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({places:[{name:'Пример (Кемь)',occupied:true}],asOf:'2026-12-23T00:00:00Z'})}));
+   await p.route('**/planner/winter-visits/summary.json*',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({places:[{name:'Пример (Кемь)',occupied:true},{name:'Библиотека (Кемь)',occupied:false},{name:'Почта (Рабочеостровск)',occupied:false}],asOf:'2026-12-23T00:00:00Z'})}));
    for(const route of ['/planner/guide/','/planner/monitor/','/planner/winter-visits/','/character-first/','/planner/teams.html','/planner/curator-actions/','/planner/specialist/']){
     await p.goto(base+route);
     const section=p.locator('.portal-masthead .portal-section-button:visible');
@@ -37,6 +37,30 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
 
    }
 
+   await p.goto(base+'/planner/winter-visits/');
+   await p.locator('#places .venue-row').first().waitFor();
+   assert.equal(await p.locator('#giftTotal').textContent(),'3');
+   assert.equal(await p.locator('#giftFree').textContent(),'2');
+   assert.equal(await p.locator('#giftBooked').textContent(),'1');
+   assert.equal(await p.locator('#places .gift-parcel').count(),3);
+   assert.equal(await p.locator('#places .venue-busy').count(),1);
+   assert.ok(await widthOK(),'Gift conveyor overflow '+viewport.width);
+   await p.locator('#state').selectOption('free');
+   assert.equal(await p.locator('#places .venue-row').count(),2);
+   await p.locator('#area').selectOption('Кемь');
+   assert.equal(await p.locator('#places .venue-row').count(),1);
+   await p.locator('#search').fill('несуществующая площадка');
+   assert.ok(await p.locator('.venue-empty').isVisible());
+   await p.locator('#search').fill('');
+   await p.locator('#area').selectOption('');
+   await p.locator('#state').selectOption('booked');
+   assert.equal(await p.locator('#places .venue-busy').count(),1);
+   await p.locator('#state').selectOption('');
+   await p.locator('.venue-help summary').click();
+   assert.ok(await p.locator('.venue-help nav a').first().isVisible());
+   assert.ok(await widthOK(),'Expanded gift conveyor overflow '+viewport.width);
+   await p.locator('.venue-help summary').click();
+   assert.equal(await p.locator('input[type=password], #places button').count(),0);
    await p.goto(base+'/');await p.locator('#dates a').first().waitFor();
    assert.ok(await widthOK(),'Home overflow '+viewport.width);
    assert.equal(await p.locator('.atlas-main-action, .atlas-contest-action').count(),2);

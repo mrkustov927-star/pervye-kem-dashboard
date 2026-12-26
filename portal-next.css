@@ -371,3 +371,19 @@ body.kem-redesign:not(.atlas){background:radial-gradient(ellipse at 0% 0%,#f8e6c
   .kem-redesign #dashboard .page-display-toolbar .view-switch{display:none}
 }
 }
+
+/* Holiday invitation banner points to the read-only gift conveyor. */
+@media screen{
+.kem-redesign #dashboard .season-winter .winter-link{
+ position:relative;isolation:isolate;overflow:hidden;min-height:92px;
+ background:linear-gradient(110deg,#20483b,#467461)!important;border:1px solid #86a486!important;color:#fff7e2!important;
+}
+.kem-redesign #dashboard .season-winter .winter-link::before{
+ content:"";position:absolute;inset:0 66px 0 auto;width:35%;z-index:-1;
+ background:url('./planner/winter-visits/gift-conveyor.svg') right center/auto 125% no-repeat;opacity:.9;pointer-events:none;
+}
+.kem-redesign #dashboard .season-winter .winter-link > span{max-width:67%}
+.kem-redesign #dashboard .season-winter .winter-link :is(small,.winter-label){color:#ffdfa2!important}
+.kem-redesign #dashboard .season-winter .winter-link b{color:#315b48;background:#ffe5a9}
+@media(max-width:600px){.kem-redesign #dashboard .season-winter .winter-link::before{inset:0 38px 0 auto;width:27%;opacity:.55}.kem-redesign #dashboard .season-winter .winter-link > span{max-width:75%}}
+}
