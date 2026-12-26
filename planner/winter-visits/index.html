@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../specialist/specialist.css?v=5"><link rel="stylesheet" href="../../kem-workspace.css?v=20261219-navigation">
 <link rel="stylesheet" href="./visits.css?v=20261219-compact">
 
-<link rel="stylesheet" href="../../portal-next.css?v=20261226-gift"><link rel="stylesheet" href="./gift-conveyor.css?v=20261226-draft"></head>
+<link rel="stylesheet" href="../../portal-next.css?v=20261226-gift"><link rel="stylesheet" href="./gift-conveyor.css?v=20261226-reference"></head>
 <body class="venue-page kem-redesign gift-workshop">
 <header class="venue-nav portal-masthead"><div class="portal-topline"><a class="portal-brand" href="../../#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="../../#home">Выбор раздела</a></nav></div></header>
 <main>
@@ -19,53 +19,24 @@
   <div class="venue-dates"><span>Заявки <strong>до 11 января</strong></span><span>Визиты <strong>до 14 января 2027 года</strong></span></div>
  </div>
  <details class="venue-help"><summary>Условия и материалы</summary>
- <p>Поздравьте специалистов, которые работают в новогодние праздники. Уточните наличие свободных площадок у координатора. Перед визитом договоритесь с организацией.</p>
+ <p>Поздравьте специалистов, которые работают в новогодние праздники. Перед визитом договоритесь с организацией и согласуйте его с координатором.</p>
  <nav aria-label="Материалы акции"><a href="../../calendar.html?card=russian-kids-santa-2026-2027#calendar">Условия акции и хештеги</a><a href="../../materials/winter-print.html" target="_blank" rel="noopener">Памятки по форматам · печать / PDF</a></nav>
- <p class="hint">«Памятники» оставлены в окружном плане, но не в списке коллективов. Перед выбором «ПЧ» или «Пожарной части» в Кеми уточните, разные ли это подразделения.</p></details>
+ <p class="hint">«Памятники» оставлены в окружном плане, но не в списке коллективов. Перед визитом в «ПЧ» или «Пожарную часть» в Кеми уточните, разные ли это подразделения.</p></details>
 </section>
-<div class="gift-snapshot" id="giftSnapshot" hidden aria-label="Итоги опубликованной сводки">
- <div class="gift-metric"><span>Площадки в списке</span><strong id="giftTotal">—</strong></div>
- <div class="gift-metric gift-metric-free"><span>Свободно на дату сводки</span><strong id="giftFree">—</strong></div>
- <div class="gift-metric gift-metric-booked"><span>Закреплено</span><strong id="giftBooked">—</strong></div>
-</div>
 <section id="venueCatalogue" aria-labelledby="venueCatalogueTitle">
 <div class="venue-toolbar">
- <div class="venue-heading"><h2 id="venueCatalogueTitle">Лента поздравлений</h2><span id="matchCount" aria-live="polite"></span><button id="refresh" type="button" hidden>Обновить</button></div>
+ <div class="venue-heading"><h2 id="venueCatalogueTitle">Лента поздравлений</h2><span id="matchCount" aria-live="polite">49 площадок</span></div>
+ <p class="hint" id="visibility">Справочный перечень организаций для поздравлений. Перед визитом заранее договоритесь с коллективом и координатором.</p>
  <div id="filters" class="venue-filters" hidden>
   <label>Поиск по названию<input id="search" type="search" placeholder="Например, библиотека" autocomplete="off"></label>
   <label>Населённый пункт<select id="area"><option value="">Все населённые пункты</option></select></label>
-  <label id="stateFilter">Показывать<select id="state" disabled><option value="">Все площадки</option><option value="free">Свободные на дату сводки</option><option value="booked">Закреплённые</option></select></label>
  </div>
- <p class="hint" id="visibility">Статусы площадок взяты из опубликованной сводки. Можно составить черновик выбора, но окончательное закрепление подтверждает координатор.</p>
- <p id="availability" class="hint" role="status"></p>
- <p id="notice" role="status"></p>
 </div>
-<section class="gift-draft" id="draftPanel" aria-labelledby="draftTitle" hidden>
- <div class="draft-heading"><div><p class="draft-kicker">ПОДГОТОВКА ПОЗДРАВЛЕНИЙ</p><h2 id="draftTitle">Мой выбор площадок</h2></div><span id="draftCount" class="draft-count" aria-live="polite">Выбрано: 0</span></div>
- <label for="draftOrg">Первичное отделение
-  <select id="draftOrg">
-   <option value="">Выберите первичное отделение</option>
-   <option>Кемская СОШ № 1</option><option>Кемская СОШ № 3</option>
-   <option>Рабочеостровская СОШ</option><option>Кривопорожская СОШ</option>
-   <option>Подужемская СОШ</option><option>Детский сад № 4</option><option>Дом творчества</option>
-  </select>
- </label>
- <p class="draft-explanation">Выберите первичку, затем отметьте одну или несколько свободных площадок. Черновик хранится только в этом браузере и не является бронированием. Скопируйте список и согласуйте его с координатором.</p>
- <div id="draftItems" class="draft-items" aria-live="polite"></div>
- <div class="draft-actions">
-  <button type="button" id="copyDraft" disabled>Скопировать список для координатора</button>
-  <button type="button" id="downloadDraft" disabled>Скачать TXT</button>
-  <button type="button" id="clearDraft" disabled>Очистить черновик</button>
- </div>
- <p id="draftNotice" role="status" class="hint"></p>
- <label id="draftTextLabel" hidden>Текст для копирования<textarea id="draftText" readonly rows="6"></textarea></label>
-</section>
-<div id="places" class="venue-list" hidden></div>
-<button type="button" id="draftJump" class="draft-jump" hidden>Выбрано: 0 · к черновику ↑</button>
-<div id="sourceList" class="venue-list"><section class="venue-group" data-area="Кемь"><h3>Кемь</h3><ul><li>Заправка</li><li>ЛОВД</li><li>Депо</li><li>Ж/д поликлиника</li><li>Вокзал</li><li>Почта на вокзале</li><li>Полиция (город)</li><li>Росгвардия</li><li>ПЧ</li><li>ШЧ</li><li>Котельная на вокзале</li><li>Россети</li><li>Каскад</li><li>ПСК</li><li>Скорая помощь</li><li>ЦРБ</li><li>Пожарная часть</li><li>Суд</li><li>Прокуратура</li><li>Следственный комитет</li><li>Судебные приставы</li><li>Администрация</li><li>Управление образования</li><li>Администрация садика № 4</li><li>Котельная у больницы</li><li>Котельная за прокуратурой</li><li>Водоканал</li><li>Центр культуры</li></ul></section>
-<section class="venue-group" data-area="Рабочеостровск"><h3>Рабочеостровск</h3><ul><li>Почта</li><li>Котельная</li><li>Детский сад</li><li>Библиотека</li><li>ЖКХ</li><li>Поликлиника</li></ul></section>
-<section class="venue-group" data-area="Подужемье"><h3>Подужемье</h3><ul><li>Котельная</li><li>ЖЭО ЖКС № 4</li></ul></section>
-<section class="venue-group" data-area="Кривой Порог"><h3>Кривой Порог</h3><ul><li>Ozon</li><li>Wildberries</li><li>«Десяточка»</li><li>Администрация ГЭС</li><li>Сельский дом культуры</li><li>ФАП</li><li>Кочегарка</li><li>Котельная</li><li>Водозабор</li><li>МЧС</li><li>Пожарная часть</li><li>Библиотека</li><li>Гараж (каменный карьер)</li></ul></section></div>
+<div id="sourceList" class="venue-list"><section class="venue-group" data-area="Кемь"><h3>Кемь</h3><ul><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Заправка</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">ЛОВД</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Депо</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Ж/д поликлиника</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Вокзал</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Почта на вокзале</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Полиция (город)</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Росгвардия</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">ПЧ</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">ШЧ</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Котельная на вокзале</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Россети</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Каскад</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">ПСК</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Скорая помощь</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">ЦРБ</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Пожарная часть</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Суд</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Прокуратура</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Следственный комитет</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Судебные приставы</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Администрация</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Управление образования</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Администрация садика № 4</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Котельная у больницы</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Котельная за прокуратурой</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Водоканал</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Центр культуры</span></li></ul></section>
+<section class="venue-group" data-area="Рабочеостровск"><h3>Рабочеостровск</h3><ul><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Почта</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Котельная</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Детский сад</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Библиотека</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">ЖКХ</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Поликлиника</span></li></ul></section>
+<section class="venue-group" data-area="Подужемье"><h3>Подужемье</h3><ul><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Котельная</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">ЖЭО ЖКС № 4</span></li></ul></section>
+<section class="venue-group" data-area="Кривой Порог"><h3>Кривой Порог</h3><ul><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Ozon</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Wildberries</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">«Десяточка»</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Администрация ГЭС</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Сельский дом культуры</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">ФАП</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Кочегарка</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Котельная</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Водозабор</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">МЧС</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Пожарная часть</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Библиотека</span></li><li class="venue-row"><span class="gift-parcel" aria-hidden="true"></span><span class="venue-name">Гараж (каменный карьер)</span></li></ul></section></div>
+<p id="venueEmpty" class="venue-empty" hidden>Ничего не найдено. Измените условия поиска.</p>
 </section>
 </main>
-<script defer src="./visits.js?v=20261226-draft"></script><div class="legal-site-footer"><a href="../../legal.html">О сайте · контакты и обработка данных</a><span>Авторский информационный ресурс</span></div></body></html>
+<script defer src="./visits.js?v=20261226-reference"></script><div class="legal-site-footer"><a href="../../legal.html">О сайте · контакты и обработка данных</a><span>Авторский информационный ресурс</span></div></body></html>

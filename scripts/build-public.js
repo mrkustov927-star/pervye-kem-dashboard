@@ -19,6 +19,11 @@ for(const file of ['index.html','calendar.html']){
 }
 // Public release contains only the information part. Retain legacy URLs, but never publish their forms or scripts.
 for(const dir of ['guide','winter-visits'])fs.cpSync(path.join(root,'planner',dir),path.join(out,'planner',dir),{recursive:true});
+// Publish names only. Keep the original allocation snapshot in the source repository.
+const venuesPath=path.join(out,'planner/winter-visits/summary.json');
+const venues=JSON.parse(fs.readFileSync(venuesPath,'utf8'));
+fs.writeFileSync(venuesPath,JSON.stringify({places:venues.places.map(p=>({name:p.name}))},null,2)+'\n');
+
 fs.mkdirSync(path.join(out,'planner/specialist'),{recursive:true});
 fs.copyFileSync(path.join(root,'planner/specialist/specialist.css'),path.join(out,'planner/specialist/specialist.css'));
 for(const file of ['admin/index.html','planner/teams.html','planner/connection.html','planner/curator-actions/index.html','planner/specialist/index.html','planner/monitor/index.html']){
