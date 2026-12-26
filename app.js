@@ -553,7 +553,7 @@
       const date=new Date(y,m-1,z-start+1);
       const iso=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
       const dayEvents=allEvents.filter(e=>e.date===iso);
-      markup+='<div class="calendar-day '+(date.getMonth()!==m-1?'outside ':'')+(iso===todayMoscow?'today':'')+'"><span class="day-num">'+date.getDate()+'</span><div class="day-events">'+dayEvents.slice(0,2).map(eventButton).join("")+(dayEvents.length>2?'<details class="day-more"><summary>Ещё '+(dayEvents.length-2)+'</summary>'+dayEvents.slice(2).map(eventButton).join("")+'</details>':'')+'</div></div>';
+      markup+='<div class="calendar-day '+(date.getMonth()!==m-1?'outside ':'')+(iso===todayMoscow?'today':'')+'"><div class="calendar-day-heading"><span class="day-num">'+date.getDate()+'</span>'+(dayEvents.length?'<span class="calendar-bauble" title="Записей: '+dayEvents.length+'" aria-label="Записей: '+dayEvents.length+'">'+dayEvents.length+'</span>':"")+'</div><div class="day-events">'+dayEvents.slice(0,2).map(eventButton).join("")+(dayEvents.length>2?'<details class="day-more"><summary>Ещё '+(dayEvents.length-2)+'</summary>'+dayEvents.slice(2).map(eventButton).join("")+'</details>':'')+'</div></div>';
     }
     $("#calendarGrid").innerHTML=markup;
     const emptyDeadlines=$("#calendarNoDeadlines");if(emptyDeadlines)emptyDeadlines.hidden=!calendarDeadlineOnly||events.length>0;

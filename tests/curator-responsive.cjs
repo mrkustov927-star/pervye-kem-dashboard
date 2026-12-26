@@ -42,6 +42,26 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    assert.equal(await p.locator('.atlas-main-action, .atlas-contest-action').count(),2);
    assert.ok(await p.locator('.atlas-main-action').isVisible());
    assert.equal(await p.locator('#weekStrip button').count(),7);
+   // Verify the owner's screenshot example deterministically, including an empty date.
+   await p.clock.setFixedTime(new Date('2026-12-26T12:00:00+03:00'));
+   await p.reload();
+   await p.locator('#weekStrip button').first().waitFor();
+   const busy=p.locator('#weekStrip button[data-date="2026-12-30"]');
+   const empty=p.locator('#weekStrip button[data-date="2026-12-27"]');
+   assert.equal(await busy.locator('.calendar-bauble').textContent(),'3');
+   assert.equal(await empty.locator('.calendar-bauble').count(),0);
+   assert.match(await busy.getAttribute('aria-label'),/записей — 3/);
+   assert.ok(await busy.locator('.calendar-bauble').evaluate(el=>{
+     const r=el.getBoundingClientRect(),b=el.closest('button').getBoundingClientRect();
+     return r.width>=21&&r.height>=21&&r.left>=b.left&&r.right<=b.right&&r.bottom<=b.bottom;
+   }));
+   await busy.click();
+   assert.equal(await p.locator('#dates .atlas-event').count(),3);
+   await p.locator('#datesReset').click();
+   assert.ok(await widthOK(),'Holiday calendar overflow '+viewport.width);
+   await p.clock.setFixedTime(new Date('2026-12-18T12:00:00+03:00'));
+   await p.reload();await p.locator('#weekStrip button').first().waitFor();
+
    assert.match(await p.locator('.atlas-main-action').innerText(),/Перейти к акциям и календарю/);
    await p.locator('#weekStrip button').first().click();
    assert.equal(await p.locator('#weekStrip button[aria-pressed="true"]').count(),1);
@@ -58,6 +78,17 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await p.locator('#dashboard').waitFor({state:'visible'});
    assert.equal(await p.locator('[data-month][aria-pressed="true"]').getAttribute('data-month'),'2027-01');
    assert.ok(await widthOK(),'Calendar overflow '+viewport.width);
+   // Monthly markers track the visible day's entries, also when filtering.
+   const monthlyMarkers=()=>p.evaluate(()=>[...document.querySelectorAll('#calendarGrid .calendar-day')].every(day=>{
+     const n=day.querySelectorAll('.day-events .day-event').length;
+     const marker=day.querySelector('.calendar-day-heading .calendar-bauble');
+     return n?marker&&Number(marker.textContent)===n:!marker;
+   }));
+   assert.ok(await monthlyMarkers());
+   await p.locator('[data-calendar-filter="deadlines"]').click();
+   assert.ok(await monthlyMarkers());
+   await p.locator('[data-calendar-filter="all"]').click();
+
    assert.match(await p.locator('#siteUpdatedAt').textContent(),/Опубликовано/);
    assert.equal(await p.locator('.season-projects-grid a[href*="?card="]').count(),4);
    assert.equal(await p.locator('#venues a[href*="winter-visits"]').count(),1);

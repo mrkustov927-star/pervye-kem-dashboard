@@ -306,3 +306,46 @@ body.kem-redesign:not(.atlas){background:radial-gradient(ellipse at 0% 0%,#f8e6c
 @media screen{
 .kem-guide #pickTask{display:grid!important;gap:6px}
 }
+
+/* Holiday date markers: the number is always the actual number of displayed entries. */
+@media screen {
+.calendar-bauble,
+.atlas-day .atlas-day-indicator.calendar-bauble {
+  position:relative;display:inline-grid;place-items:center;flex:none;
+  width:24px;min-width:24px;height:24px;padding:0 2px;margin-top:6px;
+  border:1px solid #ffe2a0;border-radius:50%;
+  box-sizing:border-box;
+  background:radial-gradient(circle at 30% 22%,#f2b29b 0%,#ba4d3b 30%,#8a2c24 75%,#62261f 100%);
+  color:#fff9e9;font-size:11px;font-weight:800;line-height:1;
+  font-style:normal;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #44241e;box-shadow:0 2px 5px #1b342e45,inset 0 0 0 1px #f4c17d38;
+}
+.calendar-bauble::before {
+  content:"";position:absolute;left:50%;top:-5px;transform:translateX(-50%);
+  width:8px;height:5px;border:1px solid #8c602d;border-radius:2px 2px 1px 1px;
+  background:linear-gradient(90deg,#bb8541,#ffe7a1,#bb8541);box-sizing:border-box;
+}
+.calendar-bauble::after {
+  content:"";position:absolute;left:50%;top:-9px;transform:translateX(-50%);
+  width:5px;height:6px;border:1px solid #f3ce7e;border-radius:50%;box-sizing:border-box;
+}
+.atlas-day .atlas-day-indicator.atlas-day-empty {
+  width:24px;min-width:24px;height:24px;margin-top:6px;padding:0;
+  background:transparent;box-shadow:none;
+}
+.atlas-day.has-activity {border-color:#f2d695b0;background:#fff1c81a}
+.atlas-day.has-activity:hover {background:#ffffff42}
+.atlas-week-foot {flex-wrap:wrap}
+.atlas-week-key {display:inline-flex;align-items:center;gap:6px;color:#fff4d7;white-space:nowrap;font-weight:650}
+.atlas-week-key .calendar-bauble,.calendar-legend .calendar-bauble {
+  width:17px;min-width:17px;height:17px;margin:5px 0 0;
+}
+.calendar-day-heading {display:flex;align-items:center;gap:8px;min-height:31px}
+.calendar-day-heading .calendar-bauble {margin-top:4px}
+@media(max-width:480px){
+  .atlas-day .atlas-day-indicator.calendar-bauble,
+  .atlas-day .atlas-day-indicator.atlas-day-empty {width:21px;min-width:21px;height:21px;font-size:10px}
+  .atlas-day{min-height:76px}
+  .atlas-week-key{font-size:11px}
+}
+}
