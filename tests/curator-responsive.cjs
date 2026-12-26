@@ -85,7 +85,7 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    }
    await p.locator('#calendar details[data-section-disclosure] > summary').click();
    assert.equal(await p.locator('#calendar details[data-section-disclosure]').evaluate(el=>el.open),false);
-   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('pervye-kem-dashboard:preferences:v1')).compactSections[matchMedia('(max-width: 820px)').matches?'mobile':'desktop'].calendar===false);
+   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('pervye-kem-dashboard:preferences:v1')||'{}').compactSections?.[matchMedia('(max-width: 820px)').matches?'mobile':'desktop']?.calendar===false);
    await p.reload();
    await p.locator('#dashboard').waitFor({state:'visible'});
    assert.equal(await p.locator('#calendar details[data-section-disclosure]').evaluate(el=>el.open),false,'Remember manually collapsed calendar');
