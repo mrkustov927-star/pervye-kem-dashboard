@@ -349,3 +349,25 @@ body.kem-redesign:not(.atlas){background:radial-gradient(ellipse at 0% 0%,#f8e6c
   .atlas-week-key{font-size:11px}
 }
 }
+
+
+/* Page-wide view controls belong next to the page introduction, not a content section. */
+@media screen {
+.kem-redesign #dashboard .page-display-toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px 18px;padding:8px 14px;margin-block:0 14px;
+}
+.kem-redesign #dashboard .page-display-toolbar .toolbar-label{
+  color:#50677b;font-size:13px;font-weight:700;line-height:1.25;
+  margin:0 4px 0 0;
+}
+.kem-redesign #dashboard .page-display-toolbar button{min-height:40px;padding:7px 12px}
+@media(max-width:820px){
+  .kem-redesign #dashboard .page-display-toolbar{display:flex;gap:6px;padding:10px 12px;margin-block:0 12px}
+  .kem-redesign #dashboard .page-display-toolbar .disclosure-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .kem-redesign #dashboard .page-display-toolbar .disclosure-actions .toolbar-label{grid-column:1/-1;margin:0 0 2px}
+  .kem-redesign #dashboard .page-display-toolbar .disclosure-actions button{min-height:44px;padding:7px 4px}
+  /* Mobile material cards already use a single column. */
+  .kem-redesign #dashboard .page-display-toolbar .view-switch{display:none}
+}
+}

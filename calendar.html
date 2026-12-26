@@ -34,7 +34,7 @@
 #dashboard .season-winter .winter-link{min-height:58px}
 @media(max-width:920px){#dashboard .season-projects-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){#dashboard .season-projects-grid{grid-template-columns:minmax(0,1fr);gap:7px}#dashboard .season-projects-grid>a,#dashboard .season-project-combo{padding:10px 12px;gap:4px}#dashboard .season-access{margin-top:8px}}
-</style><link rel="stylesheet" href="portal-next.css?v=20261226-bauble"></head>
+</style><link rel="stylesheet" href="portal-next.css?v=20261226-toolbar"></head>
 <body class="kem-calendar kem-redesign">
   <section class="curator-access" id="curatorAccess" hidden aria-labelledby="curatorTitle"><div class="curator-access-card"><p class="curator-kicker">Кемский муниципальный округ</p><h1 class="portal-page-title" id="curatorTitle">Открываем материалы…</h1><p id="curatorMessage" role="status" aria-live="polite">Загружаем опубликованные материалы.</p><p><a class="workspace-home" href="./planner/guide/?v=open2">Перейти к заданиям первичек</a> · <a class="workspace-home" href="./">Выбор раздела</a></p><div id="loadRecovery" hidden><button class="workspace-home" id="retryContent" type="button">Повторить загрузку</button> <a class="workspace-home" href="./planner/connection.html">Проверить соединение</a></div></div></section>
   <div id="dashboard" hidden>
@@ -92,6 +92,19 @@
       </div>
     </section>
 
+    <div class="workspace-toolbar wrap page-display-toolbar" role="group" aria-label="Настройка отображения страницы">
+      <div class="disclosure-actions" role="group" aria-label="Разделы страницы">
+        <span class="toolbar-label">Разделы страницы</span>
+        <button type="button" data-sections="collapse">Свернуть все</button>
+        <button type="button" data-sections="expand">Развернуть все</button>
+      </div>
+      <div class="view-switch" role="group" aria-label="Вид материалов">
+        <span class="toolbar-label">Вид материалов</span>
+        <button type="button" data-view="cards" aria-pressed="true">Карточки</button>
+        <button type="button" data-view="list" aria-pressed="false">Список</button>
+      </div>
+    </div>
+
     <section class="wrap season-access" id="season-projects" aria-labelledby="season-projects-title">
       <div class="season-access-heading"><h2 id="season-projects-title">Проекты сезона 2026–2027</h2><span>Инструкции, условия и сроки</span></div>
       <div class="season-projects-grid">
@@ -116,20 +129,6 @@
         </ul>
       </div>
     </section>
-
-    <div class="workspace-toolbar wrap" aria-label="Настройка отображения">
-      <div class="disclosure-actions">
-        <button type="button" data-sections="collapse">Свернуть всё</button>
-        <button type="button" data-sections="expand">Развернуть всё</button>
-      </div>
-      <div class="view-switch" role="group" aria-label="Вид материалов">
-        <span>Вид материалов</span>
-        <button type="button" data-view="cards" aria-pressed="true">Карточки</button>
-        <button type="button" data-view="list" aria-pressed="false">Список</button>
-      </div>
-    </div>
-
-    
 
     <section class="calendar-section" id="calendar" aria-labelledby="calendar-title">
       <div class="wrap">

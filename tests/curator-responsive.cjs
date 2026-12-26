@@ -78,6 +78,22 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await p.locator('#dashboard').waitFor({state:'visible'});
    assert.ok(await p.locator('#calendar').evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('#now'))&Node.DOCUMENT_POSITION_FOLLOWING)));
    assert.ok(await p.locator('#calendar details[data-section-disclosure]').evaluate(el=>el.open));
+   const toolbar=p.locator('.page-display-toolbar');
+   assert.equal(await toolbar.count(),1);
+   assert.ok(await toolbar.isVisible(),'Global controls visible on all screen sizes');
+   assert.ok(await toolbar.evaluate(el=>el.previousElementSibling.classList.contains('intro')&&el.nextElementSibling.id==='season-projects'));
+   await toolbar.locator('[data-sections="collapse"]').click();
+   assert.ok(await p.locator('[data-section-disclosure]').evaluateAll(ds=>ds.every(d=>!d.open)));
+   await toolbar.locator('[data-sections="expand"]').click();
+   assert.ok(await p.locator('[data-section-disclosure]').evaluateAll(ds=>ds.every(d=>d.open)));
+   if(viewport.width>820){
+     await toolbar.locator('[data-view="list"]').click();
+     assert.ok(await p.locator('body').evaluate(el=>el.classList.contains('list-view')));
+     await toolbar.locator('[data-view="cards"]').click();
+     assert.ok(await p.locator('body').evaluate(el=>!el.classList.contains('list-view')));
+   }
+   assert.ok(await widthOK(),'Controls fit screen '+viewport.width);
+
    assert.equal(await p.locator('.hero-actions a').first().getAttribute('href'),'#calendar');
    for(const nav of ['.desktop-sidebar','.mobile-nav','.portal-calendar-nav']){
      const order=await p.locator(nav+' a').evaluateAll(links=>links.map(a=>a.hash));
