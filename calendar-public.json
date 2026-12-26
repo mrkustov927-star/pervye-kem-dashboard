@@ -893,7 +893,7 @@
       "start": "2026-09-23",
       "deadline": "2026-09-30",
       "reportDeadline": "2026-09-30",
-      "category": "Единство народов России",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -902,7 +902,8 @@
         "«Телемосты открытий»",
         "Творческая мастерская «Азбука легенд родного края»"
       ],
-      "links": []
+      "links": [],
+      "isDed": true
     },
     {
       "id": "thank-teacher",
@@ -912,7 +913,7 @@
       "start": "2026-10-01",
       "deadline": "2026-10-09",
       "reportDeadline": "2026-10-09",
-      "category": "Наставничество",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -923,7 +924,8 @@
         "Школьный подкаст «Учительское кресло»",
         "Марафон «Бинго с учителем»"
       ],
-      "links": []
+      "links": [],
+      "isDed": true
     },
     {
       "id": "dad-can",
@@ -933,7 +935,7 @@
       "start": "2026-10-15",
       "deadline": "2026-10-18",
       "reportDeadline": "2026-10-23",
-      "category": "Родные–Любимые",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -944,7 +946,8 @@
         "Игра «Устами младенца: Папина версия»",
         "Кулинарный поединок поколений"
       ],
-      "links": []
+      "links": [],
+      "isDed": true
     },
     {
       "id": "open-pages",
@@ -954,7 +957,7 @@
       "start": "2026-10-21",
       "deadline": "2026-10-26",
       "reportDeadline": "2026-10-26",
-      "category": "Культура и чтение",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -965,7 +968,8 @@
         "Интеллектуальный квест «Тайна библиотеки»",
         "Онлайн-выставка «Моя первая книга»"
       ],
-      "links": []
+      "links": [],
+      "isDed": true
     },
     {
       "id": "primary-contest",
@@ -1193,7 +1197,7 @@
       "start": "2026-10-29",
       "deadline": "2026-11-07",
       "eventDate": "2026-11-04",
-      "category": "Единство народов России",
+      "category": "Дни единых действий",
       "priority": "high",
       "visible": true,
       "status": "active",
@@ -1211,7 +1215,8 @@
         "Фестиваль короткого метра «Сказания и легенды родного края»",
         "Онлайн-флешмоб «#МЫРОССИЯ»"
       ],
-      "links": []
+      "links": [],
+      "isDed": true
     },
     {
       "id": "mom-heart-2026",
@@ -1221,7 +1226,7 @@
       "start": "2026-11-25",
       "deadline": "2026-11-29",
       "eventDate": "2026-11-29",
-      "category": "Родные–Любимые",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -1240,7 +1245,8 @@
         "Онлайн-флешмоб «Стихи о маме»",
         "Медиапроект «Мама на работе»"
       ],
-      "links": []
+      "links": [],
+      "isDed": true
     },
     {
       "id": "dec-2026-dobro-tvori",
@@ -1250,7 +1256,7 @@
       "start": "2026-12-01",
       "deadline": "2026-12-05",
       "reportDeadline": "2026-12-05",
-      "category": "Всероссийские акции",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -1360,7 +1366,8 @@
         "family",
         "mentors",
         "other"
-      ]
+      ],
+      "isDed": true
     },
     {
       "id": "dec-2026-spasibo-geroyam",
@@ -1370,7 +1377,7 @@
       "start": "2026-12-02",
       "deadline": "2026-12-09",
       "reportDeadline": "2026-12-09",
-      "category": "Всероссийские акции",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -1470,7 +1477,8 @@
         "family",
         "mentors",
         "other"
-      ]
+      ],
+      "isDed": true
     },
     {
       "id": "dec-2026-nash-zakon",
@@ -1480,7 +1488,7 @@
       "start": "2026-12-08",
       "deadline": "2026-12-16",
       "reportDeadline": "2026-12-16",
-      "category": "Всероссийские акции",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -1566,7 +1574,8 @@
         "family",
         "mentors",
         "other"
-      ]
+      ],
+      "isDed": true
     },
     {
       "id": "dec-2026-new-year-each-home",
@@ -1575,7 +1584,7 @@
       "short": "Восемь очных добровольческих и творческих форматов: от открыток, окон и ёлочных игрушек до ярмарки, спектакля и зимних игр.",
       "start": "2026-12-10",
       "deadline": "2027-01-11",
-      "category": "Всероссийские акции",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -1728,7 +1737,8 @@
         "family",
         "mentors",
         "other"
-      ]
+      ],
+      "isDed": true
     },
     {
       "id": "family-new-year-drawing-2026",
@@ -2295,7 +2305,7 @@
       "start": "2027-01-13",
       "deadline": "2027-01-17",
       "reportDeadline": "2027-01-17",
-      "category": "Всероссийские акции",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -2392,7 +2402,8 @@
           "label": "Календарь Первых на январь (с 30 декабря)",
           "url": "https://ответы.будьвдвижении.рф/material/ed2588f0-2e85-4acb-8e84-4fb55021cf8b?clckid=fc6a30b0"
         }
-      ]
+      ],
+      "isDed": true
     },
     {
       "id": "jan-2027-shag-v-studenchestvo",
@@ -2402,7 +2413,7 @@
       "start": "2027-01-20",
       "deadline": "2027-01-29",
       "reportDeadline": "2027-01-29",
-      "category": "Всероссийские акции",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -2561,7 +2572,8 @@
           "label": "Календарь Первых на январь (с 30 декабря)",
           "url": "https://ответы.будьвдвижении.рф/material/ed2588f0-2e85-4acb-8e84-4fb55021cf8b?clckid=fc6a30b0"
         }
-      ]
+      ],
+      "isDed": true
     },
     {
       "id": "jan-2027-svecha-pamyati",
@@ -2571,7 +2583,7 @@
       "start": "2027-01-21",
       "deadline": "2027-01-27",
       "reportDeadline": "2027-01-27",
-      "category": "Всероссийские акции",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -2731,7 +2743,8 @@
           "label": "Календарь Первых на январь (с 30 декабря)",
           "url": "https://ответы.будьвдвижении.рф/material/ed2588f0-2e85-4acb-8e84-4fb55021cf8b?clckid=fc6a30b0"
         }
-      ]
+      ],
+      "isDed": true
     },
     {
       "id": "jan-2027-otkryvaya-novoe",
@@ -2741,7 +2754,7 @@
       "start": "2027-01-26",
       "deadline": "2027-01-29",
       "reportDeadline": "2027-01-29",
-      "category": "Всероссийские акции",
+      "category": "Дни единых действий",
       "priority": "normal",
       "visible": true,
       "status": "upcoming",
@@ -2836,7 +2849,8 @@
           "label": "Календарь Первых на январь (с 30 декабря)",
           "url": "https://ответы.будьвдвижении.рф/material/ed2588f0-2e85-4acb-8e84-4fb55021cf8b?clckid=fc6a30b0"
         }
-      ]
+      ],
+      "isDed": true
     }
   ],
   "documents": [

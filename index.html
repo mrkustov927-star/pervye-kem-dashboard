@@ -126,7 +126,7 @@
   for(const {date,label,kind,item,title} of shown){
    const a=document.createElement('a'),t=document.createElement('time'),head=document.createElement('span'),meta=document.createElement('span'),h=document.createElement('strong'),foot=document.createElement('span');
    a.className='atlas-event';a.dataset.kind=kind;a.href='./calendar.html?card='+encodeURIComponent(item.id)+'#calendar';
-   t.dateTime=date;t.textContent=fmt(date,{day:'numeric',month:'short'});meta.className='atlas-event-type';meta.textContent=label;head.className='atlas-event-head';head.append(t,meta);
+   t.dateTime=date;t.textContent=fmt(date,{day:'numeric',month:'short'});meta.className='atlas-event-type';meta.textContent=(item.isDed?'ДЕД · ':'')+label;head.className='atlas-event-head';head.append(t,meta);
    h.textContent=title||item.title;foot.className='atlas-event-open';foot.textContent='Открыть карточку';a.append(head,h,foot);box.append(a);
   }
   for(const b of strip.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.date===selected));

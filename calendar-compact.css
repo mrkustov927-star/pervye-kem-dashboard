@@ -163,3 +163,13 @@ html[data-kem-visual] .service-entry{display:none}
 .selected-calendar-date{margin-top:9px}
 .selected-calendar-date small,.calendar-add small{display:block;margin-top:4px;color:#435875}
 @media(max-width:550px){#calendar .calendar-toolbar{gap:5px}#calendarMonthSelect{max-width:100%}}
+
+/* ДЕД: category badge distinct from the date status; report colors stay intact. */
+#calendar{--cal-ded:#7e381d;--cal-ded-bg:#fff1e5;--cal-ded-border:#cf916b}
+#calendar .calendar-legend__key.is-ded{color:var(--cal-ded);background:var(--cal-ded-bg);border:1px solid var(--cal-ded-border)}
+#calendar :is(.calendar-legend,.day-event,.agenda-mobile-copy) .calendar-ded-badge{display:inline-flex;align-self:flex-start;width:fit-content;min-width:0;max-width:100%;padding:2px 5px;margin:0 0 3px;border:1px solid var(--cal-ded-border);border-radius:4px;background:#ffe2cd;color:var(--cal-ded);font-size:10px;font-weight:900;line-height:1.2;letter-spacing:.02em;font-style:normal}
+#calendar .calendar-legend .calendar-ded-badge{margin:0}
+#calendar .day-event.calendar-ded:not(.calendar-report){background:var(--cal-ded-bg);border:1px solid var(--cal-ded-border);border-left:3px solid var(--cal-ded);color:#442a1d}
+#calendar .agenda-mobile-card:has(.calendar-ded):not(:has(.calendar-report)){border-left:3px solid var(--cal-ded)}
+#calendar .agenda-mobile-date.calendar-ded:not(.calendar-report){background:var(--cal-ded-bg);color:var(--cal-ded);border:1px solid var(--cal-ded-border)}
+#calendar [data-calendar-filter="ded"][aria-pressed=true]{background:var(--cal-ded-bg);border-color:var(--cal-ded-border);color:var(--cal-ded)}

@@ -143,6 +143,19 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    await p.locator('[data-calendar-filter="deadlines"]').click();
    assert.ok(await monthlyMarkers());
    await p.locator('[data-calendar-filter="all"]').click();
+   // DED classification is independent of start/report/deadline markers.
+   const dedMarks=await p.locator('#calendarAgenda .agenda-mobile-card .calendar-ded-badge').count();
+   assert.equal(dedMarks,9,'Four January actions and New Year closing date');
+   assert.ok(await p.locator('#calendarGrid .day-event.calendar-report.calendar-ded').count()>=4);
+   const beforeDed=await p.locator('#calendarAgenda .agenda-mobile-card').count();
+   await p.locator('[data-calendar-filter="ded"]').click();
+   assert.equal(await p.locator('[data-calendar-filter="ded"]').getAttribute('aria-pressed'),'true');
+   assert.equal(await p.locator('#calendarAgenda .agenda-mobile-card').count(),dedMarks);
+   assert.ok(await p.locator('#calendarGrid .day-event').evaluateAll(es=>es.every(e=>e.classList.contains('calendar-ded')&&e.querySelector('.calendar-ded-badge'))));
+   assert.ok(await monthlyMarkers());
+   assert.ok(await widthOK(),'DED filter fits screen '+viewport.width);
+   await p.locator('[data-calendar-filter="all"]').click();
+   assert.equal(await p.locator('#calendarAgenda .agenda-mobile-card').count(),beforeDed);
 
    assert.match(await p.locator('#siteUpdatedAt').textContent(),/Опубликовано/);
    assert.equal(await p.locator('.season-projects-grid a[href*="?card="]').count(),4);

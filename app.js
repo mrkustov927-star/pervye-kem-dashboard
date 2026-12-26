@@ -468,11 +468,12 @@
   }
   function renderCurrent(){
     renderCardArchive();
-    const filters=[["all","Все"],["week","На 7 дней"],["action","Акции"],["project","Проекты"],["event","Мероприятия"],["tasks","Задания"],["schools","Для школ"]];
+    const filters=[["all","Все"],["week","На 7 дней"],["action","Акции"],["ded","ДЕД"],["project","Проекты"],["event","Мероприятия"],["tasks","Задания"],["schools","Для школ"]];
     $("#currentFilters").innerHTML=filters.map(([id,title])=>'<button class="filter-btn '+(currentFilter===id?'active':'')+'" data-current-filter="'+id+'" aria-pressed="'+(currentFilter===id)+'">'+title+'</button>').join("");
     const all=currentGroups();
     const weekIds=new Set(calendarViewEntries().filter(e=>e.date>=todayMoscow&&days(e.date)<=6).flatMap(e=>[e.item.id,e.stageOwner].filter(Boolean)));
     const list=all.filter(({item,tasks})=>{
+      if(currentFilter==="ded")return isDed(item);
       if(currentFilter==="week")return [item,...tasks].some(i=>weekIds.has(i.id));
       if(currentFilter==="tasks")return tasks.length||item.type==="task"||reportPending(item)||stagesFor(item).some(stage=>["task","registration","report"].includes(stage.kind)&&(stage.end||stage.start||monthEnd(stage.monthEnd||stage.monthStart)||"")>=todayMoscow);
       if(currentFilter==="schools")return [item,...tasks].some(i=>(i.audience||[]).includes("schools"));
@@ -492,18 +493,19 @@
       const reportOnly=expired(i)&&reportPending(i);
       const title=reportOnly?"Публикация и отчёт: "+i.title:i.title;
       const status=reportOnly?"Отчёт до "+fmtYear(i.reportDeadline):deadline?"Ближайший срок: "+fmtYear(deadline):i.eventDate?"Дата: "+fmtYear(i.eventDate):"Срок уточняется";
-      return '<article class="current-card"><button class="current-main" data-open="'+esc(i.id)+'"><span class="current-category">'+esc(typeLabel[i.type]||"Материал")+' · '+esc(i.category)+'</span><strong>'+esc(title)+'</strong><span class="current-summary">'+esc(i.short)+'</span><span class="current-deadline">'+esc(status)+'</span><span class="current-open">Открыть инструкцию</span></button>' +(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить</button></div>':favoriteButton("item:"+i.id,i.title))
+      return '<article class="current-card"><button class="current-main" data-open="'+esc(i.id)+'"><span class="current-category">'+esc(isDed(i)?"ДЕД":typeLabel[i.type]||"Материал")+' · '+esc(i.category)+'</span><strong>'+esc(title)+'</strong><span class="current-summary">'+esc(i.short)+'</span><span class="current-deadline">'+esc(status)+'</span><span class="current-open">Открыть инструкцию</span></button>' +(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить</button></div>':favoriteButton("item:"+i.id,i.title))
         +(tasks.length?'<details class="current-tasks"'+(currentFilter==="tasks"?' open':'')+'><summary>Задания и регистрация <span>'+tasks.length+'</span></summary><div>'+tasks.sort((a,b)=>(nextDeadline(a)||"9999").localeCompare(nextDeadline(b)||"9999")).map(task=>'<button data-open="'+esc(task.id)+'"><strong>'+esc(task.title)+'</strong><small>'+esc(fmtYear(nextDeadline(task)))+(startsInFuture(task)?" · с "+fmtYear(task.start):"")+'</small></button>').join("")+'</div></details>':'')+'</article>';
     }).join("")||'<div class="empty">По этому фильтру актуальных материалов нет.</div>';
   }
 
-  let calendarDeadlineOnly=false;
+  const requestedFilter=new URLSearchParams(location.search).get("filter");
+  let calendarFilter=["all","deadlines","ded"].includes(requestedFilter)?requestedFilter:"all";
   const isCalendarDeadline=e=>!reminderLabel(e)&&!e.actionStart&&e.boundary!=="start"&&["report","registration","task"].includes(e.kind);
   function renderCalendar(){
     const monthNom=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
     const fullCalendar=calendarViewEntries();
-    const allEvents=calendarDeadlineOnly?fullCalendar.filter(isCalendarDeadline):fullCalendar;
-    document.querySelectorAll("#calendar [data-calendar-filter]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.calendarFilter==="deadlines")===calendarDeadlineOnly)));
+    const allEvents=calendarFilter==="deadlines"?fullCalendar.filter(isCalendarDeadline):calendarFilter==="ded"?fullCalendar.filter(e=>isDed(e.item)):fullCalendar;
+    document.querySelectorAll("#calendar [data-calendar-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.calendarFilter===calendarFilter)));
     const monthSet=new Set([currentYm]);
     fullCalendar.forEach(e=>monthSet.add(e.date.slice(0,7)));
     items.filter(isPublic).forEach(i=>stagesFor(i).forEach(stage=>{
@@ -537,21 +539,23 @@
     setSectionCount("calendar",events.length);
     const calendarNote=e=>e.finished?"Закончились":[e.label,e.tentative?"ориентировочно":""].filter(Boolean).join(" · ");
     const calendarRoleClass=e=>{
-      if(e.finished)return "";
-      if(e.actionStart)return " calendar-action-start";
+      const ded=isDed(e.item)?" calendar-ded":"";
+      if(e.finished)return ded;
+      if(e.actionStart)return " calendar-action-start"+ded;
       const label=String(e.label||"").toLowerCase();
-      if(/^(?:действи[ея]|итоги) организатора/.test(label))return " calendar-role-organizer";
-      if(label==="конкурсные задания")return " calendar-role-contest";
-      if(label==="практические активности")return " calendar-role-practice";
-      if(label==="напоминание о регистрации")return " calendar-role-reminder";
-      return "";
+      if(/^(?:действи[ея]|итоги) организатора/.test(label))return " calendar-role-organizer"+ded;
+      if(label==="конкурсные задания")return " calendar-role-contest"+ded;
+      if(label==="практические активности")return " calendar-role-practice"+ded;
+      if(label==="напоминание о регистрации")return " calendar-role-reminder"+ded;
+      return ded;
     };
     const calendarBoundaryMarkup=e=>!e.finished&&e.boundary?'<span class="calendar-stage-boundary"><i aria-hidden="true" class="calendar-date-icon calendar-date-icon--'+(e.boundary==="start"?"start":"end")+'"></i>'+(e.boundary==="start"?"Начало этапа":"Завершение этапа")+'</span>':"";
     const calendarLabelMarkup=(e,tag)=>{
+      const ded=isDed(e.item)?'<span class="calendar-ded-badge" title="Дни единых действий">ДЕД</span>':'';
       const label=calendarNote(e);
-      if(!label)return "";
+      if(!label)return ded;
       const icon=e.finished?"":e.kind==="report"?"report":e.actionStart?"start":"";
-      return '<'+tag+' class="calendar-date-label">'+(icon?'<i aria-hidden="true" class="calendar-date-icon calendar-date-icon--'+icon+'"></i>':'')+esc(label)+'</'+tag+'>';
+      return ded+'<'+tag+' class="calendar-date-label">'+(icon?'<i aria-hidden="true" class="calendar-date-icon calendar-date-icon--'+icon+'"></i>':'')+esc(label)+'</'+tag+'>';
     };
     const calendarTitle=e=>{
       if(!e.finished&&e.boundary)return e.title.replace(/ — (?:начало|завершение)$/,"");
@@ -566,12 +570,12 @@
       markup+='<div class="calendar-day '+(date.getMonth()!==m-1?'outside ':'')+(iso===todayMoscow?'today':'')+'"><div class="calendar-day-heading"><span class="day-num">'+date.getDate()+'</span>'+(dayEvents.length?'<span class="calendar-bauble" title="Записей: '+dayEvents.length+'" aria-label="Записей: '+dayEvents.length+'">'+dayEvents.length+'</span>':"")+'</div><div class="day-events">'+dayEvents.slice(0,2).map(eventButton).join("")+(dayEvents.length>2?'<details class="day-more"><summary>Ещё '+(dayEvents.length-2)+'</summary>'+dayEvents.slice(2).map(eventButton).join("")+'</details>':'')+'</div></div>';
     }
     $("#calendarGrid").innerHTML=markup;
-    const emptyDeadlines=$("#calendarNoDeadlines");if(emptyDeadlines)emptyDeadlines.hidden=!calendarDeadlineOnly||events.length>0;
+    const emptyDeadlines=$("#calendarNoDeadlines");if(emptyDeadlines){emptyDeadlines.hidden=calendarFilter==="all"||events.length>0;emptyDeadlines.textContent=calendarFilter==="ded"?"В этом месяце нет Дней единых действий. Выберите другой месяц или нажмите «Все даты».":"В этом месяце нет сроков. Выберите другой месяц или нажмите «Все даты».";}
     $("#calendarAgenda").innerHTML=events.map(e=>{
       const date=parseDate(e.date);
       return '<button class="agenda-mobile-card" data-open="'+esc(e.item.id)+'"'+calendarSelectionAttrs(e)+'><span class="agenda-mobile-date calendar-'+e.kind+calendarRoleClass(e)+'"><b>'+date.getDate()+'</b><small>'+monthShort[date.getMonth()]+'</small></span><span class="agenda-mobile-copy">'+calendarLabelMarkup(e,"small")+calendarBoundaryMarkup(e)+'<b>'+esc(calendarTitle(e))+'</b>'+(e.actionStart?'':'<span>'+esc(e.item.category)+'</span>')+'</span></button>';
     }).join("")||'<div class="empty">В этом месяце нет записей для выбранного фильтра.</div>';
-    const stages=calendarViewStages(calendarMonth).filter(({stage})=>!calendarDeadlineOnly||isCalendarDeadline(stage));
+    const stages=calendarViewStages(calendarMonth).filter(({item,stage})=>calendarFilter==="ded"?isDed(item):calendarFilter!=="deadlines"||isCalendarDeadline(stage));
     $("#calendarStageCount").textContent=stages.length;
     $("#calendarStages").innerHTML=stages.map(({item,stage})=>'<button class="calendar-stage-row" data-open="'+esc(item.id)+'"><span><em class="calendar-stage-type">'+esc(calendarLabel(stage.title,stage.kind,{label:stage.label,type:item.type,stage:true}))+'</em><b>'+esc(stage.title)+'</b><small>'+esc(item.title)+'</small></span><span>'+esc(stagePeriod(stage))+'</span></button>').join("")||'<div class="empty">Этапы с установленными сроками на этот месяц не указаны.</div>';
   }
@@ -718,7 +722,7 @@
     const overview=isWinter(i)?'<section class="detail-overview">'+winterDates(i).map(([label,date])=>'<div><span>'+esc(label)+'</span><strong>'+esc(date)+'</strong></div>').join("")+'</section>':'<section class="detail-overview"><div><span>Срок</span><strong>'+esc(deadlineLabel(i))+'</strong></div>'+(i.eventDate?'<div><span>Дата события</span><strong>'+esc(fmt(i.eventDate))+'</strong></div>':"")+(i.reportDeadline?'<div><span>Публикация / отчёт</span><strong>до '+esc(fmt(i.reportDeadline))+'</strong></div>':"")+(audience?'<div><span>Для кого</span><strong>'+esc(audience.replace("Кому: ",""))+'</strong></div>':"")+'</section>';
     const cal=selected?calendarEventFor(i,selected):pastCard(i)?null:calendarEventFor(i);
     const calendarActions=cal?'<section class="calendar-add"><div><span>Не пропустить дату</span><strong>Добавить в свой календарь</strong><small>'+esc(fmtYear(cal.date))+'</small></div><div class="calendar-add-actions"><a href="'+safeUrl(googleCalendarUrl(i,selected))+'" target="_blank" rel="noopener" class="google-calendar-btn">Google Calendar ↗</a><button type="button" data-apple-calendar="'+esc(i.id)+'"'+(selected?calendarSelectionAttrs(selected):"")+' class="apple-calendar-btn">Apple Calendar / .ics ↓</button></div></section>':"";
-    $("#modalContent").innerHTML='<div class="modal-kicker"><span class="badge">'+esc(pastCard(i)?(isDed(i)?"ДЕД · срок прошёл":"Архив · срок прошёл"):expired(i)&&reportPending(i)?"Публикация / отчёт":typeLabel[i.type]||i.type)+'</span><span class="tag">'+esc(i.category)+'</span>'+badgeMarkup(i)+'</div><h2 id="modalTitle">'+esc(i.title)+ '</h2>'+(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить карточку</button></div>':'<div class="modal-save">'+favoriteButton("item:"+i.id,i.title)+'<span>Сохранить в избранном</span></div>')+'<p class="modal-summary">' +esc(i.short)+'</p>'+overview+selectionBox+'<div id="kemReminderSlot"></div>'+calendarActions+detail;
+    $("#modalContent").innerHTML='<div class="modal-kicker"><span class="badge">'+esc(pastCard(i)?(isDed(i)?"ДЕД · срок прошёл":"Архив · срок прошёл"):expired(i)&&reportPending(i)?"Публикация / отчёт":isDed(i)?"ДЕД":typeLabel[i.type]||i.type)+'</span><span class="tag">'+esc(i.category)+'</span>'+badgeMarkup(i)+'</div><h2 id="modalTitle">'+esc(i.title)+ '</h2>'+(visual?'<div class="visual-card-actions"><button type="button" data-kem-edit="'+esc(i.id)+'">Изменить карточку</button></div>':'<div class="modal-save">'+favoriteButton("item:"+i.id,i.title)+'<span>Сохранить в избранном</span></div>')+'<p class="modal-summary">' +esc(i.short)+'</p>'+overview+selectionBox+'<div id="kemReminderSlot"></div>'+calendarActions+detail;
     if(!visual&&window.KemCalendarReminders){
       const dateMap=new Map();
       for(const e of calendarEntries()){
@@ -806,7 +810,7 @@
     x=e.target.closest("[data-open]"); if(x){openModal(x.dataset.open,x.dataset.calendarDate,x.dataset.calendarStage,x.dataset.calendarKind);return}
     x=e.target.closest("#moreCurrent");if(x){showFullCurrent=!showFullCurrent;renderCurrent();return}
     x=e.target.closest("[data-current-filter]");if(x){currentFilter=x.dataset.currentFilter;showFullCurrent=false;renderCurrent();$('[data-current-filter="'+currentFilter+'"]')?.focus({preventScroll:true});return}
-    x=e.target.closest("[data-calendar-filter]"); if(x){calendarDeadlineOnly=x.dataset.calendarFilter==="deadlines";renderCalendar();return}
+    x=e.target.closest("[data-calendar-filter]"); if(x){calendarFilter=x.dataset.calendarFilter;renderCalendar();return}
     x=e.target.closest("[data-month]"); if(x){calendarMonth=x.dataset.month;renderCalendar();$('[data-month="'+calendarMonth+'"]')?.focus({preventScroll:true});return}
     x=e.target.closest("[data-close-modal]"); if(x){closeModal();return}
     x=e.target.closest("[data-copy-hashtags]"); if(x){copyItem(x.dataset.copyHashtags,true);return}
