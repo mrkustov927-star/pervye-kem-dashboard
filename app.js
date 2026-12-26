@@ -156,10 +156,20 @@
     if(disclosure) disclosure.open=true;
   }
   function adaptSections(){
+    // Reveal the newly prioritised calendar once for existing visitors.
+    // Preserve favourites, other disclosure choices and subsequent calendar toggles.
+    if(preferences.calendarFirstLayout!==1){
+      for(const mode of ["desktop","mobile"]){
+        const saved=preferences.compactSections?.[mode];
+        if(saved&&typeof saved==="object"&&!Array.isArray(saved))saved.calendar=true;
+      }
+      preferences.calendarFirstLayout=1;
+      savePreferences();
+    }
     const state=preferences.compactSections?.[disclosureMode()]||{};
     sectionDisclosures().forEach(el=>{
       const id=disclosureId(el);
-      el.open=id==="archive"?false:typeof state[id]==="boolean"?state[id]:id==="now";
+      el.open=id==="archive"?false:typeof state[id]==="boolean"?state[id]:(id==="calendar"||id==="now");
     });
     revealSection(location.hash);
   }

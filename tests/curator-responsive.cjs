@@ -74,6 +74,21 @@ const fixture={schema:1,asOf:'2026-12-02T18:00:00Z',teams:['pl','lo'].map((leagu
    assert.equal(await p.locator('.district-demo-entry, a[href*="district-demo.html"]').count(),0);
    assert.match(await p.locator('#home').innerText(),/Демонстрационная версия авторского/);
    assert.equal(await p.locator('.home-service').count(),0);
+   await p.goto(base+'/calendar.html');
+   await p.locator('#dashboard').waitFor({state:'visible'});
+   assert.ok(await p.locator('#calendar').evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('#now'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+   assert.ok(await p.locator('#calendar details[data-section-disclosure]').evaluate(el=>el.open));
+   assert.equal(await p.locator('.hero-actions a').first().getAttribute('href'),'#calendar');
+   for(const nav of ['.desktop-sidebar','.mobile-nav','.portal-calendar-nav']){
+     const order=await p.locator(nav+' a').evaluateAll(links=>links.map(a=>a.hash));
+     assert.ok(order.indexOf('#calendar')<order.indexOf('#now'),nav);
+   }
+   await p.locator('#calendar details[data-section-disclosure] > summary').click();
+   assert.equal(await p.locator('#calendar details[data-section-disclosure]').evaluate(el=>el.open),false);
+   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('pervye-kem-dashboard:preferences:v1')).compactSections[matchMedia('(max-width: 820px)').matches?'mobile':'desktop'].calendar===false);
+   await p.reload();
+   await p.locator('#dashboard').waitFor({state:'visible'});
+   assert.equal(await p.locator('#calendar details[data-section-disclosure]').evaluate(el=>el.open),false,'Remember manually collapsed calendar');
    await p.goto(base+'/calendar.html?month=2027-01#calendar');
    await p.locator('#dashboard').waitFor({state:'visible'});
    assert.equal(await p.locator('[data-month][aria-pressed="true"]').getAttribute('data-month'),'2027-01');

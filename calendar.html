@@ -38,13 +38,13 @@
 <body class="kem-calendar kem-redesign">
   <section class="curator-access" id="curatorAccess" hidden aria-labelledby="curatorTitle"><div class="curator-access-card"><p class="curator-kicker">Кемский муниципальный округ</p><h1 class="portal-page-title" id="curatorTitle">Открываем материалы…</h1><p id="curatorMessage" role="status" aria-live="polite">Загружаем опубликованные материалы.</p><p><a class="workspace-home" href="./planner/guide/?v=open2">Перейти к заданиям первичек</a> · <a class="workspace-home" href="./">Выбор раздела</a></p><div id="loadRecovery" hidden><button class="workspace-home" id="retryContent" type="button">Повторить загрузку</button> <a class="workspace-home" href="./planner/connection.html">Проверить соединение</a></div></div></section>
   <div id="dashboard" hidden>
-  <header class="site-header portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-calendar-nav" aria-label="Разделы календаря"><a href="#season-projects">Проекты сезона</a><a href="#now">Актуальное</a><a href="#calendar">Календарь</a><a href="#docs">Документы</a></nav><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
+  <header class="site-header portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home" aria-label="Главная страница сайта кураторов"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-calendar-nav" aria-label="Разделы календаря"><a href="#season-projects">Проекты сезона</a><a href="#calendar">Календарь</a><a href="#now">Актуальное</a><a href="#docs">Документы</a></nav><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
 
   <nav class="desktop-sidebar" aria-label="Разделы рабочего кабинета">
     <span class="sidebar-caption">Рабочий кабинет</span>
     <a href="#season-projects">Проекты сезона</a>
-    <a href="#now">Актуальное <span data-nav-count="now"></span></a>
     <a href="#calendar">Календарь <span data-nav-count="calendar"></span></a>
+    <a href="#now">Актуальное <span data-nav-count="now"></span></a>
     <a href="#docs">Документы <span data-nav-count="docs"></span></a>
     <a href="#favorites">Избранное <span data-nav-count="favorites"></span></a>
     
@@ -79,8 +79,8 @@
           </div>
 
           <div class="hero-actions">
-            <a class="primary-action" id="heroPrimary" href="#now">Открыть актуальное</a>
-            <a class="secondary-action" id="heroSecondary" href="#calendar">Открыть календарь</a>
+            <a class="primary-action" id="heroSecondary" href="#calendar">Открыть календарь</a>
+            <a class="secondary-action" id="heroPrimary" href="#now">Открыть актуальное</a>
           </div>
         </div>
 
@@ -131,30 +131,11 @@
 
     
 
-    <section class="current-section" id="now" aria-labelledby="now-title">
+    <section class="calendar-section" id="calendar" aria-labelledby="calendar-title">
       <div class="wrap">
         <details class="section-disclosure" data-section-disclosure open>
           <summary class="section-summary">
-            <span class="section-number red" aria-hidden="true">01</span>
-            <h2 class="section-label"><span id="now-title">Актуальное</span><small id="nowSubtitle">Акции, проекты и задания</small></h2>
-            <span class="section-count" data-section-count="now"></span>
-            <span class="section-chevron" aria-hidden="true"></span>
-          </summary>
-          <div class="section-body">
-        
-        <div class="filters" id="currentFilters" aria-label="Фильтр актуальных материалов"></div>
-        <div class="event-results"><p id="currentResult" class="section-help" role="status" aria-live="polite"></p><button type="button" id="moreCurrent" aria-controls="currentList" aria-expanded="false" hidden>Показать все</button></div>
-        <div class="current-grid" id="currentList"></div>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <section class="calendar-section" id="calendar" aria-labelledby="calendar-title">
-      <div class="wrap">
-        <details class="section-disclosure" data-section-disclosure>
-          <summary class="section-summary">
-            <span class="section-number blue" aria-hidden="true">02</span>
+            <span class="section-number blue" aria-hidden="true">01</span>
             <h2 class="section-label"><span id="calendar-title">Календарь</span><small id="calendarSubtitle">Сентябрь — ноябрь 2026</small></h2>
             <span class="section-count" data-section-count="calendar"></span>
             <span class="section-chevron" aria-hidden="true"></span>
@@ -194,6 +175,25 @@
           <summary>Этапы конкурсов в выбранном месяце <span id="calendarStageCount"></span></summary>
           <div id="calendarStages"></div>
         </details>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="current-section" id="now" aria-labelledby="now-title">
+      <div class="wrap">
+        <details class="section-disclosure" data-section-disclosure open>
+          <summary class="section-summary">
+            <span class="section-number red" aria-hidden="true">02</span>
+            <h2 class="section-label"><span id="now-title">Актуальное</span><small id="nowSubtitle">Акции, проекты и задания</small></h2>
+            <span class="section-count" data-section-count="now"></span>
+            <span class="section-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="section-body">
+
+        <div class="filters" id="currentFilters" aria-label="Фильтр актуальных материалов"></div>
+        <div class="event-results"><p id="currentResult" class="section-help" role="status" aria-live="polite"></p><button type="button" id="moreCurrent" aria-controls="currentList" aria-expanded="false" hidden>Показать все</button></div>
+        <div class="current-grid" id="currentList"></div>
           </div>
         </details>
       </div>
@@ -241,8 +241,8 @@
   </main>
 
   <nav class="mobile-nav" aria-label="Быстрая навигация">
-    <a href="#now">Актуальное</a>
     <a href="#calendar">Календарь</a>
+    <a href="#now">Актуальное</a>
     <a href="#docs">Документы</a>
   </nav>
 
