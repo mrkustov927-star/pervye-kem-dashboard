@@ -71,3 +71,35 @@ body.gift-workshop{background:radial-gradient(ellipse at 8% 0%,#f8e4c3 0,transpa
   .gift-workshop .venue-group li{gap:10px;padding:11px 11px 18px!important}
   .gift-workshop .venue-name{font-size:14px}
 }
+
+/* Local draft selection: a distinct status, never a public reservation. */
+.gift-workshop .gift-draft{margin:16px 0 0;padding:18px 20px;background:#fff7e3;border:1px solid #dec895;border-radius:16px;box-shadow:0 7px 20px #5b462311;scroll-margin-top:110px;color:#344b3d}
+.draft-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.draft-kicker{font-size:10px;letter-spacing:.065em;color:#8c633b;font-weight:800;margin:0 0 4px}
+.gift-workshop .draft-heading h2{font-size:23px!important;font-weight:800;margin:0;color:#2d503f}
+.draft-count{border-radius:999px;padding:8px 12px;background:#e4edda;color:#345a43;font-weight:800;font-size:14px;border:1px solid #bacaaa}
+.gift-workshop .gift-draft label{max-width:460px;display:grid;gap:5px;font-size:14px;color:#435d4f;font-weight:750}
+.gift-workshop .gift-draft select,.gift-workshop .gift-draft textarea{border:1px solid #d6c8a7;border-radius:9px;background:#fffefa;color:#274638;padding:10px;width:100%;font-size:15px;box-sizing:border-box}
+.gift-workshop .gift-draft textarea{resize:vertical}
+.draft-explanation{font-size:13px;line-height:1.5;color:#66583e;margin:10px 0}
+.draft-items ul{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.draft-items li{display:flex;align-items:center;justify-content:space-between;gap:9px;background:#fffdf5;padding:7px 10px;border:1px solid #dfd3b8;border-radius:8px;min-width:0}
+.draft-items li span{font-weight:650;font-size:13px;overflow-wrap:anywhere}
+.draft-conflict{display:block;color:#964638;font-size:11px;margin-top:2px}
+.draft-empty{color:#6c624c;font-size:13px;margin:9px 0}
+.draft-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.gift-workshop .draft-actions button,.gift-workshop .draft-remove{border:1px solid #bdcaae;background:#f1f4e8;color:#345745;border-radius:9px;padding:8px 12px;font-weight:730;font-size:13px;min-height:42px}
+.gift-workshop #copyDraft:not(:disabled){background:#315c48;color:#fffae9;border-color:#315c48}
+.gift-workshop .draft-actions button:disabled,.gift-workshop .gift-pick:disabled{opacity:.53;cursor:not-allowed}
+.gift-workshop .draft-remove{flex:none;min-height:35px;padding:5px 9px}
+.gift-workshop #draftNotice{margin:8px 0 0}
+.gift-workshop .venue-group li.venue-selected{background:linear-gradient(145deg,#f5fbeb,#e1edcf)!important;border:2px solid #608864!important}
+.gift-workshop .venue-chip.drafted{background:#fee2a5;color:#694521}
+.gift-workshop .venue-chip.draft-other{background:#f5ebd4;color:#746041}
+.gift-workshop .gift-pick{flex:none;align-self:center;min-height:36px;padding:7px 9px;font-size:12px;font-weight:780;border:1px solid #92b398;background:#e3eee0;color:#23563a;border-radius:8px;white-space:nowrap;cursor:pointer}
+.gift-workshop .gift-pick[aria-pressed=true]{background:#315c47;color:white;border-color:#315c47}
+.gift-workshop .gift-pick:not(:disabled):hover{box-shadow:0 2px 8px #315c4730}
+.gift-workshop .draft-jump{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:clamp(12px,4vw,44px);z-index:15;box-shadow:0 8px 24px #213e3770;border:1px solid #ffe0a1;border-radius:999px;padding:12px 19px;background:#315c47;color:#fff8e3;font-weight:750;min-height:46px}
+.gift-workshop:has(.draft-jump:not([hidden])) main{padding-bottom:72px}
+@media(min-width:1180px){.gift-workshop :is(#places,#sourceList) .venue-group ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.gift-workshop .gift-draft{padding:13px 12px;scroll-margin-top:96px}.draft-items ul{grid-template-columns:1fr}.draft-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.draft-actions #copyDraft{grid-column:1/-1}.gift-workshop .draft-jump{right:10px;left:10px;text-align:center}.gift-workshop .gift-pick{font-size:12px;padding:8px 7px;min-height:42px}.gift-workshop .venue-group li{gap:9px}.gift-workshop .venue-name{font-size:14px}}
