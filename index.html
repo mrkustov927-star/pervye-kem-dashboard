@@ -118,7 +118,8 @@
  document.getElementById('weekMonth').textContent=today.slice(0,7)===days[6].slice(0,7)?fmt(today,{month:'long',year:'numeric'}):fmt(today,{month:'short'})+' – '+fmt(days[6],{month:'short',year:'numeric'});
  let selected=null,rows=[],allRows=[];
  function render(){
-  const shown=selected?allRows.filter(r=>r.date===selected):rows.slice(0,4);
+  // Не разрываем группу событий на границе четвёртой карточки.
+  const shown=selected?allRows.filter(r=>r.date===selected):rows.filter((r,i)=>i<4||r.date===rows[3].date);
   document.querySelector('#dates-title').textContent=selected?'Даты · '+fmt(selected,{day:'numeric',month:'long'}):'Ближайшие даты';
   document.querySelector('#datesCaption').textContent=selected?(shown.length?'Выбрано в календаре недели':'В этот день опубликованных дат нет'):'Сроки и события из опубликованного календаря';
   box.replaceChildren();
@@ -141,8 +142,22 @@
    const seen=new Set();
    const entries=[['reportDeadline','Отчёт','report'],['taskDeadline','Задание','deadline'],['deadline',item.type==='task'?'Задание':'Срок','deadline'],['eventDate','Событие','event'],['start','Начало','start']];
    const candidates=entries.flatMap(([field,label,kind],rank)=>{const date=item[field];if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||seen.has(date))return [];seen.add(date);return [{date,label,kind,rank,item}]});
-   for(const stage of item.stages||[])for(const [field,suffix,kind,rank] of [['end','Срок этапа','deadline',0],['start','Начало этапа','start',4]]){const date=stage[field];if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||seen.has(date))continue;seen.add(date);candidates.push({date,label:stage.kind==='event'?'Событие':suffix,kind:stage.kind==='event'?'event':kind,rank,item,title:stage.title||item.title})}
-   candidates.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);if(candidates.length)rows.push(candidates[0]);allRows.push(...candidates);
+   // Совпадающие даты разных этапов важны. У одного этапа за день достаточно одной записи.
+   const stageRows=[];
+   for(const stage of item.stages||[]){
+    for(const [field,label,kind,rank] of [['end','Срок этапа','deadline',0],['start','Начало этапа','start',4]]){
+     const date=stage[field];
+     if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today)continue;
+     if(field==='start'&&date===stage.end)continue;
+     const event=stage.kind==='event';
+     stageRows.push({date,label:event?'Событие':label,kind:event?'event':kind,rank,item,title:stage.title||item.title});
+    }
+   }
+   const stageDates=new Set(stageRows.map(row=>row.date));
+   const upcoming=[...candidates.filter(row=>!stageDates.has(row.date)||row.kind==='report'||row.label==='Задание'),...stageRows];
+   upcoming.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);
+   if(upcoming.length)rows.push(...upcoming.filter(row=>row.date===upcoming[0].date));
+   allRows.push(...upcoming);
   }
   rows.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);allRows.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank);
   for(const day of days){const candidates=allRows.filter(r=>r.date===day),b=document.createElement('button'),weekday=document.createElement('small'),num=document.createElement('b'),indicator=document.createElement('span');b.type='button';b.dataset.date=day;b.className='atlas-day';b.setAttribute('aria-label',fmt(day,{day:'numeric',month:'long',weekday:'long'})+': записей — '+candidates.length);b.setAttribute('aria-pressed','false');if(day===today)b.dataset.today='true';weekday.textContent=fmt(day,{weekday:'short'});num.textContent=fmt(day,{day:'numeric'});indicator.className='atlas-day-indicator'+(candidates.length?' calendar-bauble':' atlas-day-empty');indicator.setAttribute('aria-hidden','true');indicator.textContent=candidates.length?String(candidates.length):'';if(candidates.length)b.classList.add('has-activity');b.append(weekday,num,indicator);b.addEventListener('click',()=>{selected=selected===day?null:day;render();if(selected&&matchMedia('(max-width:850px)').matches)document.querySelector('.atlas-dates').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});strip.append(b)}
