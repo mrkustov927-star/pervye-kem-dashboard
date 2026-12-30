@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 24
       - name: Check access controls
-        run: node --test tests/access.test.cjs
+        run: node --test tests/access.test.cjs tests/district-calendar.test.cjs
       - name: Prepare public interface without data
         run: node scripts/build-public.js
       - name: Test curator interface on desktop and mobile
@@ -79,6 +79,13 @@ jobs:
               assert.ok(home.includes('href="./calendar.html"'));
               assert.ok(!home.includes('href="./district-demo.html"'));
               assert.equal((await fetch(new URL('district-demo.html?check='+revision,base))).status,404);
+              assert.ok(home.includes('href="./district-calendar.html"'));
+              const district = await read('district-calendar.html?check='+revision);
+              assert.ok(district.includes('Общие воспитательные события округа'));
+              const districtData = JSON.parse(await read('district-calendar-data.json?check='+revision));
+              assert.equal(districtData.length,332);
+              assert.equal(districtData.filter(e=>e.date).length,257);
+
               const events = await read('calendar.html?check=' + revision);
               const backup = JSON.parse(await read('calendar-public.json?check=' + revision));
               assert.ok(backup.items.length && backup.documents.length);

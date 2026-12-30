@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f2e8">
+<title>Общие воспитательные события округа · 2027</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./kem-workspace.css?v=20261219-navigation">
+<link rel="stylesheet" href="./portal-next.css?v=20261226-bauble">
+<link rel="stylesheet" href="./district-calendar.css?v=20261230">
+<script src="./district-calendar.js?v=20261230" defer></script>
+</head>
+<body class="kem-redesign district-page">
+<header class="portal-masthead"><div class="portal-topline"><a class="portal-brand" href="./#home"><span class="portal-brand-name"><strong>Сайт кураторов первичных отделений</strong><span>Кемского муниципального округа</span></span></a><nav class="portal-top-actions" aria-label="Навигация сайта"><a class="portal-section-button" href="./#home">Выбор раздела</a></nav></div></header>
+<main class="district-main">
+  <section class="district-hero"><div><p class="eyebrow">Единый календарь · 2027</p><h1>Общие воспитательные события округа</h1><p>Свод планов Центра культуры и спорта, Управления образования и Детской школы искусств.</p><p class="district-notice">Рабочий информационный календарь. Даты и условия могут уточняться организаторами. Не является утверждённым единым планом округа.</p></div><div class="district-metrics" aria-label="Сведения в реестре"><div><strong id="totalCount">—</strong><span>записей</span></div><div><strong id="datedCount">—</strong><span>с датами</span></div><div><strong id="periodCount">—</strong><span>без точной даты</span></div></div></section>
+  <section class="district-tools" aria-label="Фильтры календаря">
+    <label>Месяц<select id="month"></select></label>
+    <label>Источник плана<select id="source"><option value="">Все источники</option></select></label>
+    <label>Организация<select id="org"><option value="">Все организации</option></select></label>
+    <label class="district-search">Поиск<input id="search" type="search" placeholder="Название мероприятия"></label>
+    <div class="district-controls"><button id="reset" type="button">Сбросить фильтры</button><button id="print" type="button">Распечатать</button></div>
+  </section>
+  <p id="loadStatus" role="status">Загружаем сведения…</p>
+  <div id="content" hidden>
+    <div class="district-layout">
+      <section class="district-panel district-month" aria-label="Календарь месяца">
+        <div class="district-month-head"><button id="prev" type="button" aria-label="Предыдущий месяц">‹</button><h2 id="monthTitle"></h2><button id="next" type="button" aria-label="Следующий месяц">›</button></div>
+        <div class="district-week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+        <div class="district-grid" id="grid"></div>
+        <p class="district-key"><span class="count">2</span> Количество записей на дату. Нажмите на день, чтобы увидеть события.</p>
+        <button id="allDays" type="button" hidden>Показать весь месяц</button>
+      </section>
+      <section class="district-panel district-list" aria-labelledby="listTitle">
+        <div class="district-list-head"><div><h2 id="listTitle"></h2><p id="resultCount" role="status"></p></div></div>
+        <div id="events"></div>
+      </section>
+    </div>
+    <section class="district-panel district-period" aria-labelledby="periodTitle"><h2 id="periodTitle">Мероприятия без точного дня</h2><p>В планах указан месяц или период. Эти записи не привязаны к произвольной дате.</p><div id="undated"></div></section>
+  </div>
+  <footer class="district-footer">Сведения из планов на 2027 год · актуализировано 30.12.2026. <a href="./legal.html">О сайте и контакты</a> · <a href="./calendar.html">Акции и мероприятия Первых</a></footer>
+</main>
+</body>
+</html>
